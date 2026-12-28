@@ -1,6 +1,6 @@
 import { backup, backupKey, decodeBackup } from './storage'
 import { Views, views, matches } from './Views'
-import { title, analyze, layout, metadata, type Meta } from './work'
+import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -16,6 +16,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import {
+  Map as MapIcon,
   Download,
   FilePlus,
   FileText,
@@ -79,7 +80,7 @@ function App() {
   const line =
     lines.length === 1 && !selection.length ? edges.find((e) => e.id === lines[0]) : undefined
 
-  const [view, setView] = useState('マップ')
+  const [view, setView] = useState('グラフ')
   const [query, setQuery] = useState('')
   const hasBackup = useRef(false)
   const [recover, setRecover] = useState(() => {
@@ -96,9 +97,10 @@ function App() {
     const p = model.parent.get(n.id)
     if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
   }
+  const [wbg, setWbg] = useState(false)
   const [overview, setOverview] = useState(false)
   const [compact, setCompact] = useState(false)
-  const graph = view === 'マップ'
+  const graph = view === 'グラフ'
   const results = cards.filter((n) => matches(n, query))
   useEffect(() => {
     if (recover) return
@@ -135,7 +137,7 @@ function App() {
   }
   function locate(n: Card) {
     setFolds([])
-    setView('マップ')
+    setView('グラフ')
     select([n.id])
     setQuery('')
     requestAnimationFrame(
@@ -170,7 +172,7 @@ function App() {
     if (history.latest.current !== saved && !confirm('未保存の変更を破棄しますか？')) return
     hasBackup.current = false
     setFolds([])
-    setView('マップ')
+    setView('グラフ')
     setQuery('')
     history.reset(next)
     setSaved(next)
@@ -395,7 +397,13 @@ function App() {
           value={name}
           onChange={(ev) => setName(ev.target.value)}
         />
-        <span className="dot">{dirty ? '●' : ''}</span>
+        <span className="dot" role="status" title={dirty ? '未保存の変更があります' : '変更なし'}>
+          {dirty && (
+            <>
+              ● <span>未保存</span>
+            </>
+          )}
+        </span>
         <input
           hidden
           ref={file}
@@ -435,14 +443,25 @@ function App() {
             <option key={v}>{v}</option>
           ))}
         </select>
+        {graph && (
+          <button
+            className="wbg-switch"
+            aria-pressed={wbg}
+            title="作業の進捗と依存状況をグラフに表示"
+            onClick={() => setWbg(!wbg)}
+          >
+            WBG
+          </button>
+        )}
         <input
           type="search"
           aria-label="検索"
-          placeholder="本文・タグ・担当を検索"
+          placeholder="検索"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        {graph && query && (
+        {graph && query && !results.length && <span role="status">該当なし</span>}
+        {graph && query && results.length > 0 && (
           <select
             aria-label="検索結果"
             value=""
@@ -482,8 +501,14 @@ function App() {
           </>
         )}
         {graph && (
-          <button aria-pressed={overview} onClick={() => setOverview(!overview)}>
-            ミニマップ
+          <button
+            title="ミニマップ"
+            className="mini-toggle"
+            aria-pressed={overview}
+            onClick={() => setOverview(!overview)}
+          >
+            <MapIcon />
+            <span>ミニマップ</span>
           </button>
         )}
         {graph && card && !!model.children.get(card.id)?.length && (
@@ -515,7 +540,7 @@ function App() {
                   setName(r.name)
                   select()
                   setFolds([])
-                  setView('マップ')
+                  setView('グラフ')
                   setRecover(null)
                   requestAnimationFrame(() => void flow.fitView())
                 } catch {
@@ -540,15 +565,12 @@ function App() {
         )}
       </div>
       <main ref={board} inert={busy}>
-        <div
-          className={compact ? 'canvas compact' : 'canvas'}
-          inert={!graph}
-        >
+        <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
           <ReactFlow<FlowCard>
             nodeTypes={nodeTypes}
             onMove={(_, v) => setCompact(v.zoom < 0.52)}
             nodes={cards.map((n, i) => ({
-              ...cardView(n, i, selection.includes(n.id)),
+              ...cardView(n, i, selection.includes(n.id), wbg ? workSummary(model, n) : undefined),
               hidden: hidden.has(n.id),
               className:
                 n.type +
@@ -647,6 +669,9 @@ function App() {
               }
               count={selection.length}
               expand={() => setEditor('markdown')}
+              summary={wbg && card ? workSummary(model, card) : undefined}
+              dependencies={wbg && card ? model.deps.get(card.id) : undefined}
+              jump={locate}
               copy={copyNodes}
               card={card}
               line={line}
@@ -706,7 +731,15 @@ function App() {
       )}
       <footer>
         {cards.length} ノード　{edges.length} 接続線
-        <span>四辺の点をドラッグして接続　·　Shift + クリックで複数選択</span>
+        <span>
+          {graph
+            ? wbg
+              ? 'WBG · 作業を選択して詳細と前提を確認'
+              : '四辺の点をドラッグして接続　·　Shift + クリックで複数選択'
+            : view === 'カンバン'
+              ? 'カードを移動して状態を変更'
+              : '項目名を押すとグラフで表示'}
+        </span>
         <button onClick={() => replace(demo, 'Demo.canvas')}>サンプル</button>
       </footer>
     </div>

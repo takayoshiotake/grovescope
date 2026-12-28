@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Card, Document } from './canvas/document'
-import { analyze, statuses, title, type Meta, type Task } from './work'
+import { workState, analyze, statuses, title, type Meta, type Task } from './work'
 import { Preview } from './graph'
 
-export const views = ['マップ', '文書', 'アウトライン', 'WBS', 'カンバン', '一覧', 'ガント', '俯瞰']
+export const views = ['グラフ', '文書', 'アウトライン', 'WBS', 'カンバン', '一覧', 'ガント', '俯瞰']
 export function TaskFields({ task, change }: { task: Task; change: (v: Task) => void }) {
   return (
     <div className="ends">
@@ -146,21 +146,32 @@ export function Views({
 }) {
   const [available, setAvailable] = useState(false)
   const [fold, setFold] = useState<string[]>([])
-  const { rows, totals, cycles, ready, waiting, deps, parent, byId, children } = model
+  const { rows, totals, ready, waiting, deps, parent, byId, children } = model
   const visible = rows.filter(({ n }) => matches(n, q))
   const tasks = visible.filter(({ n }) => n.grovescope?.task)
+  const emptyMessage = q.trim()
+    ? '検索条件に一致する項目がありません。検索語を変更してください。'
+    : 'グラフでノードを追加してください。'
+  if (!visible.length)
+    return (
+      <p className="notice" role="status">
+        {emptyMessage}
+      </p>
+    )
+  if (!tasks.length && view === 'ガント')
+    return (
+      <p className="notice" role="status">
+        {q.trim() ? emptyMessage : 'グラフで「作業として管理」をオンにすると予定を入力できます。'}
+      </p>
+    )
   const button = (n: Card) => (
     <button className="name" onClick={() => open(n)}>
       {title(n)}
     </button>
   )
   function state(n: Card) {
-    const t = n.grovescope?.task
-    if (cycles.has(n.id)) return '循環'
-    if (!t) return ''
-    if (t.status === 'completed') return '完了'
-    const needs = waiting(n)
-    return needs.length ? '待ち · ' + needs.map(title).join('、') : ready(n) ? '着手可' : '進行中'
+    const label = workState(model, n)
+    return label === '待ち' ? '待ち · ' + waiting(n).map(title).join('、') : label
   }
   function status(n: Card, status: Task['status']) {
     update(n, { task: { ...n.grovescope?.task, status } })
@@ -184,13 +195,23 @@ export function Views({
       <div className="reader">
         {visible
           .filter(({ n }) => !documentId || n.id === documentId)
-          .map(({ n }) => (
-            <article key={n.id}>
-              {button(n)}
-              <button onClick={() => editBody(n)}>編集</button>
-              <Preview text={n.grovescope?.body ?? (n.type === 'text' ? n.text : '')} />
-            </article>
-          ))}
+          .map(({ n }) => {
+            const body = n.grovescope?.body ?? (n.type === 'text' ? n.text : '')
+            const [first, ...rest] = body.split('\n')
+            const shown =
+              /^#{1,6}\s+/.test(first) && first.replace(/^#+\s+/, '') === title(n)
+                ? rest.join('\n')
+                : body
+            return (
+              <article key={n.id}>
+                <div className="doc-head">
+                  {button(n)}
+                  <button onClick={() => editBody(n)}>編集</button>
+                </div>
+                {shown.trim() ? <Preview text={shown} /> : <small>本文なし</small>}
+              </article>
+            )
+          })}
       </div>
     )
   if (view === 'カンバン')
@@ -204,7 +225,16 @@ export function Views({
           />
           着手可能のみ
         </label>
-        {!tasks.length && <p>マップでノードを選び「作業として管理」をオンにしてください。</p>}
+        {!tasks.length && (
+          <p role="status">
+            {q.trim()
+              ? emptyMessage
+              : 'グラフでノードを選び「作業として管理」をオンにしてください。'}
+          </p>
+        )}
+        {available && !!tasks.length && !tasks.some(({ n }) => ready(n)) && (
+          <p role="status">着手できる作業はありません。絞り込みを解除すると全件を確認できます。</p>
+        )}
         <div className="lanes">
           {Object.entries(statuses).map(([k, label]) => {
             const list = tasks.filter(
@@ -244,9 +274,11 @@ export function Views({
     )
   if (view === '俯瞰') {
     const root = new Map(rows.map((r) => [r.n.id, r.root]))
+    const roots = new Set(visible.map((r) => r.root))
     return (
       <div className="forests">
-        {visible
+        {rows
+          .filter((r) => roots.has(r.n.id))
           .filter((r) => !r.depth)
           .map(({ n }) => {
             const targets = new Set(
@@ -307,7 +339,7 @@ export function Views({
     }
   }
   return (
-    <table>
+    <table aria-label={view}>
       <thead>
         <tr>
           <th>項目</th>
@@ -354,7 +386,18 @@ export function Views({
           ) => (
             <input
               type={type}
-              aria-label={title(n) + ' ' + k}
+              aria-label={
+                title(n) +
+                ' ' +
+                {
+                  assignee: '担当',
+                  start: '開始',
+                  end: '期限',
+                  estimatedHours: '見積',
+                  actualHours: '実績',
+                  progress: '進捗',
+                }[k]
+              }
               min={type === 'number' ? 0 : undefined}
               value={t?.[k] ?? ''}
               onChange={(e) =>
@@ -373,11 +416,15 @@ export function Views({
           )
           return (
             <tr key={n.id}>
-              <td style={{ paddingLeft: 12 + (gantt || view === '一覧' ? 0 : depth * 20) }}>
+              <td
+                className="subject"
+                style={{ paddingLeft: 12 + (gantt || view === '一覧' ? 0 : depth * 20) }}
+              >
                 {!gantt && view !== '一覧' && (
                   <>
                     {branch && (
                       <button
+                        aria-label={title(n) + (fold.includes(n.id) ? 'を展開' : 'を折り畳む')}
                         onClick={() =>
                           setFold(
                             fold.includes(n.id) ? fold.filter((x) => x !== n.id) : [...fold, n.id],
@@ -387,7 +434,7 @@ export function Views({
                         {fold.includes(n.id) ? '▸' : '▾'}
                       </button>
                     )}
-                    {no}{' '}
+                    <span className="number">{no}</span>
                   </>
                 )}
                 {button(n)}
@@ -395,8 +442,9 @@ export function Views({
               </td>
               {outline ? (
                 <>
-                  <td>
+                  <td data-label="親">
                     <select
+                      aria-label={title(n) + ' 親'}
                       value={parent.get(n.id) ?? ''}
                       onChange={(e) => reparent(n, e.target.value)}
                     >
@@ -410,16 +458,16 @@ export function Views({
                         ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-label="順序">
                     <button onClick={() => shift(n, -1)}>↑</button>
                     <button onClick={() => shift(n, 1)}>↓</button>
                   </td>
                 </>
               ) : gantt ? (
                 <>
-                  <td>{input('start', 'date')}</td>
-                  <td>{input('end', 'date')}</td>
-                  <td>
+                  <td data-label="開始">{input('start', 'date')}</td>
+                  <td data-label="終了">{input('end', 'date')}</td>
+                  <td data-label="期間">
                     <div className="track">
                       {t?.start && t.end && (
                         <div
@@ -431,21 +479,31 @@ export function Views({
                       )}
                     </div>
                   </td>
-                  <td>{deps.get(n.id)!.map(title).join('、')}</td>
+                  <td data-label="依存先">{deps.get(n.id)!.map(title).join('、')}</td>
                 </>
               ) : (
                 <>
-                  <td>{select(n)}</td>
-                  <td>{input('assignee', 'text')}</td>
-                  <td>{branch ? a.estimate : input('estimatedHours', 'number')}</td>
-                  <td>{branch ? a.actual : input('actualHours', 'number')}</td>
-                  <td>
+                  <td data-label="状態">{select(n)}</td>
+                  <td data-label="担当">{input('assignee', 'text')}</td>
+                  <td data-label="見積 h">
+                    {branch ? a.estimate : input('estimatedHours', 'number')}
+                  </td>
+                  <td data-label="実績 h">{branch ? a.actual : input('actualHours', 'number')}</td>
+                  <td data-label="進捗">
                     {branch || t?.status === 'completed'
                       ? Math.round(a.progress) + '%'
                       : input('progress', 'number')}
                   </td>
-                  <td>{input('end', 'date')}</td>
-                  <td>{state(n)}</td>
+                  <td data-label="期限">{input('end', 'date')}</td>
+                  <td data-label="着手条件">
+                    {workState(model, n) === '待ち'
+                      ? waiting(n).map((d) => (
+                          <button key={d.id} onClick={() => open(d)}>
+                            待ち · {title(d)}
+                          </button>
+                        ))
+                      : state(n)}
+                  </td>
                 </>
               )}
             </tr>
