@@ -1,0 +1,130 @@
+import { ArrowDownToLine, ArrowUpToLine, Trash2, X } from 'lucide-react'
+import { colors, sides } from './graph'
+import type { Card, Line } from './canvas/document'
+
+export const names = { text: 'テキスト', file: 'ファイル', group: 'グループ', link: 'リンク' }
+export function Inspector({
+  card: n,
+  line: e,
+  patch,
+  reorder,
+  close,
+  del,
+}: {
+  card?: Card
+  line?: Line
+  patch: (key: string, value: string | undefined) => void
+  reorder: (front: boolean) => void
+  close: () => void
+  del: () => void
+}) {
+  const item = n ?? e!
+  const field = (key: string, title: string, optional = false) => (
+    <label>
+      {title}
+      <input
+        value={String(item[key] ?? '')}
+        onChange={(ev) => patch(key, optional && !ev.target.value ? undefined : ev.target.value)}
+      />
+    </label>
+  )
+  const select = (key: string, title: string, options: string[]) => (
+    <label>
+      {title}
+      <select
+        value={String(item[key] ?? '')}
+        onChange={(ev) => patch(key, ev.target.value || undefined)}
+      >
+        <option value="">既定</option>
+        {options.map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+    </label>
+  )
+  return (
+    <aside>
+      <div className="row">
+        <b>{n ? names[n.type] : '接続線'}</b>
+        <button onClick={close} aria-label="閉じる">
+          <X />
+        </button>
+      </div>
+      {n?.type === 'text' && (
+        <label>
+          Markdown
+          <textarea
+            id="primary"
+            placeholder="内容を入力…"
+            value={n.text}
+            onChange={(ev) => patch('text', ev.target.value)}
+          />
+        </label>
+      )}
+      {n?.type === 'group' && (
+        <>
+          {field('label', 'グループ名', true)}
+          {field('background', '背景画像のパス', true)}
+          {select('backgroundStyle', '背景の表示方法', ['cover', 'ratio', 'repeat'])}
+        </>
+      )}
+      {n?.type === 'file' && (
+        <>
+          {field('file', 'ファイルパス')}
+          {field('subpath', '見出し・ブロック（# から）', true)}
+        </>
+      )}
+      {(n?.type === 'file' || n?.type === 'group') && (
+        <small>外部ファイルはパスのみ保持します。</small>
+      )}
+      {n?.type === 'link' && field('url', 'URL')}
+      {e && (
+        <>
+          {field('label', 'ラベル', true)}
+          <div className="ends">
+            {select('fromSide', '始点', sides)}
+            {select('toSide', '終点', sides)}
+            {select('fromEnd', '始点の形', ['none', 'arrow'])}
+            {select('toEnd', '終点の形', ['none', 'arrow'])}
+          </div>
+        </>
+      )}
+      <div className="row palette">
+        <button title="色を解除" onClick={() => patch('color', undefined)}>
+          ×
+        </button>
+        {Object.entries(colors).map(([id, color]) => (
+          <button
+            title={'色 ' + id}
+            key={id}
+            style={{ background: color }}
+            aria-pressed={item.color === id}
+            onClick={() => patch('color', id)}
+          />
+        ))}
+        <input
+          type="color"
+          aria-label="カスタム色"
+          value={item.color?.startsWith('#') ? item.color : '#31785d'}
+          onChange={(ev) => patch('color', ev.target.value)}
+        />
+      </div>
+      {n && (
+        <div className="row">
+          <button onClick={() => reorder(true)}>
+            <ArrowUpToLine />
+            最前面
+          </button>
+          <button onClick={() => reorder(false)}>
+            <ArrowDownToLine />
+            最背面
+          </button>
+        </div>
+      )}
+      <button onClick={del}>
+        <Trash2 />
+        削除
+      </button>
+    </aside>
+  )
+}
