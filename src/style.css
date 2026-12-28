@@ -1074,3 +1074,52 @@ dialog.settings {
 .settings label select {
   font-size: 16px;
 }
+.path {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+.path button {
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--brand);
+}
+.impact,
+.paths {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.paths {
+  border-inline-start: 3px solid #ad6225;
+  padding-left: 9px;
+}
+.paths + .paths {
+  border-color: #3981ad;
+}
+.focus-graph {
+  background: var(--soft);
+  color: var(--brand);
+}
+.focus-graph[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.canvas .upstream:not(.selected) {
+  outline: 2px dashed #ad6225;
+  outline-offset: 3px;
+}
+.canvas .downstream:not(.selected) {
+  outline: 2px dashed #3981ad;
+  outline-offset: 3px;
+}
+.canvas .muted-edge {
+  opacity: 0.24;
+}
+.canvas .path-edge .react-flow__edge-path {
+  stroke-width: 3;
+}

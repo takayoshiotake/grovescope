@@ -1,3 +1,5 @@
+import { impact } from './impact'
+import { Impact } from './Impact'
 import { Filters } from './Filters'
 import { blank, matches } from './filter'
 import { DisplaySettings, useSettings } from './Settings'
@@ -102,6 +104,10 @@ function App() {
     if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
   }
   const [wbg, setWbg] = useState(false)
+  const [only, setOnly] = useState(false)
+  const scope = wbg && card ? impact(model, card.id) : undefined
+  const tracing = scope && scope.ids.size > 1
+  const isolated = tracing && only
   const display = useSettings()
   const { snap, orthogonal, overview, dark } = display.settings
   const [menu, setMenu] = useState<{ x: number; y: number }>()
@@ -127,6 +133,23 @@ function App() {
   const filtering = Object.values(filter).some(Boolean) || !!query.trim()
   const results = filtering ? cards.filter((n) => matches(n, query, filter, model)) : cards
   const resultIds = new Set(results.map((n) => n.id))
+  const visible = (id: string) =>
+    isolated ? scope.ids.has(id) : filter.ready ? resultIds.has(id) : !hidden.has(id)
+  function fitVisible() {
+    requestAnimationFrame(() => {
+      const panel = board.current?.querySelector('aside')
+      const narrow = window.matchMedia('(max-width:840px)').matches
+      const padding = panel
+        ? {
+            top: '72px' as const,
+            left: '18px' as const,
+            right: narrow ? ('18px' as const) : (`${panel.offsetWidth + 30}px` as const),
+            bottom: narrow ? (`${panel.offsetHeight + 24}px` as const) : ('28px' as const),
+          }
+        : 0.18
+      void flow.fitView({ padding, maxZoom: 1 })
+    })
+  }
   function clearFilters() {
     setFilter(blank)
     setQuery('')
@@ -194,6 +217,7 @@ function App() {
     focus()
   }
   function select(nodes: string[] = [], edges: string[] = []) {
+    setOnly(false)
     setMenu(undefined)
     setSelection(nodes)
     setLines(edges)
@@ -249,6 +273,7 @@ function App() {
     )
   }
   function add(type: Card['type'], point?: { x: number; y: number }) {
+    clearFilters()
     const r = board.current!.getBoundingClientRect()
     const width = type === 'group' ? 430 : 236,
       height = type === 'group' ? 295 : 136
@@ -277,6 +302,7 @@ function App() {
   }
   function pasteNodes() {
     if (!clipboard.nodes?.length) return
+    clearFilters()
     offset.current += 26
     const copy = duplicate(clipboard, new Set(clipboard.nodes.map((n) => n.id)), offset.current)
     edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
@@ -284,6 +310,7 @@ function App() {
   }
   function del() {
     if (!selection.length && !lines.length) return
+    if (selection.some((id) => !visible(id))) return
     edit((d) => remove(d, new Set(selection), new Set(lines)))
     select()
   }
@@ -390,6 +417,7 @@ function App() {
         setEditor('markdown')
       }
       if (graph && mod && k === 'd' && selection.length) {
+        clearFilters()
         e.preventDefault()
         const copy = duplicate(doc, new Set(selection), 26)
         edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
@@ -406,7 +434,7 @@ function App() {
       }
       if (k === 'a') {
         e.preventDefault()
-        select(results.filter((n) => !hidden.has(n.id)).map((n) => n.id))
+        select(results.filter((n) => visible(n.id)).map((n) => n.id))
       }
       if (k === 'o') {
         e.preventDefault()
@@ -503,7 +531,10 @@ function App() {
             className="wbg-switch"
             aria-pressed={wbg}
             title="作業の進捗と依存状況をグラフに表示"
-            onClick={() => setWbg(!wbg)}
+            onClick={() => {
+              setOnly(false)
+              setWbg(!wbg)
+            }}
           >
             WBG
           </button>
@@ -513,14 +544,35 @@ function App() {
           aria-label="検索"
           placeholder="検索"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            if (filter.ready) select()
+            setQuery(e.target.value)
+          }}
         />
+        {graph && wbg && (
+          <button
+            aria-pressed={filter.ready}
+            onClick={() => {
+              select()
+              setFilter({ ...filter, ready: !filter.ready })
+              fitVisible()
+            }}
+          >
+            着手可のみ
+          </button>
+        )}
         <Filters
           doc={doc}
           filter={filter}
-          set={setFilter}
+          set={(v) => {
+            select()
+            setFilter(v)
+          }}
           active={filtering}
-          reset={clearFilters}
+          reset={() => {
+            clearFilters()
+            if (filter.ready && graph) fitVisible()
+          }}
           apply={modify}
           count={results.length}
         />
@@ -643,14 +695,35 @@ function App() {
             onMove={(_, v) => setCompact(v.zoom < 0.52)}
             nodes={cards.map((n, i) => ({
               ...cardView(n, i, selection.includes(n.id), wbg ? workSummary(model, n) : undefined),
-              hidden: hidden.has(n.id),
+              hidden: !visible(n.id),
               className:
                 n.type +
                 (folds.includes(n.id) ? ' folded' : '') +
-                (filtering && !resultIds.has(n.id) ? ' dim' : ''),
+                (tracing
+                  ? scope.before.has(n.id)
+                    ? ' upstream'
+                    : scope.after.has(n.id)
+                      ? ' downstream'
+                      : n === card
+                        ? ''
+                        : ' dim'
+                  : filtering && !resultIds.has(n.id)
+                    ? ' dim'
+                    : ''),
             }))}
             edges={edges.map((e) => ({
               ...lineView(e, byId, lines.includes(e.id)),
+              hidden:
+                !visible(e.fromNode) ||
+                !visible(e.toNode) ||
+                !!(isolated && e.grovescope?.type !== 'depends_on'),
+              className: tracing
+                ? scope.ids.has(e.fromNode) &&
+                  scope.ids.has(e.toNode) &&
+                  e.grovescope?.type === 'depends_on'
+                  ? 'path-edge'
+                  : 'muted-edge'
+                : '',
               type: orthogonal ? 'smoothstep' : 'default',
             }))}
             connectionMode={ConnectionMode.Loose}
@@ -820,8 +893,20 @@ function App() {
               count={selection.length}
               expand={() => setEditor('markdown')}
               summary={wbg && card ? workSummary(model, card) : undefined}
-              dependencies={wbg && card ? model.deps.get(card.id) : undefined}
-              jump={locate}
+              impactPanel={
+                scope && (
+                  <Impact
+                    model={model}
+                    scope={scope}
+                    jump={locate}
+                    only={only}
+                    toggle={() => {
+                      setOnly(!only)
+                      fitVisible()
+                    }}
+                  />
+                )
+              }
               copy={copyNodes}
               card={card}
               line={line}
