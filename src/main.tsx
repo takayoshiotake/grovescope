@@ -461,8 +461,12 @@ function App() {
         {graph ? (
           <button
             onClick={() => {
-              modify(layout(doc))
-              requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+              try {
+                modify(layout(doc))
+                requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+              } catch (err) {
+                setError(String(err))
+              }
             }}
           >
             整列
