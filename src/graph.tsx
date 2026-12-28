@@ -1,4 +1,4 @@
-import { title, kind, relations, statuses } from './work'
+import { type workSummary, title, kind, relations, statuses } from './work'
 import {
   Handle,
   MarkerType,
@@ -23,7 +23,29 @@ export const colors: Record<string, string> = {
 export const sides = Object.values(Position)
 export const ink = (c?: string) => (c ? (colors[c] ?? c) : '#85948e')
 
-export type FlowCard = Node<{ card: Card }, 'card'>
+type Summary = ReturnType<typeof workSummary>
+export type FlowCard = Node<{ card: Card; work?: Summary }, 'card'>
+export function WorkCard({ n, info }: { n: Card; info: NonNullable<Summary> }) {
+  const name = title(n)
+  return (
+    <div className="work-card nowheel" data-status={info.status}>
+      <div className="work-head">
+        <b title={name}>{name}</b>
+        <span>{info.status}</span>
+      </div>
+      <progress max={100} value={info.progress} aria-label={name + ' 進捗'} />
+      <div className="metrics">
+        <b>{info.progress}%</b>{' '}
+        <span>
+          {info.aggregate ? '合計 ' : ''}実績 {+info.actual.toFixed(2)} / 見積{' '}
+          {+info.estimate.toFixed(2)} h
+        </span>
+      </div>
+      {info.waiting && <div className="wait-label">待ち · {info.waiting}</div>}
+      {info.details && <div>{info.details}</div>}
+    </div>
+  )
+}
 function CardView({ data, selected }: NodeProps<FlowCard>) {
   const n = data.card
   return (
@@ -32,7 +54,9 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
       {sides.map((p) => (
         <Handle type="source" key={p} id={p} position={p} />
       ))}
-      {n.type === 'group' ? (
+      {data.work ? (
+        <WorkCard n={n} info={data.work} />
+      ) : n.type === 'group' ? (
         <strong className="group-title">{n.label || 'グループ'}</strong>
       ) : (
         <div className="body nowheel">
@@ -67,12 +91,12 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
   )
 }
 export const nodeTypes = { card: CardView }
-export function cardView(n: Card, i: number, selected: boolean): FlowCard {
+export function cardView(n: Card, i: number, selected: boolean, work?: Summary): FlowCard {
   return {
     id: n.id,
     type: 'card',
     position: { x: n.x, y: n.y },
-    data: { card: n },
+    data: { card: n, work },
     selected,
     width: n.width,
     height: n.height,

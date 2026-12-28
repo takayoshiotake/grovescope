@@ -105,7 +105,7 @@ for (const width of [1280, 390]) {
       }
     }
     await expect(page.locator('.react-flow__node:visible')).toHaveCount(0)
-    await view.selectOption('マップ')
+    await view.selectOption('グラフ')
     await expect(page.locator('.react-flow__node:visible')).toHaveCount(6)
   })
 }
@@ -138,3 +138,64 @@ test('arrange retains group membership and undo restores original frame', async 
   await p.getByTitle('元に戻す').click()
   expect(await snapshot()).toEqual(before)
 })
+
+test('WBG shares progress and prerequisites without changing the file', async ({ page: p }) => {
+  await p.getByText('サンプルを開く').click()
+  const json = async () => {
+    await p.getByTitle('Raw JSON').click()
+    const raw = await p.locator('dialog textarea').inputValue()
+    await p.getByText('キャンセル').click()
+    return raw
+  }
+  const before = await json()
+  const toggle = p.getByRole('button', { name: 'WBG', exact: true })
+  await toggle.click()
+  const work = (s: string) => p.locator('.react-flow__node .work-card').filter({ hasText: s })
+  await expect(work('受信トレイ')).toContainText('待ち · 認証')
+  await expect(work('メール受信')).toContainText('見積 8 h')
+  await work('受信トレイ').click()
+  await p.getByRole('button', { name: '→ 認証' }).click()
+  await expect(p.locator('aside .work-card')).toContainText('着手可')
+  await expect(p.locator('aside .work-card')).toContainText('Codex')
+  await p.getByLabel('閉じる', { exact: true }).click()
+  expect(await json()).toEqual(before)
+  const view = p.getByLabel('ビュー', { exact: true })
+  await view.selectOption('カンバン')
+  await p.getByLabel('認証 状態').selectOption('completed')
+  await view.selectOption('グラフ')
+  await expect(work('メール受信')).toContainText('25%')
+  await expect(work('受信トレイ')).toContainText('着手可')
+  await toggle.click()
+  await expect(p.locator('.work-card')).toHaveCount(0)
+  await expect(p.locator('.body').filter({ hasText: 'OIDC' })).toHaveCount(1)
+})
+
+for (const width of [320, 390, 1280])
+  test('views stay within the viewport at ' + width, async ({ page: p }) => {
+    await p.setViewportSize({ width, height: 800 })
+    await p.getByText('サンプルを開く').click()
+    await p.getByRole('button', { name: 'WBG', exact: true }).click()
+    const view = p.getByLabel('ビュー', { exact: true })
+    for (const v of [
+      'グラフ',
+      '文書',
+      'カンバン',
+      'WBS',
+      'ガント',
+      '一覧',
+      'アウトライン',
+      '俯瞰',
+    ]) {
+      await view.selectOption(v)
+      expect(await p.locator('body').evaluate((e) => e.scrollWidth), v).toBeLessThanOrEqual(width)
+      if (v !== 'グラフ')
+        expect(
+          await p.locator('.workspace').evaluate((e) => e.scrollWidth - e.clientWidth),
+          v,
+        ).toBeLessThanOrEqual(1)
+      if (v === '文書')
+        await expect(p.locator('.reader').getByText('認証', { exact: true })).toHaveCount(1)
+    }
+    await p.getByRole('searchbox').fill('not-in-demo')
+    await expect(p.getByText(/検索条件に一致/)).toBeVisible()
+  })

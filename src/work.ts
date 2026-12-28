@@ -214,3 +214,33 @@ export function layout(doc: Document): Document {
   }
   return { ...doc, nodes: [...placed.values()] }
 }
+
+export type Model = ReturnType<typeof analyze>
+export function workState(model: Model, n: Card) {
+  const task = n.grovescope?.task
+  if (model.cycles.has(n.id)) return '循環'
+  if (!task) return ''
+  if (task.status === 'completed') return '完了'
+  if (model.waiting(n).length) return '待ち'
+  return model.ready(n) ? '着手可' : '進行中'
+}
+
+export function workSummary(model: Model, n: Card) {
+  const totals = model.totals.get(n.id)!
+  const task = n.grovescope?.task
+  if (!task && !totals.weight && !model.cycles.has(n.id)) return
+  const aggregate = !!model.children.get(n.id)?.length && !!totals.weight
+  const status = workState(model, n) || (totals.complete ? '完了' : '集計')
+  const progress = Math.round(totals.progress)
+  const waiting = status === '待ち' ? model.waiting(n).map(title).join('、') : ''
+  const details = [task?.assignee, task?.end, task?.priority].filter(Boolean).join(' · ')
+  return {
+    status,
+    progress,
+    waiting,
+    details,
+    aggregate,
+    estimate: totals.estimate,
+    actual: totals.actual,
+  }
+}
