@@ -84,24 +84,13 @@ export function analyze(doc: Document) {
     const p = parent.get(n.id)
     if (p !== undefined) children.get(p)!.push(n)
   }
-  for (const e of lines)
-    if (kind(e) === 'depends_on') deps.get(e.fromNode)!.push(byId.get(e.toNode)!)
-  const cycles = new Set<string>(),
-    done = new Set<string>(),
-    stack: string[] = []
-  function visit(n: Card) {
-    if (done.has(n.id)) return
-    const at = stack.indexOf(n.id)
-    if (at >= 0) {
-      stack.slice(at).forEach((x) => cycles.add(x))
-      return
-    }
-    stack.push(n.id)
-    deps.get(n.id)!.forEach(visit)
-    stack.pop()
-    done.add(n.id)
+  const dependents = new Map(nodes.map((n) => [n.id, [] as Card[]]))
+  for (const e of lines) {
+    if (kind(e) !== 'depends_on') continue
+    deps.get(e.fromNode)!.push(byId.get(e.toNode)!)
+    dependents.get(e.toNode)!.push(byId.get(e.fromNode)!)
   }
-  nodes.forEach(visit)
+  const cycles = cycleMembers(deps, dependents)
   const rows: { n: Card; no: string; depth: number; root: string }[] = []
   const totals = new Map<
     string,
@@ -145,7 +134,7 @@ export function analyze(doc: Document) {
     (n.grovescope.task.status ?? 'todo') === 'todo' &&
     !cycles.has(n.id) &&
     !waiting(n).length
-  return { byId, parent, children, deps, cycles, rows, totals, waiting, ready }
+  return { byId, parent, children, deps, dependents, cycles, rows, totals, waiting, ready }
 }
 function layoutLevel(doc: Document): Document {
   const { rows, children } = analyze(doc)
@@ -243,4 +232,44 @@ export function workSummary(model: Model, n: Card) {
     estimate: totals.estimate,
     actual: totals.actual,
   }
+}
+
+// Kosaraju's two passes keep overlapping cycles together. Both use an
+// explicit stack so long dependency chains do not consume the JS call stack.
+function cycleMembers(forward: Map<string, Card[]>, reverse: Map<string, Card[]>) {
+  const order: string[] = [],
+    seen = new Set<string>(),
+    cycles = new Set<string>()
+  for (const start of forward.keys()) {
+    if (seen.has(start)) continue
+    seen.add(start)
+    const path = [{ id: start, index: 0 }]
+    while (path.length) {
+      const top = path.at(-1)!,
+        next = forward.get(top.id)![top.index++]
+      if (!next) {
+        order.push(top.id)
+        path.pop()
+      } else if (!seen.has(next.id)) {
+        seen.add(next.id)
+        path.push({ id: next.id, index: 0 })
+      }
+    }
+  }
+  seen.clear()
+  for (const start of order.reverse()) {
+    if (seen.has(start)) continue
+    const component = [start]
+    seen.add(start)
+    for (const id of component) {
+      for (const n of reverse.get(id)!)
+        if (!seen.has(n.id)) {
+          seen.add(n.id)
+          component.push(n.id)
+        }
+    }
+    if (component.length > 1 || forward.get(start)!.some((n) => n.id === start))
+      for (const id of component) cycles.add(id)
+  }
+  return cycles
 }
