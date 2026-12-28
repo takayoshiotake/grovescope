@@ -160,7 +160,7 @@ textarea {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-section {
+.canvas > section {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -171,7 +171,7 @@ section {
   padding: 24px 8px;
   color: var(--green);
 }
-section button {
+.canvas > section button {
   display: inline-flex;
   margin: 4px;
   border-color: var(--line);
@@ -180,13 +180,13 @@ h1 {
   font-size: 22px;
   margin: 10px 0 4px;
 }
-section p,
+.canvas > section p,
 .muted,
 small,
 footer {
   color: #667970;
 }
-section p {
+.canvas > section p {
   font-size: 13px;
   margin: 4px 0 20px;
 }
@@ -513,7 +513,7 @@ table {
   min-height: 60%;
 }
 .lanes section {
-  min-width: 240px;
+  min-width: 0;
   flex: 1;
   background: #edf2ef;
   padding: 15px;
@@ -611,4 +611,27 @@ td input[type='number'] {
 .tools button[aria-pressed='true'] {
   color: white;
   background: var(--green);
+}
+
+/* React Flow sets visibility on individual nodes. Keep the viewport measured
+   while preventing descendants from showing through another view. */
+.canvas[inert],
+.canvas[inert] * {
+  visibility: hidden !important;
+}
+.lanes article .name {
+  padding: 0;
+  margin-bottom: 6px;
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  .lanes {
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+  }
+  .lanes section {
+    flex: none;
+    padding: 12px;
+  }
 }

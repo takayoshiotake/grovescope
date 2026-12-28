@@ -538,7 +538,7 @@ function App() {
       <main ref={board} inert={busy}>
         <div
           className={compact ? 'canvas compact' : 'canvas'}
-          style={{ visibility: graph ? 'visible' : 'hidden' }}
+          inert={!graph}
         >
           <ReactFlow<FlowCard>
             nodeTypes={nodeTypes}
