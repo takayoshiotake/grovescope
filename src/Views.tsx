@@ -107,26 +107,12 @@ export function MetaFields({ n, update }: { n: Card; update: (m: Meta) => void }
     </>
   )
 }
-export function matches(n: Card, q: string) {
-  return [
-    title(n),
-    n.text,
-    n.file,
-    n.url,
-    n.label,
-    n.grovescope?.body,
-    ...(n.grovescope?.tags ?? []),
-    ...Object.values(n.grovescope?.task ?? {}),
-  ]
-    .join(' ')
-    .toLowerCase()
-    .includes(q.trim().toLowerCase())
-}
 const day = (s: string) => Date.parse(s) / 86400000
 export function Views({
   model,
   view,
-  q,
+  resultIds,
+  filtering,
   open,
   update,
   modify,
@@ -136,7 +122,8 @@ export function Views({
 }: {
   model: ReturnType<typeof analyze>
   view: string
-  q: string
+  resultIds: Set<string>
+  filtering: boolean
   open: (n: Card) => void
   update: (n: Card, m: Meta) => void
   modify: (d: Document) => void
@@ -147,9 +134,9 @@ export function Views({
   const [available, setAvailable] = useState(false)
   const [fold, setFold] = useState<string[]>([])
   const { rows, totals, ready, waiting, deps, parent, byId, children } = model
-  const visible = rows.filter(({ n }) => matches(n, q))
+  const visible = rows.filter(({ n }) => resultIds.has(n.id))
   const tasks = visible.filter(({ n }) => n.grovescope?.task)
-  const emptyMessage = q.trim()
+  const emptyMessage = filtering
     ? '検索条件に一致する項目がありません。検索語を変更してください。'
     : 'グラフでノードを追加してください。'
   if (!visible.length)
@@ -161,7 +148,7 @@ export function Views({
   if (!tasks.length && view === 'ガント')
     return (
       <p className="notice" role="status">
-        {q.trim() ? emptyMessage : 'グラフで「作業として管理」をオンにすると予定を入力できます。'}
+        {filtering ? emptyMessage : 'グラフで「作業として管理」をオンにすると予定を入力できます。'}
       </p>
     )
   const button = (n: Card) => (
@@ -227,7 +214,7 @@ export function Views({
         </label>
         {!tasks.length && (
           <p role="status">
-            {q.trim()
+            {filtering
               ? emptyMessage
               : 'グラフでノードを選び「作業として管理」をオンにしてください。'}
           </p>
@@ -373,7 +360,7 @@ export function Views({
       <tbody>
         {(gantt ? tasks : visible).map(({ n, no, depth }) => {
           let p = parent.get(n.id)
-          while (p && view !== '一覧' && !gantt && !q) {
+          while (p && view !== '一覧' && !gantt && !filtering) {
             if (fold.includes(p)) return null
             p = parent.get(p)
           }
