@@ -1,0 +1,213 @@
+{
+  "nodes": [
+    {
+      "id": "app",
+      "type": "text",
+      "text": "## Grovescope",
+      "x": 0,
+      "y": 180,
+      "width": 235,
+      "height": 130
+    },
+    {
+      "id": "md",
+      "type": "text",
+      "text": "## Markdown の拡大編集",
+      "x": 320,
+      "y": 0,
+      "width": 235,
+      "height": 130,
+      "grovescope": {
+        "tags": [
+          "v1"
+        ],
+        "task": {
+          "status": "completed",
+          "estimatedHours": 2,
+          "assignee": "Codex",
+          "start": "2026-12-28",
+          "end": "2026-12-29"
+        }
+      }
+    },
+    {
+      "id": "copy",
+      "type": "text",
+      "text": "## ノードのコピーと削除",
+      "x": 320,
+      "y": 180,
+      "width": 235,
+      "height": 130,
+      "grovescope": {
+        "tags": [
+          "v1"
+        ],
+        "task": {
+          "status": "completed",
+          "estimatedHours": 2,
+          "assignee": "Codex",
+          "start": "2026-12-28",
+          "end": "2026-12-29"
+        }
+      }
+    },
+    {
+      "id": "raw",
+      "type": "text",
+      "text": "## JSON の編集",
+      "x": 320,
+      "y": 360,
+      "width": 235,
+      "height": 130,
+      "grovescope": {
+        "tags": [
+          "v1"
+        ],
+        "task": {
+          "status": "completed",
+          "estimatedHours": 2,
+          "assignee": "Codex",
+          "start": "2026-12-28",
+          "end": "2026-12-29"
+        }
+      }
+    },
+    {
+      "id": "qa",
+      "type": "text",
+      "text": "## 検証",
+      "x": 680,
+      "y": 0,
+      "width": 235,
+      "height": 130
+    },
+    {
+      "id": "test",
+      "type": "text",
+      "text": "## ブラウザテスト",
+      "x": 680,
+      "y": 220,
+      "width": 235,
+      "height": 130,
+      "grovescope": {
+        "tags": [
+          "QA"
+        ],
+        "task": {
+          "status": "todo",
+          "estimatedHours": 2,
+          "assignee": "Codex",
+          "start": "2026-12-28",
+          "end": "2026-12-29"
+        }
+      }
+    },
+    {
+      "id": "release",
+      "type": "text",
+      "text": "## 公開",
+      "x": 1020,
+      "y": 0,
+      "width": 235,
+      "height": 130
+    },
+    {
+      "id": "pages",
+      "type": "text",
+      "text": "## Pages で確認",
+      "x": 1020,
+      "y": 220,
+      "width": 235,
+      "height": 130,
+      "grovescope": {
+        "tags": [
+          "v1"
+        ],
+        "task": {
+          "status": "todo",
+          "estimatedHours": 2,
+          "assignee": "Codex",
+          "start": "2026-12-28",
+          "end": "2026-12-29"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e01",
+      "fromNode": "app",
+      "toNode": "md",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "e02",
+      "fromNode": "app",
+      "toNode": "copy",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "e03",
+      "fromNode": "app",
+      "toNode": "raw",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "e45",
+      "fromNode": "qa",
+      "toNode": "test",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "e67",
+      "fromNode": "release",
+      "toNode": "pages",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "e51",
+      "fromNode": "test",
+      "toNode": "md",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "e52",
+      "fromNode": "test",
+      "toNode": "copy",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "e53",
+      "fromNode": "test",
+      "toNode": "raw",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "e75",
+      "fromNode": "pages",
+      "toNode": "test",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    }
+  ],
+  "grovescope": {
+    "version": 1
+  }
+}

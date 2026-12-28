@@ -1,3 +1,4 @@
+import { metadata, checkTree } from '../work.ts'
 import { z } from 'zod'
 
 // Retain properties owned by other editors at every level of the document.
@@ -5,6 +6,7 @@ const color = z.string().regex(/^(?:[1-6]|#[\da-fA-F]{6})$/)
 const side = z.enum(['top', 'right', 'bottom', 'left'])
 const end = z.enum(['none', 'arrow'])
 const common = {
+  grovescope: metadata.optional(),
   id: z.string(),
   x: z.int(),
   y: z.int(),
@@ -30,6 +32,7 @@ const node = z.discriminatedUnion('type', [
   }),
 ])
 const edge = z.looseObject({
+  grovescope: z.looseObject({ type: z.string().optional() }).optional(),
   id: z.string(),
   fromNode: z.string(),
   toNode: z.string(),
@@ -67,6 +70,7 @@ export function read(source: string): Document {
     if (!ids.has(e.fromNode) || !ids.has(e.toNode)) throw new Error('接続先がありません: ' + e.id)
     lines.add(e.id)
   }
+  checkTree(doc.edges ?? [])
   return doc
 }
 

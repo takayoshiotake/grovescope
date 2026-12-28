@@ -24,6 +24,16 @@ export const demo: Document = {
     },
     {
       id: 'login',
+      grovescope: {
+        tags: ['security'],
+        task: {
+          status: 'todo',
+          assignee: 'Codex',
+          estimatedHours: 2,
+          start: '2027-01-04',
+          end: '2027-01-05',
+        },
+      },
       type: 'text',
       x: 357,
       y: 62,
@@ -34,6 +44,9 @@ export const demo: Document = {
     },
     {
       id: 'imap',
+      grovescope: {
+        task: { status: 'todo', estimatedHours: 6, start: '2027-01-06', end: '2027-01-08' },
+      },
       type: 'text',
       x: 357,
       y: 256,
@@ -64,9 +77,24 @@ export const demo: Document = {
     },
   ],
   edges: [
-    { id: '1', fromNode: 'mail', toNode: 'login', fromSide: 'right', toSide: 'left' },
-    { id: '2', fromNode: 'mail', toNode: 'imap', fromSide: 'right', toSide: 'left' },
-    { id: '3', fromNode: 'login', toNode: 'guide', label: '参照', color: '5' },
-    { id: '4', fromNode: 'imap', toNode: 'server', label: '参照' },
+    { id: '5', fromNode: 'imap', toNode: 'login', grovescope: { type: 'depends_on' } },
+    {
+      id: '1',
+      grovescope: { type: 'contains' },
+      fromNode: 'mail',
+      toNode: 'login',
+      fromSide: 'right',
+      toSide: 'left',
+    },
+    {
+      id: '2',
+      grovescope: { type: 'contains' },
+      fromNode: 'mail',
+      toNode: 'imap',
+      fromSide: 'right',
+      toSide: 'left',
+    },
+    { id: '3', fromNode: 'login', toNode: 'guide', grovescope: { type: 'references' }, color: '5' },
+    { id: '4', fromNode: 'imap', toNode: 'server', grovescope: { type: 'references' } },
   ],
 }
