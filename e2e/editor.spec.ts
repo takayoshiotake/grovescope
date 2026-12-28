@@ -83,6 +83,33 @@ test('add child, search tags, validate outline and switch views', async ({ page:
   await expect(p.locator('.forests article')).toHaveCount(1)
 })
 
+for (const width of [1280, 390]) {
+  test('kanban columns do not overlap or expose the map at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(url)
+    await page.getByText('サンプルを開く').click()
+    await expect(page.locator('.react-flow__node').first()).toBeVisible()
+    const view = page.getByLabel('ビュー', { exact: true })
+    await view.selectOption('カンバン')
+    const lanes = page.locator('.lanes section')
+    await expect(lanes).toHaveCount(3)
+    const boxes = await lanes.evaluateAll((elements) =>
+      elements.map((el) => el.getBoundingClientRect().toJSON()),
+    )
+    for (const [index, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(0)
+      expect(box.right).toBeLessThanOrEqual(width)
+      if (index) {
+        const previous = boxes[index - 1]
+        expect(width > 800 ? box.left >= previous.right : box.top >= previous.bottom).toBe(true)
+      }
+    }
+    await expect(page.locator('.react-flow__node:visible')).toHaveCount(0)
+    await view.selectOption('マップ')
+    await expect(page.locator('.react-flow__node:visible')).toHaveCount(6)
+  })
+}
+
 test('arrange retains group membership and undo restores original frame', async ({ page: p }) => {
   await p.getByText('サンプルを開く').click()
   async function snapshot() {
