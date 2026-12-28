@@ -1,7 +1,9 @@
+import { Filters } from './Filters'
+import { blank, matches } from './filter'
 import { DisplaySettings, useSettings } from './Settings'
 import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
-import { Views, views, matches } from './Views'
+import { Views, views } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -121,7 +123,14 @@ function App() {
 
   const [compact, setCompact] = useState(false)
   const graph = view === 'グラフ'
-  const results = cards.filter((n) => matches(n, query))
+  const [filter, setFilter] = useState(blank)
+  const filtering = Object.values(filter).some(Boolean) || !!query.trim()
+  const results = filtering ? cards.filter((n) => matches(n, query, filter, model)) : cards
+  const resultIds = new Set(results.map((n) => n.id))
+  function clearFilters() {
+    setFilter(blank)
+    setQuery('')
+  }
   useEffect(() => {
     if (recover) return
     if (!dirty && !hasBackup.current) return
@@ -159,7 +168,7 @@ function App() {
     setFolds([])
     setView('グラフ')
     select([n.id])
-    setQuery('')
+    clearFilters()
     requestAnimationFrame(
       () => void flow.setCenter(n.x + n.width / 2, n.y + n.height / 2, { zoom: 1 }),
     )
@@ -194,7 +203,7 @@ function App() {
     hasBackup.current = false
     setFolds([])
     setView('グラフ')
-    setQuery('')
+    clearFilters()
     history.reset(next)
     setSaved(next)
     select()
@@ -397,7 +406,7 @@ function App() {
       }
       if (k === 'a') {
         e.preventDefault()
-        select(cards.filter((n) => !hidden.has(n.id)).map((n) => n.id))
+        select(results.filter((n) => !hidden.has(n.id)).map((n) => n.id))
       }
       if (k === 'o') {
         e.preventDefault()
@@ -506,8 +515,17 @@ function App() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        {graph && query && !results.length && <span role="status">該当なし</span>}
-        {graph && query && results.length > 0 && (
+        <Filters
+          doc={doc}
+          filter={filter}
+          set={setFilter}
+          active={filtering}
+          reset={clearFilters}
+          apply={modify}
+          count={results.length}
+        />
+        {graph && filtering && !results.length && <span role="status">該当なし</span>}
+        {graph && filtering && results.length > 0 && (
           <select
             aria-label="検索結果"
             value=""
@@ -574,6 +592,7 @@ function App() {
                   setSaved({})
                   setName(r.name)
                   select()
+                  clearFilters()
                   setFolds([])
                   setView('グラフ')
                   setRecover(null)
@@ -628,7 +647,7 @@ function App() {
               className:
                 n.type +
                 (folds.includes(n.id) ? ' folded' : '') +
-                (query && !matches(n, query) ? ' dim' : ''),
+                (filtering && !resultIds.has(n.id) ? ' dim' : ''),
             }))}
             edges={edges.map((e) => ({
               ...lineView(e, byId, lines.includes(e.id)),
@@ -819,7 +838,8 @@ function App() {
               doc={doc}
               model={model}
               view={view}
-              q={query}
+              resultIds={resultIds}
+              filtering={filtering}
               open={locate}
               update={update}
               modify={modify}
@@ -851,6 +871,7 @@ function App() {
                 ? patch('text', text)
                 : update(card, { body: text })
             const next = read(text)
+            clearFilters()
             setFolds([])
             edit(() => next)
             select()

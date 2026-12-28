@@ -991,7 +991,7 @@ dialog.settings {
   padding: 6px 0;
   border-bottom: 1px solid var(--line);
 }
-.settings input {
+.settings input[type='checkbox'] {
   width: 18px;
   height: 18px;
   accent-color: var(--green);
@@ -1039,4 +1039,38 @@ dialog.settings {
   header button {
     padding-inline: 5px;
   }
+}
+.settings details label {
+  display: grid;
+  gap: 4px;
+  justify-items: stretch;
+}
+.settings :is(input[type='text'], select) {
+  width: 100%;
+}
+.settings details .row {
+  margin-top: 10px;
+}
+.canvas .react-flow__node.dim {
+  opacity: 0.32;
+}
+.canvas .react-flow__node.dim.selected {
+  opacity: 1;
+}
+@media (max-width: 600px) {
+  .tools {
+    row-gap: 4px;
+  }
+  .tools button {
+    gap: 4px;
+  }
+}
+.settings label:not(.row, .tick) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.settings label.tick {
+  justify-content: flex-start;
+}
+.settings label select {
+  font-size: 16px;
 }
