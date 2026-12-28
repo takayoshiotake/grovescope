@@ -1,9 +1,13 @@
+import { backup, backupKey, decodeBackup } from './storage'
+import { Views, views, matches } from './Views'
+import { title, analyze, layout, metadata, type Meta } from './work'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Background,
   ConnectionMode,
   Controls,
+  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -75,12 +79,99 @@ function App() {
   const line =
     lines.length === 1 && !selection.length ? edges.find((e) => e.id === lines[0]) : undefined
 
+  const [view, setView] = useState('マップ')
+  const [query, setQuery] = useState('')
+  const hasBackup = useRef(false)
+  const [recover, setRecover] = useState(() => {
+    try {
+      return localStorage.getItem(backupKey)
+    } catch {
+      return null
+    }
+  })
+  const model = analyze(doc)
+  const [folds, setFolds] = useState<string[]>([])
+  const hidden = new Set<string>()
+  for (const { n } of model.rows) {
+    const p = model.parent.get(n.id)
+    if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
+  }
+  const [overview, setOverview] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const graph = view === 'マップ'
+  const results = cards.filter((n) => matches(n, query))
+  useEffect(() => {
+    if (recover) return
+    if (!dirty && !hasBackup.current) return
+    hasBackup.current = true
+    try {
+      backup(localStorage, name, doc)
+    } catch {
+      setError('ブラウザに復旧用データを保存できません。ファイルに保存してください。')
+    }
+  }, [dirty, doc, name, recover])
+  function modify(next: Document) {
+    try {
+      read(write(next))
+      edit(() => next)
+      setError('')
+    } catch (err) {
+      setError(String(err))
+    }
+  }
+  function update(n: Card, changes: Meta) {
+    const m = { ...n.grovescope, ...changes }
+    if (JSON.stringify(m) === JSON.stringify(n.grovescope ?? {})) return
+    const check = metadata.safeParse(m)
+    if (!check.success) {
+      setError(check.error.issues[0].message)
+      return
+    }
+    setError('')
+    edit(
+      (d) => ({ ...d, nodes: d.nodes?.map((x) => (x.id === n.id ? { ...x, grovescope: m } : x)) }),
+      n.id + ':meta:' + Object.keys(changes)[0],
+    )
+  }
+  function locate(n: Card) {
+    setFolds([])
+    setView('マップ')
+    select([n.id])
+    setQuery('')
+    requestAnimationFrame(
+      () => void flow.setCenter(n.x + n.width / 2, n.y + n.height / 2, { zoom: 1 }),
+    )
+  }
+  function branch(sibling = false) {
+    if (!card) return
+    const parent = sibling ? model.parent.get(card.id) : card.id
+    const n: Card = {
+      id: id(),
+      type: 'text',
+      text: '',
+      x: sibling ? card.x : card.x + card.width + 100,
+      y: sibling ? card.y + card.height + 40 : card.y,
+      width: 236,
+      height: 136,
+    }
+    while (cards.some((c) => Math.abs(c.x - n.x) < 100 && Math.abs(c.y - n.y) < 135)) n.y += 176
+    const next: Line[] = parent
+      ? [...edges, { id: id(), fromNode: parent, toNode: n.id, grovescope: { type: 'contains' } }]
+      : edges
+    edit((d) => ({ ...d, nodes: [...cards, n], edges: next }))
+    locate(n)
+    focus()
+  }
   function select(nodes: string[] = [], edges: string[] = []) {
     setSelection(nodes)
     setLines(edges)
   }
   function replace(next: Document, filename: string) {
     if (history.latest.current !== saved && !confirm('未保存の変更を破棄しますか？')) return
+    hasBackup.current = false
+    setFolds([])
+    setView('マップ')
+    setQuery('')
     history.reset(next)
     setSaved(next)
     select()
@@ -196,8 +287,16 @@ function App() {
         const x = Math.round(c.position.x),
           y = Math.round(c.position.y)
         if (n.x === x && n.y === y) continue
-        if (n.type === 'group' && c.dragging) {
-          for (const child of enclosed(n, cards)) {
+        if (c.dragging && (n.type === 'group' || model.children.get(n.id)?.length)) {
+          const descendants = new Set([n.id])
+          for (const r of model.rows)
+            if (descendants.has(model.parent.get(r.n.id) ?? n.id) && model.parent.has(r.n.id))
+              descendants.add(r.n.id)
+          descendants.delete(n.id)
+          for (const child of [
+            ...(n.type === 'group' ? enclosed(n, cards) : []),
+            ...cards.filter((x) => descendants.has(x.id)),
+          ]) {
             if (moved.has(child.id)) continue
             moved.add(child.id)
             next.set(child.id, { ...child, x: child.x + x - n.x, y: child.y + y - n.y })
@@ -228,6 +327,17 @@ function App() {
         return
       }
       if (e.target instanceof HTMLElement && e.target.closest('input,textarea,select')) return
+      if (
+        graph &&
+        card &&
+        (k === 'tab' || k === 'enter') &&
+        !(e.target instanceof HTMLElement && e.target.closest('button,aside'))
+      ) {
+        e.preventDefault()
+        branch(k === 'enter')
+        return
+      }
+      if (!graph && (!mod || !['z', 'y', 'o'].includes(k))) return
       if (k === 'escape') select()
       if (['delete', 'backspace'].includes(k)) {
         e.preventDefault()
@@ -240,7 +350,7 @@ function App() {
       }
       if (k === 'a') {
         e.preventDefault()
-        select(cards.map((n) => n.id))
+        select(cards.filter((n) => !hidden.has(n.id)).map((n) => n.id))
       }
       if (k === 'o') {
         e.preventDefault()
@@ -271,7 +381,7 @@ function App() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
-        if (!editor) void open(e.dataTransfer.files[0])
+        if (!editor && e.dataTransfer.files.length) void open(e.dataTransfer.files[0])
       }}
     >
       <header>
@@ -312,91 +422,253 @@ function App() {
           <span>保存</span>
         </button>
       </header>
-      <main ref={board} inert={busy}>
-        <ReactFlow<FlowCard>
-          nodeTypes={nodeTypes}
-          nodes={cards.map((n, i) => cardView(n, i, selection.includes(n.id)))}
-          edges={edges.map((e) => lineView(e, byId, lines.includes(e.id)))}
-          connectionMode={ConnectionMode.Loose}
-          deleteKeyCode={null}
-          minZoom={0.1}
-          elevateNodesOnSelect={false}
-          onNodesChange={move}
-          onNodeClick={(ev, n) =>
-            select(
-              ev.shiftKey || ev.metaKey || ev.ctrlKey
-                ? selection.includes(n.id)
-                  ? selection.filter((x) => x !== n.id)
-                  : [...selection, n.id]
-                : [n.id],
-            )
-          }
-          onEdgeClick={(_, e) => select([], [e.id])}
-          onNodeDoubleClick={focus}
-          onPaneClick={() => select()}
-          onConnect={(c) =>
-            edit((d) => ({ ...d, edges: [...edges, { id: id(), ...endpoints(c) }] }))
-          }
-          onReconnect={(old, c) =>
-            edit((d) => ({
-              ...d,
-              edges: edges.map((e) => (e.id === old.id ? { ...e, ...endpoints(c) } : e)),
-            }))
-          }
-          zoomOnDoubleClick={false}
-          onDoubleClick={(e) => {
-            if ((e.target as HTMLElement).classList.contains('react-flow__pane'))
-              add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+      <div className="tools">
+        <select
+          aria-label="ビュー"
+          value={view}
+          onChange={(e) => {
+            setView(e.target.value)
+            select()
           }}
         >
-          <Background gap={20} size={1.1} color="#c1cdc6" />
-          <Controls showInteractive={false} />
-        </ReactFlow>
-        <nav>
-          {(Object.keys(icons) as Card['type'][]).map((t) => {
-            const Icon = icons[t]
-            return (
-              <button key={t} title={names[t]} onClick={() => add(t)}>
-                <Icon />
-                <span>{names[t]}</span>
-              </button>
-            )
-          })}
-          <i />
-          <button title="貼り付け" disabled={!clipboard.nodes?.length} onClick={pasteNodes}>
-            <ClipboardPaste />
-            <span>貼り付け</span>
-          </button>
-          <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
-            <Undo2 />
-          </button>
-          <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
-            <Redo2 />
-          </button>
-        </nav>
-        {!cards.length && (
-          <section>
-            <Trees size={42} />
-            <h1>最初のメモを置く</h1>
-            <p>余白をダブルクリックして自由に書き始められます。</p>
-            <button className="save" onClick={() => add('text')}>
-              テキストを追加
-            </button>
-            <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
-          </section>
+          {views.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+        <input
+          type="search"
+          aria-label="検索"
+          placeholder="本文・タグ・担当を検索"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {graph && query && (
+          <select
+            aria-label="検索結果"
+            value=""
+            onChange={(e) => locate(byId.get(e.target.value)!)}
+          >
+            <option disabled value="">
+              {results.length} 件
+            </option>
+            {results.map((n) => (
+              <option value={n.id} key={n.id}>
+                {title(n)}
+              </option>
+            ))}
+          </select>
         )}
-        {(selection.length > 0 || line) && (
-          <Inspector
-            count={selection.length}
-            expand={() => setEditor('markdown')}
-            copy={copyNodes}
-            card={card}
-            line={line}
-            patch={patch}
-            reorder={reorder}
-            del={del}
-            close={() => select()}
-          />
+        {graph ? (
+          <button
+            onClick={() => {
+              modify(layout(doc))
+              requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+            }}
+          >
+            整列
+          </button>
+        ) : (
+          <>
+            <button disabled={!history.canUndo} onClick={() => step()}>
+              戻す
+            </button>
+            <button disabled={!history.canRedo} onClick={() => step(true)}>
+              やり直す
+            </button>
+          </>
+        )}
+        {graph && (
+          <button aria-pressed={overview} onClick={() => setOverview(!overview)}>
+            ミニマップ
+          </button>
+        )}
+        {graph && card && !!model.children.get(card.id)?.length && (
+          <button
+            onClick={() =>
+              setFolds(
+                folds.includes(card.id) ? folds.filter((x) => x !== card.id) : [...folds, card.id],
+              )
+            }
+          >
+            {folds.includes(card.id) ? '展開' : '折り畳む'}
+          </button>
+        )}
+        {model.cycles.size > 0 && (
+          <span className="danger">
+            依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
+          </span>
+        )}
+        {recover && (
+          <>
+            <button
+              onClick={() => {
+                try {
+                  const r = decodeBackup(recover)
+                  const recovered = r.doc
+                  if (dirty && !confirm('現在の変更を破棄して復旧しますか？')) return
+                  history.reset(recovered)
+                  setSaved({})
+                  setName(r.name)
+                  select()
+                  setFolds([])
+                  setView('マップ')
+                  setRecover(null)
+                  requestAnimationFrame(() => void flow.fitView())
+                } catch {
+                  setError('復旧データを読み込めません')
+                }
+              }}
+            >
+              前回を復旧
+            </button>
+            {dirty && <span className="danger">復旧待ちのため自動保存停止中</span>}
+            <button
+              onClick={() => {
+                if (confirm('復旧データを削除しますか？')) {
+                  localStorage.removeItem('grovescope.backup')
+                  setRecover(null)
+                }
+              }}
+            >
+              破棄
+            </button>
+          </>
+        )}
+      </div>
+      <main ref={board} inert={busy}>
+        <div
+          className={compact ? 'canvas compact' : 'canvas'}
+          style={{ visibility: graph ? 'visible' : 'hidden' }}
+        >
+          <ReactFlow<FlowCard>
+            nodeTypes={nodeTypes}
+            onMove={(_, v) => setCompact(v.zoom < 0.52)}
+            nodes={cards.map((n, i) => ({
+              ...cardView(n, i, selection.includes(n.id)),
+              hidden: hidden.has(n.id),
+              className:
+                n.type +
+                (folds.includes(n.id) ? ' folded' : '') +
+                (query && !matches(n, query) ? ' dim' : ''),
+            }))}
+            edges={edges.map((e) => lineView(e, byId, lines.includes(e.id)))}
+            connectionMode={ConnectionMode.Loose}
+            deleteKeyCode={null}
+            minZoom={0.1}
+            elevateNodesOnSelect={false}
+            onNodesChange={move}
+            onNodeClick={(ev, n) =>
+              select(
+                ev.shiftKey || ev.metaKey || ev.ctrlKey
+                  ? selection.includes(n.id)
+                    ? selection.filter((x) => x !== n.id)
+                    : [...selection, n.id]
+                  : [n.id],
+              )
+            }
+            onEdgeClick={(_, e) => select([], [e.id])}
+            onNodeDoubleClick={(_, n) => {
+              if (n.data.card.type === 'text') {
+                select([n.id])
+                setEditor('markdown')
+              } else focus()
+            }}
+            onPaneClick={() => select()}
+            onConnect={(c) =>
+              edit((d) => ({ ...d, edges: [...edges, { id: id(), ...endpoints(c) }] }))
+            }
+            onReconnect={(old, c) =>
+              modify({
+                ...doc,
+                edges: edges.map((e) => (e.id === old.id ? { ...e, ...endpoints(c) } : e)),
+              })
+            }
+            zoomOnDoubleClick={false}
+            onDoubleClick={(e) => {
+              if ((e.target as HTMLElement).classList.contains('react-flow__pane'))
+                add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+            }}
+          >
+            <Background gap={20} size={1.1} color="#c1cdc6" />
+            {overview && <MiniMap pannable zoomable />}
+            <Controls showInteractive={false} />
+          </ReactFlow>
+          <nav>
+            {(Object.keys(icons) as Card['type'][]).map((t) => {
+              const Icon = icons[t]
+              return (
+                <button key={t} title={names[t]} onClick={() => add(t)}>
+                  <Icon />
+                  <span>{names[t]}</span>
+                </button>
+              )
+            })}
+            <i />
+            <button title="貼り付け" disabled={!clipboard.nodes?.length} onClick={pasteNodes}>
+              <ClipboardPaste />
+              <span>貼り付け</span>
+            </button>
+            <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
+              <Undo2 />
+            </button>
+            <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
+              <Redo2 />
+            </button>
+          </nav>
+          {!cards.length && (
+            <section>
+              <Trees size={42} />
+              <h1>最初のメモを置く</h1>
+              <p>余白をダブルクリックして自由に書き始められます。</p>
+              <button className="save" onClick={() => add('text')}>
+                テキストを追加
+              </button>
+              <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
+            </section>
+          )}
+          {(selection.length > 0 || line) && (
+            <Inspector
+              key={card?.id ?? line?.id}
+              update={(m) => update(card!, m)}
+              child={() => branch()}
+              relate={(type) =>
+                modify({
+                  ...doc,
+                  edges: edges.map((e) =>
+                    e === line
+                      ? { ...e, grovescope: { ...e.grovescope, type: type || undefined } }
+                      : e,
+                  ),
+                })
+              }
+              count={selection.length}
+              expand={() => setEditor('markdown')}
+              copy={copyNodes}
+              card={card}
+              line={line}
+              patch={patch}
+              reorder={reorder}
+              del={del}
+              close={() => select()}
+            />
+          )}
+        </div>
+        {!graph && (
+          <div className="workspace">
+            <Views
+              doc={doc}
+              model={model}
+              view={view}
+              q={query}
+              open={locate}
+              update={update}
+              modify={modify}
+              editBody={(n) => {
+                select([n.id])
+                setEditor('markdown')
+              }}
+            />
+          </div>
         )}
         {error && (
           <button role="alert" onClick={() => setError('')}>
@@ -407,11 +679,19 @@ function App() {
       {editor && (
         <Editor
           json={editor === 'json'}
-          initial={editor === 'json' ? JSON.stringify(doc, null, 2) : String(card?.text ?? '')}
+          initial={
+            editor === 'json'
+              ? JSON.stringify(doc, null, 2)
+              : String(card?.grovescope?.body ?? card?.text ?? '')
+          }
           close={() => setEditor(undefined)}
           apply={(text) => {
-            if (editor === 'markdown') return patch('text', text)
+            if (editor === 'markdown' && card)
+              return card.type === 'text' && card.grovescope?.body === undefined
+                ? patch('text', text)
+                : update(card, { body: text })
             const next = read(text)
+            setFolds([])
             edit(() => next)
             select()
             setError('')

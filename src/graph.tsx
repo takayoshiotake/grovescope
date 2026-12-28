@@ -1,3 +1,4 @@
+import { title, kind, relations, statuses } from './work'
 import {
   Handle,
   MarkerType,
@@ -35,6 +36,14 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
         <strong className="group-title">{n.label || 'グループ'}</strong>
       ) : (
         <div className="body nowheel">
+          <b className="summary">{title(n)}</b>
+          {n.grovescope?.title && <b>{n.grovescope.title}</b>}
+          <div className="chips">
+            {n.grovescope?.task && <small>{statuses[n.grovescope.task.status ?? 'todo']}</small>}
+            {n.grovescope?.tags?.map((x, i) => (
+              <small key={i}>#{x}</small>
+            ))}
+          </div>
           {n.type === 'text' &&
             (n.text ? <Preview text={n.text} /> : <span className="muted">テキスト</span>)}
           {n.type === 'file' && (
@@ -81,7 +90,19 @@ function nearest(a: Card, b: Card): Side {
 export function lineView(e: Line, byId: Map<string, Card>, selected: boolean): Edge {
   const a = byId.get(e.fromNode)!,
     b = byId.get(e.toNode)!
-  const color = selected ? '#006348' : ink(e.color)
+  const relation = kind(e)
+  const color = selected
+    ? '#006348'
+    : ink(
+        e.color ??
+          (relation === 'depends_on'
+            ? '2'
+            : relation === 'contains'
+              ? '4'
+              : relation
+                ? '5'
+                : undefined),
+      )
   const arrow = { type: MarkerType.ArrowClosed, color, width: 16, height: 16 }
   return {
     id: e.id,
@@ -92,8 +113,13 @@ export function lineView(e: Line, byId: Map<string, Card>, selected: boolean): E
     targetHandle: e.toSide ?? nearest(b, a),
     markerStart: e.fromEnd === 'arrow' ? arrow : undefined,
     markerEnd: e.toEnd === 'none' ? undefined : arrow,
-    style: { stroke: color, strokeWidth: selected ? 3 : 1.7 },
-    label: e.label,
+    style: {
+      strokeDasharray:
+        relation === 'depends_on' ? '7 4' : relation === 'references' ? '2 4' : undefined,
+      stroke: color,
+      strokeWidth: selected ? 3 : 1.7,
+    },
+    label: [relation && relations[relation], e.label].filter(Boolean).join(' · '),
     labelStyle: { fontSize: 12, fill: '#344a41' },
     labelBgStyle: { fill: '#f5f7f5' },
   }

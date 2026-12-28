@@ -1,3 +1,5 @@
+import { MetaFields } from './Views'
+import { relations, type Meta } from './work'
 import { ArrowDownToLine, ArrowUpToLine, Trash2, X } from 'lucide-react'
 import { colors, sides } from './graph'
 import type { Card, Line } from './canvas/document'
@@ -13,6 +15,9 @@ export function Inspector({
   copy,
   expand,
   count,
+  update,
+  relate,
+  child,
 }: {
   card?: Card
   line?: Line
@@ -20,6 +25,9 @@ export function Inspector({
   reorder: (front: boolean) => void
   close: () => void
   copy: () => void
+  update: (m: Meta) => void
+  relate: (k: string) => void
+  child: () => void
   count: number
   expand: () => void
   del: () => void
@@ -63,6 +71,7 @@ export function Inspector({
       </div>
       {count <= 1 && (
         <>
+          {n && <button onClick={child}>＋ 子を追加</button>}
           {n?.type === 'text' && (
             <div>
               <div className="row">
@@ -94,6 +103,20 @@ export function Inspector({
             <small>外部ファイルはパスのみ保持します。</small>
           )}
           {n?.type === 'link' && field('url', 'URL')}
+          {n && <MetaFields n={n} update={update} />}
+          {e && (
+            <label>
+              関係
+              <select value={e.grovescope?.type ?? ''} onChange={(ev) => relate(ev.target.value)}>
+                <option value="">通常の線</option>
+                {Object.entries(relations).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {e && (
             <>
               {field('label', 'ラベル', true)}
