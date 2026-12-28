@@ -36,19 +36,7 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
       ) : (
         <div className="body nowheel">
           {n.type === 'text' &&
-            (n.text ? (
-              <Markdown
-                skipHtml
-                components={{
-                  img: ({ alt }) => <span>{alt || '画像'}</span>,
-                  a: ({ children }) => <u>{children}</u>,
-                }}
-              >
-                {n.text}
-              </Markdown>
-            ) : (
-              <span className="muted">テキスト</span>
-            ))}
+            (n.text ? <Preview text={n.text} /> : <span className="muted">テキスト</span>)}
           {n.type === 'file' && (
             <>
               <FileText size={18} />
@@ -109,4 +97,18 @@ export function lineView(e: Line, byId: Map<string, Card>, selected: boolean): E
     labelStyle: { fontSize: 12, fill: '#344a41' },
     labelBgStyle: { fill: '#f5f7f5' },
   }
+}
+
+export function Preview({ text }: { text: string }) {
+  return (
+    <Markdown
+      skipHtml
+      components={{
+        img: ({ alt }) => <span>{alt || '画像'}</span>,
+        a: ({ children }) => <u>{children}</u>,
+      }}
+    >
+      {text}
+    </Markdown>
+  )
 }

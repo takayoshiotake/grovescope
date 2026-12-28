@@ -256,7 +256,7 @@ footer button {
   border-radius: 6px;
   overflow: hidden;
 }
-[role='alert'] {
+main > [role='alert'] {
   position: absolute;
   bottom: 14px;
   left: 50%;
@@ -304,3 +304,119 @@ footer button {
     display: none;
   }
 }
+aside {
+  width: min(366px, 100% - 16px);
+}
+aside textarea {
+  width: 100%;
+  min-height: 28dvh;
+  line-height: 1.7;
+}
+aside > .row:first-child {
+  position: sticky;
+  top: -1px;
+  background: white;
+  z-index: 1;
+  gap: 2px;
+}
+aside b,
+dialog small {
+  margin-right: auto;
+}
+.danger,
+.problem {
+  color: #a72e25;
+}
+dialog {
+  width: min(1260px, 96vw);
+  height: 92dvh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: inherit;
+  padding: 18px;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+dialog::backdrop {
+  background: #122d2570;
+}
+.modes {
+  background: #eff4f0;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 0;
+}
+.modes button[aria-pressed='false'] {
+  background: transparent;
+}
+.modes button[aria-pressed='true'] {
+  color: var(--green);
+  font-weight: bold;
+}
+.panes {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+.panes > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  resize: none;
+  overflow: auto;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.panes textarea {
+  font-family: ui-monospace, monospace;
+}
+.panes article > :first-child {
+  margin-top: 0;
+}
+.panes pre,
+.panes blockquote {
+  margin: 1em 0;
+  background: #f3f6f4;
+  padding: 12px;
+  overflow: auto;
+}
+.panes blockquote {
+  border-left: 3px solid var(--green);
+}
+.problem {
+  max-height: 18dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) {
+  nav span {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  aside textarea {
+    min-height: 18dvh;
+    font-size: 16px;
+  }
+  dialog {
+    min-width: 100vw;
+    min-height: 100dvh;
+    padding: 10px;
+    border-radius: 0;
+  }
+  .panes {
+    flex-direction: column;
+  }
+  .panes > * {
+    padding: 10px;
+  }
+}
+@media (max-width: 380px) { .filename { width: 78px; } header button { padding-inline: 6px; } }

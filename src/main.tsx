@@ -37,6 +37,8 @@ import {
 import { useDocument } from './history'
 import { cardView, lineView, nodeTypes, type FlowCard } from './graph'
 import { Inspector, names } from './Inspector'
+import { Editor } from './Editor'
+import { ClipboardPaste, Braces } from 'lucide-react'
 import { demo } from './demo'
 import './style.css'
 
@@ -62,7 +64,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const board = useRef<HTMLElement>(null)
-  const clipboard = useRef<Document>({})
+  const [clipboard, setClipboard] = useState<Document>({})
+  const [editor, setEditor] = useState<'json' | 'markdown'>()
   const offset = useRef(0)
   const dirty = doc !== saved
   const cards = doc.nodes ?? [],
@@ -145,6 +148,17 @@ function App() {
     select([n.id])
     focus()
   }
+  function copyNodes() {
+    setClipboard(duplicate(doc, new Set(selection), 0))
+    offset.current = 0
+  }
+  function pasteNodes() {
+    if (!clipboard.nodes?.length) return
+    offset.current += 26
+    const copy = duplicate(clipboard, new Set(clipboard.nodes.map((n) => n.id)), offset.current)
+    edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
+    select(copy.nodes.map((n) => n.id))
+  }
   function del() {
     if (!selection.length && !lines.length) return
     edit((d) => remove(d, new Set(selection), new Set(lines)))
@@ -205,7 +219,7 @@ function App() {
       if (dirty) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
-      if (e.isComposing) return
+      if (editor || e.isComposing) return
       const mod = e.ctrlKey || e.metaKey
       const k = e.key.toLowerCase()
       if (mod && k === 's') {
@@ -234,19 +248,11 @@ function App() {
       }
       if (k === 'c' && selection.length) {
         e.preventDefault()
-        clipboard.current = duplicate(doc, new Set(selection), 0)
-        offset.current = 0
+        copyNodes()
       }
-      if (k === 'v' && clipboard.current.nodes?.length) {
+      if (k === 'v' && clipboard.nodes?.length) {
         e.preventDefault()
-        offset.current += 26
-        const copy = duplicate(
-          clipboard.current,
-          new Set(clipboard.current.nodes.map((n) => n.id)),
-          offset.current,
-        )
-        edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
-        select(copy.nodes.map((n) => n.id))
+        pasteNodes()
       }
     }
     window.addEventListener('keydown', keys)
@@ -265,7 +271,7 @@ function App() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
-        void open(e.dataTransfer.files[0])
+        if (!editor) void open(e.dataTransfer.files[0])
       }}
     >
       <header>
@@ -296,6 +302,10 @@ function App() {
         <button title="開く" onClick={() => file.current?.click()}>
           <FolderOpen />
           <span>開く</span>
+        </button>
+        <button title="Raw JSON" onClick={() => setEditor('json')}>
+          <Braces />
+          <span>Raw JSON</span>
         </button>
         <button title="保存" className="save" onClick={save}>
           <Download />
@@ -353,6 +363,10 @@ function App() {
             )
           })}
           <i />
+          <button title="貼り付け" disabled={!clipboard.nodes?.length} onClick={pasteNodes}>
+            <ClipboardPaste />
+            <span>貼り付け</span>
+          </button>
           <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
             <Undo2 />
           </button>
@@ -371,8 +385,11 @@ function App() {
             <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
           </section>
         )}
-        {(card || line) && (
+        {(selection.length > 0 || line) && (
           <Inspector
+            count={selection.length}
+            expand={() => setEditor('markdown')}
+            copy={copyNodes}
             card={card}
             line={line}
             patch={patch}
@@ -387,6 +404,22 @@ function App() {
           </button>
         )}
       </main>
+      {editor && (
+        <Editor
+          json={editor === 'json'}
+          initial={editor === 'json' ? JSON.stringify(doc, null, 2) : String(card?.text ?? '')}
+          close={() => setEditor(undefined)}
+          apply={(text) => {
+            if (editor === 'markdown') return patch('text', text)
+            const next = read(text)
+            edit(() => next)
+            select()
+            setError('')
+            if (next.nodes?.length)
+              requestAnimationFrame(() => void flow.fitView({ padding: 0.18, maxZoom: 1 }))
+          }}
+        />
+      )}
       <footer>
         {cards.length} ノード　{edges.length} 接続線
         <span>四辺の点をドラッグして接続　·　Shift + クリックで複数選択</span>
