@@ -82,3 +82,32 @@ test('add child, search tags, validate outline and switch views', async ({ page:
   await p.getByLabel('ビュー', { exact: true }).selectOption('俯瞰')
   await expect(p.locator('.forests article')).toHaveCount(1)
 })
+
+test('arrange retains group membership and undo restores original frame', async ({ page: p }) => {
+  await p.getByText('サンプルを開く').click()
+  async function snapshot() {
+    await p.getByTitle('Raw JSON').click()
+    const data = JSON.parse(await p.locator('dialog textarea').inputValue())
+    await p.getByText('キャンセル').click()
+    return data
+  }
+  const before = await snapshot()
+  await p.getByText('整列', { exact: true }).click()
+  const after = await snapshot()
+  const frame = after.nodes.find((n) => n.id === 'area')
+  expect(
+    after.nodes
+      .filter(
+        (n) =>
+          n.id !== frame.id &&
+          n.x >= frame.x &&
+          n.y >= frame.y &&
+          n.x + n.width <= frame.x + frame.width &&
+          n.y + n.height <= frame.y + frame.height,
+      )
+      .map((n) => n.id),
+  ).toEqual(['mail', 'login', 'imap'])
+  expect(after.edges).toEqual(before.edges)
+  await p.getByTitle('元に戻す').click()
+  expect(await snapshot()).toEqual(before)
+})

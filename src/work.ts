@@ -1,3 +1,4 @@
+import { enclosed } from './canvas/geometry.ts'
 import { z } from 'zod'
 import type { Card, Document, Line } from './canvas/document.ts'
 
@@ -146,7 +147,7 @@ export function analyze(doc: Document) {
     !waiting(n).length
   return { byId, parent, children, deps, cycles, rows, totals, waiting, ready }
 }
-export function layout(doc: Document): Document {
+function layoutLevel(doc: Document): Document {
   const { rows, children } = analyze(doc)
   const widths: number[] = [],
     left = [0]
@@ -161,4 +162,55 @@ export function layout(doc: Document): Document {
     else y += Math.max(0, n.height - 70)
   }
   return { ...doc, nodes: doc.nodes?.map((n) => ({ ...n, ...positions.get(n.id) })) }
+}
+
+// JSON Canvas has no group membership IDs. Snapshot containment before moving anything.
+export function layout(doc: Document): Document {
+  const nodes = doc.nodes ?? []
+  const frames = nodes.filter((n) => n.type === 'group')
+  if (!frames.length) return layoutLevel(doc)
+  const members = new Map(frames.map((f) => [f.id, enclosed(f, nodes)]))
+  const owner = new Map<string, string>()
+  const ambiguous = '複数の枠に重複して所属するノードがあります。枠を分けてから整列してください。'
+  // Visit outer frames first, then let the innermost frame own each node.
+  frames.sort((a, b) => members.get(b.id)!.length - members.get(a.id)!.length)
+  for (const f of frames) {
+    for (const n of members.get(f.id)!) {
+      if (owner.get(n.id) !== owner.get(f.id) || owner.get(f.id) === n.id) throw Error(ambiguous)
+      owner.set(n.id, f.id)
+    }
+  }
+  const placed = new Map(nodes.map((n) => [n.id, { ...n }]))
+  function arrange(frame?: Card) {
+    const siblings = nodes
+      .filter((n) => owner.get(n.id) === frame?.id)
+      .map((n) => placed.get(n.id)!)
+    if (!siblings.length) return
+    const ids = new Set(siblings.map((n) => n.id))
+    const edges = doc.edges?.filter((e) => ids.has(e.fromNode) && ids.has(e.toNode))
+    const local = layoutLevel({ nodes: siblings, edges }).nodes!
+    let right = 0,
+      bottom = 0
+    for (const n of local) {
+      const x = n.x + (frame ? 28 : 0),
+        y = n.y
+      Object.assign(placed.get(n.id)!, { x, y })
+      right = Math.max(right, x + n.width)
+      bottom = Math.max(bottom, y + n.height)
+    }
+    if (frame) Object.assign(placed.get(frame.id)!, { width: right + 28, height: bottom + 28 })
+  }
+  for (const f of [...frames].reverse()) arrange(f)
+  arrange()
+  // Resolve local coordinates only after all frame sizes are known.
+  for (const f of frames) {
+    const origin = placed.get(f.id)!
+    for (const n of members.get(f.id)!) {
+      if (owner.get(n.id) !== f.id) continue
+      const child = placed.get(n.id)!
+      child.x += origin.x
+      child.y += origin.y
+    }
+  }
+  return { ...doc, nodes: [...placed.values()] }
 }

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { analyze, layout } from '../src/work.ts'
-import { read, write } from '../src/canvas/document.ts'
+import { demo } from '../src/demo.ts'
+import { enclosed, read, write } from '../src/canvas/document.ts'
 const path = 'examples/grovescope.canvas'
 const fixture = () => read(readFileSync(path, 'utf8'))
 test('single parent and acyclic containment', () => {
@@ -79,4 +80,45 @@ test('reject corrupt recovery data and preserve unknown nested properties', () =
   const doc = fixture()
   doc.nodes![1].grovescope!.task!.external = { color: 123 }
   assert.deepEqual(decodeBackup(JSON.stringify({ name: 'x', doc })).doc, doc)
+})
+
+function members(doc: typeof demo, id: string) {
+  const nodes = doc.nodes!
+  return enclosed(
+    nodes.find((n) => n.id === id)!,
+    nodes,
+  ).map((n) => n.id)
+}
+test('layout keeps the demo group intact across repeat and file round-trip', () => {
+  const result = read(write(layout(demo)))
+  assert.deepEqual(members(result, 'area'), ['mail', 'login', 'imap'])
+  assert.deepEqual(result.edges, demo.edges)
+  assert.deepEqual(
+    result.nodes!.map((n) => n.id),
+    demo.nodes!.map((n) => n.id),
+  )
+  assert.deepEqual(layout(result), result)
+})
+test('nested frames resize from inside out without capturing external nodes', () => {
+  const doc = structuredClone(demo)
+  doc.nodes!.push(
+    { id: 'outer', type: 'group', x: -30, y: -50, width: 690, height: 500 },
+    { id: 'empty', type: 'group', x: 1100, y: 0, width: 120, height: 100 },
+  )
+  doc.edges!.push({
+    id: 'cross',
+    fromNode: 'guide',
+    toNode: 'mail',
+    grovescope: { type: 'contains' },
+  })
+  const after = layout(doc)
+  for (const id of ['outer', 'area', 'empty'])
+    assert.deepEqual(members(after, id), members(doc, id))
+  assert.deepEqual(after.edges, doc.edges)
+  assert.deepEqual(layout(after), after)
+})
+test('ambiguous overlapping groups do not silently lose members', () => {
+  const doc = structuredClone(demo)
+  doc.nodes!.push({ id: 'overlap', type: 'group', x: 20, y: 100, width: 700, height: 290 })
+  assert.throws(() => layout(doc), /重複/)
 })

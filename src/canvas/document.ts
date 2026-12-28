@@ -88,17 +88,7 @@ export function remove(doc: Document, nodes: Set<string>, edges: Set<string>): D
   }
 }
 
-// Groups are visual containers. Derive membership only when a drag begins.
-export function enclosed(group: Card, cards: Card[]) {
-  return cards.filter(
-    (n) =>
-      n.id !== group.id &&
-      n.x >= group.x &&
-      n.y >= group.y &&
-      n.x + n.width <= group.x + group.width &&
-      n.y + n.height <= group.y + group.height,
-  )
-}
+export { enclosed } from './geometry.ts'
 
 export function duplicate(doc: Document, selection: Set<string>, offset: number) {
   const picked = doc.nodes?.filter((n) => selection.has(n.id)) ?? []
