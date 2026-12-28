@@ -18,6 +18,7 @@ export function Inspector({
   update,
   relate,
   child,
+  tools,
   summary,
   dependencies,
   jump,
@@ -33,6 +34,7 @@ export function Inspector({
   summary?: ReturnType<typeof workSummary>
   dependencies?: Card[]
   jump: (n: Card) => void
+  tools: React.ReactNode
   child: () => void
   count: number
   expand: () => void
@@ -75,6 +77,7 @@ export function Inspector({
           <X />
         </button>
       </div>
+      {tools}
       {count <= 1 && (
         <>
           {n && summary && <WorkCard n={n} info={summary} />}
