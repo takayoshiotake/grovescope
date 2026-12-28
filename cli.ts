@@ -1,13 +1,33 @@
+import { impact } from './src/impact.ts'
 import { readFileSync } from 'node:fs'
 import { read } from './src/canvas/document.ts'
 import { analyze, title, kind } from './src/work.ts'
 
 function run() {
   const [cmd, file, filter] = process.argv.slice(2)
-  if (!file || !['check', 'ready', 'context'].includes(cmd))
-    throw Error('node cli.ts check|ready|context file.canvas [assignee|id]')
+  if (!file || !['check', 'ready', 'context', 'impact'].includes(cmd))
+    throw Error('node cli.ts check|ready|context|impact file.canvas [assignee|id]')
   const doc = read(readFileSync(file, 'utf8'))
   const g = analyze(doc)
+  if (cmd === 'impact') {
+    if (!filter || !g.byId.has(filter)) throw Error('Specify a valid node ID')
+    const scope = impact(g, filter)
+    const list = (items: Map<string, number>) =>
+      [...items].map(([id, distance]) => ({
+        id,
+        distance,
+        title: title(g.byId.get(id)!),
+        cycle: g.cycles.has(id),
+      }))
+    console.log(
+      JSON.stringify(
+        { id: filter, prerequisites: list(scope.before), dependents: list(scope.after) },
+        null,
+        2,
+      ),
+    )
+    return
+  }
   if (cmd === 'check') {
     console.log(JSON.stringify({ nodes: g.rows.length, cycles: [...g.cycles] }))
     if (g.cycles.size) process.exitCode = 2

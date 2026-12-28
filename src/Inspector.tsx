@@ -1,5 +1,5 @@
 import { MetaFields } from './Views'
-import { type workSummary, title, relations, type Meta } from './work'
+import { type workSummary, relations, type Meta } from './work'
 import { ArrowDownToLine, ArrowUpToLine, Trash2, X } from 'lucide-react'
 import { WorkCard, colors, sides } from './graph'
 import type { Card, Line } from './canvas/document'
@@ -20,8 +20,7 @@ export function Inspector({
   child,
   tools,
   summary,
-  dependencies,
-  jump,
+  impactPanel,
 }: {
   card?: Card
   line?: Line
@@ -32,8 +31,7 @@ export function Inspector({
   update: (m: Meta) => void
   relate: (k: string) => void
   summary?: ReturnType<typeof workSummary>
-  dependencies?: Card[]
-  jump: (n: Card) => void
+  impactPanel?: React.ReactNode
   tools: React.ReactNode
   child: () => void
   count: number
@@ -81,16 +79,7 @@ export function Inspector({
       {count <= 1 && (
         <>
           {n && summary && <WorkCard n={n} info={summary} />}
-          {!!dependencies?.length && (
-            <div className="prerequisites">
-              <b>前提作業</b>
-              {dependencies.map((d) => (
-                <button key={d.id} onClick={() => jump(d)}>
-                  → {title(d)}
-                </button>
-              ))}
-            </div>
-          )}
+          {impactPanel}
           {n && <button onClick={child}>＋ 子を追加</button>}
           {n?.type === 'text' && (
             <div>

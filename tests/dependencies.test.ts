@@ -48,3 +48,37 @@ test('all 65,536 directed graphs on four nodes agree with reachability', () => {
     for (let i = 0; i < 4; i++) assert.equal(cycles.has(names[i]), reach[i][i], String(mask))
   }
 })
+
+import { impact } from '../src/impact.ts'
+test('impact traverses converging paths once, ignores references and terminates cycles', () => {
+  const doc = network(['AB', 'AC', 'BD', 'CD', 'DA', 'EB'])
+  doc.edges!.push({ id: 'ref', fromNode: 'A', toNode: 'E', grovescope: { type: 'references' } })
+  const scope = impact(analyze(doc), 'A')
+  assert.deepEqual(
+    [...scope.before],
+    [
+      ['B', 1],
+      ['C', 1],
+      ['D', 2],
+    ],
+  )
+  assert.equal(scope.after.get('E'), 3)
+  assert.ok(!scope.after.has('A'))
+  assert.equal(scope.ids.size, 5)
+})
+import { execFileSync } from 'node:child_process'
+test('impact CLI returns direct and indirect dependents across trees', () => {
+  const result = JSON.parse(
+    execFileSync(process.execPath, ['cli.ts', 'impact', 'examples/grovescope.canvas', 'md'], {
+      encoding: 'utf8',
+    }),
+  )
+  assert.deepEqual(
+    result.dependents.map((n) => [n.id, n.distance]),
+    [
+      ['test', 1],
+      ['pages', 2],
+    ],
+  )
+  assert.deepEqual(result.prerequisites, [])
+})
