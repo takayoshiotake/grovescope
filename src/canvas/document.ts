@@ -1,0 +1,112 @@
+import { z } from 'zod'
+
+// Retain properties owned by other editors at every level of the document.
+const color = z.string().regex(/^(?:[1-6]|#[\da-fA-F]{6})$/)
+const side = z.enum(['top', 'right', 'bottom', 'left'])
+const end = z.enum(['none', 'arrow'])
+const common = {
+  id: z.string(),
+  x: z.int(),
+  y: z.int(),
+  width: z.int(),
+  height: z.int(),
+  color: color.optional(),
+}
+const node = z.discriminatedUnion('type', [
+  z.looseObject({ ...common, type: z.literal('text'), text: z.string() }),
+  z.looseObject({
+    ...common,
+    type: z.literal('file'),
+    file: z.string(),
+    subpath: z.string().startsWith('#').optional(),
+  }),
+  z.looseObject({ ...common, type: z.literal('link'), url: z.string() }),
+  z.looseObject({
+    ...common,
+    type: z.literal('group'),
+    label: z.string().optional(),
+    background: z.string().optional(),
+    backgroundStyle: z.enum(['cover', 'ratio', 'repeat']).optional(),
+  }),
+])
+const edge = z.looseObject({
+  id: z.string(),
+  fromNode: z.string(),
+  toNode: z.string(),
+  fromSide: side.optional(),
+  toSide: side.optional(),
+  fromEnd: end.optional(),
+  toEnd: end.optional(),
+  color: color.optional(),
+  label: z.string().optional(),
+})
+const schema = z.looseObject({
+  nodes: z.array(node).optional(),
+  edges: z.array(edge).optional(),
+})
+export type Document = z.infer<typeof schema>
+export type Card = z.infer<typeof node>
+export type Line = z.infer<typeof edge>
+export type Side = z.infer<typeof side>
+
+export function read(source: string): Document {
+  const result = schema.safeParse(JSON.parse(source.replace(/^\uFEFF/, '')))
+  if (!result.success) {
+    const issue = result.error.issues[0]
+    throw new Error(issue.path.join('.') + ' — ' + issue.message)
+  }
+  const doc = result.data
+  const ids = new Set<string>()
+  for (const n of doc.nodes ?? []) {
+    if (ids.has(n.id)) throw new Error('重複したノード ID: ' + n.id)
+    ids.add(n.id)
+  }
+  const lines = new Set<string>()
+  for (const e of doc.edges ?? []) {
+    if (lines.has(e.id)) throw new Error('重複した接続線 ID: ' + e.id)
+    if (!ids.has(e.fromNode) || !ids.has(e.toNode)) throw new Error('接続先がありません: ' + e.id)
+    lines.add(e.id)
+  }
+  return doc
+}
+
+export function write(doc: Document) {
+  return JSON.stringify(doc, null, 2) + '\n'
+}
+
+export function remove(doc: Document, nodes: Set<string>, edges: Set<string>): Document {
+  return {
+    ...doc,
+    nodes: doc.nodes?.filter((n) => !nodes.has(n.id)),
+    edges: doc.edges?.filter(
+      (e) => !edges.has(e.id) && !nodes.has(e.fromNode) && !nodes.has(e.toNode),
+    ),
+  }
+}
+
+// Groups are visual containers. Derive membership only when a drag begins.
+export function enclosed(group: Card, cards: Card[]) {
+  return cards.filter(
+    (n) =>
+      n.id !== group.id &&
+      n.x >= group.x &&
+      n.y >= group.y &&
+      n.x + n.width <= group.x + group.width &&
+      n.y + n.height <= group.y + group.height,
+  )
+}
+
+export function duplicate(doc: Document, selection: Set<string>, offset: number) {
+  const picked = doc.nodes?.filter((n) => selection.has(n.id)) ?? []
+  const ids = new Map(picked.map((n) => [n.id, crypto.randomUUID()]))
+  const nodes = picked.map((n) => ({ ...n, id: ids.get(n.id)!, x: n.x + offset, y: n.y + offset }))
+  const edges = (doc.edges ?? [])
+    .filter((e) => ids.has(e.fromNode) && ids.has(e.toNode))
+    .map((e) => ({
+      ...e,
+      id: crypto.randomUUID(),
+      fromNode: ids.get(e.fromNode)!,
+      toNode: ids.get(e.toNode)!,
+    }))
+  return { nodes, edges }
+}
