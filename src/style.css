@@ -875,7 +875,7 @@ aside .work-card {
   height: auto;
   min-width: 0;
   font-size: 14px;
-  background: #f4f8f5;
+  background: var(--soft);
 }
 aside .work-card .work-head b {
   white-space: normal;
