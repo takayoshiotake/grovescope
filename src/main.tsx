@@ -1,3 +1,4 @@
+import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
 import { Views, views, matches } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
@@ -71,6 +72,7 @@ function App() {
   const board = useRef<HTMLElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
   const [editor, setEditor] = useState<'json' | 'markdown'>()
+  const range = useRef(false)
   const offset = useRef(0)
   const dirty = doc !== saved
   const cards = doc.nodes ?? [],
@@ -98,6 +100,24 @@ function App() {
     if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
   }
   const [wbg, setWbg] = useState(false)
+  const [snap, setSnap] = useState(false)
+  const [orthogonal, setOrthogonal] = useState(false)
+  const [menu, setMenu] = useState<{ x: number; y: number }>()
+  function tidy() {
+    try {
+      modify(arrange(doc, selection))
+    } catch (err) {
+      setError(String(err))
+    }
+  }
+  function attach(parent: string) {
+    if (!card) return
+    try {
+      modify(reparent(doc, card.id, parent || undefined))
+    } catch (err) {
+      setError(String(err))
+    }
+  }
   const [overview, setOverview] = useState(false)
   const [compact, setCompact] = useState(false)
   const graph = view === 'グラフ'
@@ -165,6 +185,7 @@ function App() {
     focus()
   }
   function select(nodes: string[] = [], edges: string[] = []) {
+    setMenu(undefined)
     setSelection(nodes)
     setLines(edges)
   }
@@ -321,6 +342,17 @@ function App() {
     }
     function keys(e: KeyboardEvent) {
       if (editor || e.isComposing) return
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest('aside textarea,aside input') &&
+        e.key === 'Escape' &&
+        card &&
+        graph
+      ) {
+        e.preventDefault()
+        board.current?.focus()
+        return
+      }
       const mod = e.ctrlKey || e.metaKey
       const k = e.key.toLowerCase()
       if (mod && k === 's') {
@@ -340,7 +372,20 @@ function App() {
         return
       }
       if (!graph && (!mod || !['z', 'y', 'o'].includes(k))) return
-      if (k === 'escape') select()
+      if (k === 'escape') {
+        if (menu) setMenu(undefined)
+        else select()
+      }
+      if (graph && card?.type === 'text' && k === 'f2') {
+        e.preventDefault()
+        setEditor('markdown')
+      }
+      if (graph && mod && k === 'd' && selection.length) {
+        e.preventDefault()
+        const copy = duplicate(doc, new Set(selection), 26)
+        edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
+        select(copy.nodes.map((n) => n.id))
+      }
       if (['delete', 'backspace'].includes(k)) {
         e.preventDefault()
         del()
@@ -511,6 +556,16 @@ function App() {
             <span>ミニマップ</span>
           </button>
         )}
+        {graph && (
+          <>
+            <button aria-pressed={snap} onClick={() => setSnap(!snap)}>
+              スナップ
+            </button>
+            <button aria-pressed={orthogonal} onClick={() => setOrthogonal(!orthogonal)}>
+              直交線
+            </button>
+          </>
+        )}
         {graph && card && !!model.children.get(card.id)?.length && (
           <button
             onClick={() =>
@@ -564,9 +619,26 @@ function App() {
           </>
         )}
       </div>
-      <main ref={board} inert={busy}>
+      <main tabIndex={-1} ref={board} inert={busy}>
         <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
           <ReactFlow<FlowCard>
+            snapToGrid={snap}
+            snapGrid={[20, 20]}
+            onSelectionStart={() => {
+              range.current = true
+              select()
+            }}
+            onSelectionEnd={() => {
+              range.current = false
+            }}
+            onNodeContextMenu={(ev, n) => {
+              ev.preventDefault()
+              select([n.id])
+              setMenu({
+                x: Math.min(ev.clientX, innerWidth - 180),
+                y: Math.max(0, Math.min(ev.clientY, innerHeight - 230)),
+              })
+            }}
             nodeTypes={nodeTypes}
             onMove={(_, v) => setCompact(v.zoom < 0.52)}
             nodes={cards.map((n, i) => ({
@@ -577,12 +649,27 @@ function App() {
                 (folds.includes(n.id) ? ' folded' : '') +
                 (query && !matches(n, query) ? ' dim' : ''),
             }))}
-            edges={edges.map((e) => lineView(e, byId, lines.includes(e.id)))}
+            edges={edges.map((e) => ({
+              ...lineView(e, byId, lines.includes(e.id)),
+              type: orthogonal ? 'smoothstep' : 'default',
+            }))}
             connectionMode={ConnectionMode.Loose}
             deleteKeyCode={null}
             minZoom={0.1}
             elevateNodesOnSelect={false}
-            onNodesChange={move}
+            onNodesChange={(changes) => {
+              if (range.current) {
+                const ids = new Set(selection)
+                for (const c of changes)
+                  if (c.type === 'select') {
+                    if (c.selected) ids.add(c.id)
+                    else ids.delete(c.id)
+                  }
+                setSelection([...ids])
+                setLines([])
+              }
+              move(changes)
+            }}
             onNodeClick={(ev, n) =>
               select(
                 ev.shiftKey || ev.metaKey || ev.ctrlKey
@@ -619,6 +706,27 @@ function App() {
             {overview && <MiniMap pannable zoomable />}
             <Controls showInteractive={false} />
           </ReactFlow>
+          {menu && card && (
+            <div
+              className="popup"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setMenu(undefined)
+              }}
+              onClick={() => setMenu(undefined)}
+            >
+              <div className="context" style={{ left: menu.x, top: menu.y }}>
+                {card.type === 'text' && (
+                  <button onClick={() => setEditor('markdown')}>本文を編集</button>
+                )}
+                <button onClick={() => branch()}>子を追加</button>
+                <button onClick={() => branch(true)}>兄弟を追加</button>
+                <button onClick={copyNodes}>ノードをコピー</button>
+                <button className="danger" onClick={del}>
+                  ノードを削除
+                </button>
+              </div>
+            </div>
+          )}
           <nav>
             {(Object.keys(icons) as Card['type'][]).map((t) => {
               const Icon = icons[t]
@@ -655,6 +763,48 @@ function App() {
           {(selection.length > 0 || line) && (
             <Inspector
               key={card?.id ?? line?.id}
+              tools={
+                <>
+                  {card && (
+                    <details>
+                      <summary>階層と配置</summary>
+                      <label>
+                        親ノード
+                        <select
+                          value={model.parent.get(card.id) ?? ''}
+                          onChange={(e) => attach(e.target.value)}
+                        >
+                          <option value="">ルート</option>
+                          {cards
+                            .filter((n) => n !== card)
+                            .map((n) => (
+                              <option key={n.id} value={n.id}>
+                                {title(n)}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <button onClick={() => branch(true)}>兄弟を追加</button>
+                      {card.type === 'group' && (
+                        <button onClick={tidy}>内部を整列して枠を調整</button>
+                      )}
+                    </details>
+                  )}
+                  {selection.length > 1 && <button onClick={tidy}>選択範囲を整列</button>}
+                  {line?.grovescope?.type === 'contains' && (
+                    <button
+                      onClick={() => {
+                        const result = insert(doc, line)
+                        edit(() => result.doc)
+                        locate(result.n)
+                        focus()
+                      }}
+                    >
+                      間にノードを挿入
+                    </button>
+                  )}
+                </>
+              }
               update={(m) => update(card!, m)}
               child={() => branch()}
               relate={(type) =>

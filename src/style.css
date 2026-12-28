@@ -895,3 +895,31 @@ aside .work-card .work-head span {
     padding-inline: 5px;
   }
 }
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.context {
+  position: absolute;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 9px;
+  display: grid;
+  width: 174px;
+}
+.context button {
+  justify-content: start;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+details[open] summary {
+  margin-bottom: 9px;
+}
+main:focus {
+  outline: 0;
+}

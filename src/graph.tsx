@@ -98,6 +98,7 @@ export function cardView(n: Card, i: number, selected: boolean, work?: Summary):
     position: { x: n.x, y: n.y },
     data: { card: n, work },
     selected,
+    measured: { width: n.width, height: n.height },
     width: n.width,
     height: n.height,
     zIndex: i,
