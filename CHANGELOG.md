@@ -2,6 +2,10 @@
 
 バージョンは package.json と package-lock.json で管理する。互換性を維持する不具合修正はパッチ、機能追加はマイナー、互換性を損なう変更はメジャーを上げる。
 
+## 1.4.2
+
+- [#18](https://github.com/takayoshiotake/grovescope/issues/18) ダークモードで WBG の編集パネルが読めなくなる配色を修正。
+
 ## 1.4.1
 
 - [#15](https://github.com/takayoshiotake/grovescope/issues/15) 重なる依存循環を検出し、関係の登録順にかかわらず全参加ノードを警告。
