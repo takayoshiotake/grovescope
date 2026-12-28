@@ -1,3 +1,4 @@
+import { DisplaySettings, useSettings } from './Settings'
 import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
 import { Views, views, matches } from './Views'
@@ -17,7 +18,6 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import {
-  Map as MapIcon,
   Download,
   FilePlus,
   FileText,
@@ -100,8 +100,8 @@ function App() {
     if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
   }
   const [wbg, setWbg] = useState(false)
-  const [snap, setSnap] = useState(false)
-  const [orthogonal, setOrthogonal] = useState(false)
+  const display = useSettings()
+  const { snap, orthogonal, overview, dark } = display.settings
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   function tidy() {
     try {
@@ -118,7 +118,7 @@ function App() {
       setError(String(err))
     }
   }
-  const [overview, setOverview] = useState(false)
+
   const [compact, setCompact] = useState(false)
   const graph = view === 'グラフ'
   const results = cards.filter((n) => matches(n, query))
@@ -341,7 +341,7 @@ function App() {
       if (dirty) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
-      if (editor || e.isComposing) return
+      if (editor || e.isComposing || document.querySelector('dialog[open]')) return
       if (
         e.target instanceof HTMLElement &&
         e.target.closest('aside textarea,aside input') &&
@@ -474,6 +474,7 @@ function App() {
           <Download />
           <span>保存</span>
         </button>
+        <DisplaySettings {...display} />
       </header>
       <div className="tools">
         <select
@@ -542,27 +543,6 @@ function App() {
             </button>
             <button disabled={!history.canRedo} onClick={() => step(true)}>
               やり直す
-            </button>
-          </>
-        )}
-        {graph && (
-          <button
-            title="ミニマップ"
-            className="mini-toggle"
-            aria-pressed={overview}
-            onClick={() => setOverview(!overview)}
-          >
-            <MapIcon />
-            <span>ミニマップ</span>
-          </button>
-        )}
-        {graph && (
-          <>
-            <button aria-pressed={snap} onClick={() => setSnap(!snap)}>
-              スナップ
-            </button>
-            <button aria-pressed={orthogonal} onClick={() => setOrthogonal(!orthogonal)}>
-              直交線
             </button>
           </>
         )}
@@ -639,6 +619,7 @@ function App() {
                 y: Math.max(0, Math.min(ev.clientY, innerHeight - 230)),
               })
             }}
+            colorMode={dark ? 'dark' : 'light'}
             nodeTypes={nodeTypes}
             onMove={(_, v) => setCompact(v.zoom < 0.52)}
             nodes={cards.map((n, i) => ({
@@ -702,7 +683,7 @@ function App() {
                 add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
             }}
           >
-            <Background gap={20} size={1.1} color="#c1cdc6" />
+            <Background gap={20} size={1.1} color={dark ? '#43544d' : '#c1cdc6'} />
             {overview && <MiniMap pannable zoomable />}
             <Controls showInteractive={false} />
           </ReactFlow>

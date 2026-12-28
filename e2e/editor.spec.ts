@@ -201,8 +201,10 @@ for (const width of [320, 390, 1280])
   })
 test('context menu, grid and keyboard duplicate', async ({ page: p }) => {
   await p.getByText('サンプルを開く').click()
+  await p.getByTitle('表示設定').click()
   await p.getByText('スナップ', { exact: true }).click()
   await p.getByText('直交線', { exact: true }).click()
+  await p.getByRole('dialog').getByText('完了').click()
   await p.locator('.body h2').filter({ hasText: '認証' }).click({ button: 'right' })
   await p.getByText('兄弟を追加', { exact: true }).filter({ visible: true }).click()
   await p.locator('#primary').fill('追加')
@@ -224,4 +226,31 @@ test('range selects only the enclosed reference nodes', async ({ page: p }) => {
   await p.mouse.up()
   await p.keyboard.up('Shift')
   await expect(p.locator('aside')).toContainText('2 件')
+})
+test('settings persist separately and dialog ignores canvas shortcuts', async ({ page: p }) => {
+  await p.getByText('サンプルを開く').click()
+  await p.getByTitle('表示設定').click()
+  await p.getByLabel('ダークモード').check()
+  await p.getByLabel('コンパクト表示').check()
+  await p.keyboard.press('Control+a')
+  await p.keyboard.press('Delete')
+  await p.keyboard.press('Escape')
+  await expect(p.locator('footer')).toContainText('6 ノード')
+  await p.reload()
+  await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(p.locator('html')).toHaveAttribute('data-density', 'dense')
+  await p.getByText('サンプルを開く').click()
+  for (const view of [
+    'グラフ',
+    '文書',
+    'アウトライン',
+    'WBS',
+    'カンバン',
+    '一覧',
+    'ガント',
+    '俯瞰',
+  ]) {
+    await p.getByLabel('ビュー', { exact: true }).selectOption(view)
+    await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark')
+  }
 })
