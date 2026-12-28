@@ -37,3 +37,5 @@ GitHub Actions は main と feat/** へのプッシュ時、および main 向�
 - [基本方針](docs/concept.md) — 森のコンセプト、WBG、設計原則
 - [設計案](docs/design.md) — データモデル、着手判定、AI連携、JSON Canvas、UI
 - [機能一覧とロードマップ](docs/roadmap.md) — 優先度、開発計画、検証シナリオ
+
+- [エディターの操作と仕様](docs/editor.md)
