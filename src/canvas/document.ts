@@ -44,6 +44,19 @@ const edge = z.looseObject({
   label: z.string().optional(),
 })
 const schema = z.looseObject({
+  grovescope: z
+    .looseObject({
+      guides: z
+        .array(
+          z.looseObject({
+            axis: z.enum(['x', 'y']),
+            position: z.int(),
+            locked: z.boolean().optional(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
   tagStyles: z
     .array(
       z.looseObject({

@@ -1,3 +1,5 @@
+import { GuideMenu, GuideOverlay } from './Guides'
+import { alignBox, type Guide, type Axis } from './snap'
 import { Files } from './Assets'
 import { overwrite, type Assets } from './disk'
 import { Layers, overlay, type Layer } from './Layers'
@@ -399,6 +401,40 @@ function App() {
     const rest = cards.filter((n) => n !== card)
     edit((d) => ({ ...d, nodes: front ? [...rest, card!] : [card!, ...rest] }))
   }
+  const [marks, mark] = useState<Guide[]>([])
+  const [alt, setAlt] = useState(false)
+  const guideProps = {
+    guides: doc.grovescope?.guides ?? [],
+    update: (guides: Guide[], key?: string) => {
+      if (!display.settings.showGuides) display.set({ ...display.settings, showGuides: true })
+      edit((d) => ({ ...d, grovescope: { ...d.grovescope, guides } }), key)
+    },
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent | PointerEvent) => setAlt(e.altKey)
+    const end = () => {
+      mark([])
+    }
+    const blur = () => {
+      end()
+      setAlt(false)
+    }
+    window.addEventListener('keydown', key)
+    window.addEventListener('keyup', key)
+    window.addEventListener('pointermove', key, true)
+    window.addEventListener('blur', blur)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('keyup', key)
+      window.removeEventListener('pointermove', key, true)
+      window.removeEventListener('blur', blur)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+    }
+  }, [])
+  const shown = display.settings.showGuides ? guideProps.guides : []
   function move(changes: NodeChange<FlowCard>[]) {
     const next = new Map(byId)
     const moved = new Set(changes.filter((c) => c.type === 'position').map((c) => c.id))
@@ -417,7 +453,7 @@ function App() {
         const x = Math.round(c.position.x),
           y = Math.round(c.position.y)
         if (n.x === x && n.y === y) continue
-        if (c.dragging && (n.type === 'group' || model.children.get(n.id)?.length)) {
+        if (c.dragging !== undefined && (n.type === 'group' || model.children.get(n.id)?.length)) {
           const descendants = new Set([n.id])
           for (const r of model.rows)
             if (descendants.has(model.parent.get(r.n.id) ?? n.id) && model.parent.has(r.n.id))
@@ -435,6 +471,46 @@ function App() {
         next.set(n.id, { ...n, x, y })
       }
     }
+    const size = changes.find((c) => c.type === 'dimensions' && c.setAttributes)
+    const drag = changes.find((c) => c.type === 'position' && c.dragging !== undefined)
+    const action = size ?? drag
+    if (action && 'id' in action && byId.has(action.id) && !alt) {
+      const old = byId.get(action.id)!,
+        box = next.get(action.id)!
+      const axes: Partial<Record<Axis, 1 | -1>> = {}
+      if (size) {
+        moved.add(box.id)
+        if (box.width !== old.width) axes.x = box.x !== old.x ? -1 : 1
+        if (box.height !== old.height) axes.y = box.y !== old.y ? -1 : 1
+      }
+      const others = [
+        ...cards.filter((n) => visible(n.id) && !moved.has(n.id)),
+        ...refs.nodes.map((n) => n.data.card),
+      ]
+      const { result, lines } = alignBox(
+        box,
+        others,
+        shown,
+        flow.getZoom(),
+        display.settings,
+        size ? axes : undefined,
+      )
+      if (size) next.set(box.id, { ...box, ...result })
+      else
+        for (const id of moved) {
+          const n = next.get(id)
+          if (n) next.set(id, { ...n, x: n.x + result.x - box.x, y: n.y + result.y - box.y })
+        }
+      mark(
+        (
+          action.type === 'position'
+            ? action.dragging
+            : action.type === 'dimensions' && action.resizing
+        )
+          ? lines
+          : [],
+      )
+    } else if (action) mark([])
     if (cards.some((n) => next.get(n.id) !== n))
       edit((d) => ({ ...d, nodes: [...next.values()] }), 'drag')
   }
@@ -789,7 +865,7 @@ function App() {
           <main tabIndex={-1} ref={board} inert={busy}>
             <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
               <ReactFlow<FlowCard>
-                snapToGrid={snap}
+                snapToGrid={snap && !alt}
                 snapGrid={[20, 20]}
                 onSelectionStart={() => {
                   range.current = true
@@ -902,6 +978,7 @@ function App() {
                     add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
                 }}
               >
+                <GuideOverlay {...guideProps} guides={shown} marks={marks} />
                 <Background gap={20} size={1.1} color={dark ? '#43544d' : '#c1cdc6'} />
                 {overview && <MiniMap pannable zoomable />}
                 <Controls showInteractive={false} />
@@ -928,6 +1005,7 @@ function App() {
                 </div>
               )}
               <nav>
+                <GuideMenu {...guideProps} />
                 {(Object.keys(icons) as Card['type'][]).map((t) => {
                   const Icon = icons[t]
                   return (

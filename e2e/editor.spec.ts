@@ -203,7 +203,7 @@ for (const width of [320, 390, 1280])
 test('context menu, grid and keyboard duplicate', async ({ page: p }) => {
   await openDemo(p)
   await p.getByTitle('表示設定').click()
-  await p.getByText('スナップ', { exact: true }).click()
+  await p.getByText('グリッドに吸着', { exact: true }).click()
   await p.getByText('直交線', { exact: true }).click()
   await p.getByRole('dialog').getByText('完了').click()
   await p.locator('.body h2').filter({ hasText: '認証' }).click({ button: 'right' })
