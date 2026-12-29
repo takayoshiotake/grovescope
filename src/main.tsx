@@ -1,3 +1,4 @@
+import { Bulk } from './Bulk'
 import { Styles } from './Tags'
 import { impact } from './impact'
 import { Impact } from './Impact'
@@ -562,6 +563,13 @@ function App() {
             着手可のみ
           </button>
         )}
+        <Bulk
+          doc={doc}
+          list={
+            graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
+          }
+          apply={modify}
+        />
         <Filters
           doc={doc}
           filter={filter}

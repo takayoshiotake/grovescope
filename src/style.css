@@ -1154,3 +1154,15 @@ dialog.settings {
 .compact .body > .chips.chips {
   order: -1;
 }
+.stack-form {
+  display: grid;
+  gap: 12px;
+}
+.stack-form label {
+  display: grid;
+  gap: 5px;
+}
+.settings details {
+  max-height: 25vh;
+  overflow: auto;
+}
