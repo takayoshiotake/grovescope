@@ -26,6 +26,7 @@ test('release history opens as seventeen trees and a feature inventory', async (
 
 test('offline map and local revisions', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await expect(p.getByRole('button', { name: /サンプル/ })).toHaveCount(0)
   await p.getByText('開発マップを開く').click()
   await expect(p.locator('.indicator[title="構想中"] i').first()).toBeVisible()
   await p.getByTitle('ローカル保存履歴').click()

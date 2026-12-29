@@ -1,10 +1,11 @@
+import { openDemo } from './openDemo'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 
 test('dark inspector uses the theme surface at phone width', async ({ page: p }) => {
   await p.setViewportSize({ width: 390, height: 844 })
   await p.goto(pathToFileURL('dist/index.html').href)
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   await p.getByTitle('表示設定').click()
   await p.getByLabel('ダークモード').check()
   await p.keyboard.press('Escape')
