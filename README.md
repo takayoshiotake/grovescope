@@ -7,13 +7,15 @@ Grovescopeは、情報や作業を分解し、そのつながりを描くロー�
 
 独立したメモを自由に置き、子ノードを追加して具体化します。離れた木の間にも依存や参照の線を引けます。担当者や進捗を設定したノードは、同じデータのままWBSやカンバンで扱えます。
 
-[2.0.0 の使い方・集計ルール・復旧・CLI](docs/v1.md)
+[2.1.0 の使い方・集計ルール・復旧・CLI](docs/v1.md)
 
 [変更履歴](CHANGELOG.md)
 
 ## 試す
 
-初期画面の「開発マップを開く」で、14版と未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、構想中は紫。作業情報は付けていません。
+「ワークスペース」からフォルダ直下の複数の Canvas を開き、編集対象を切り替えたり重ねて比較したりできます。
+
+初期画面の「開発マップを開く」で、15版と未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、構想中は紫。作業情報は付けていません。
 
 [GitHub Pages で開く](https://takayoshiotake.github.io/grovescope/) → 「サンプルを開く」で、4種類のノードを含む編集例を表示できます。「グラフ」の隣の **WBG** を押すと、同じ配置で作業の進捗と依存状況を確認できます。
 

@@ -1,4 +1,4 @@
-import { Tags } from './Tags'
+import { Styles, Tags } from './Tags'
 import { type workSummary, title, kind, relations, statuses } from './work'
 import {
   Handle,
@@ -25,7 +25,10 @@ export const sides = Object.values(Position)
 export const ink = (c?: string) => (c ? (colors[c] ?? c) : '#85948e')
 
 type Summary = ReturnType<typeof workSummary>
-export type FlowCard = Node<{ card: Card; work?: Summary }, 'card'>
+export type FlowCard = Node<
+  { card: Card; work?: Summary; sourceDoc?: import('./canvas/document').Document },
+  'card'
+>
 export function WorkCard({ n, info }: { n: Card; info: NonNullable<Summary> }) {
   const name = title(n)
   return (
@@ -92,7 +95,17 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
     </>
   )
 }
-export const nodeTypes = { card: CardView }
+function LayerCard(props: NodeProps<FlowCard>) {
+  const ref = props.data.sourceDoc
+  return ref ? (
+    <Styles.Provider value={ref.tagStyles}>
+      <CardView {...props} />
+    </Styles.Provider>
+  ) : (
+    <CardView {...props} />
+  )
+}
+export const nodeTypes = { card: LayerCard }
 export function cardView(n: Card, i: number, selected: boolean, work?: Summary): FlowCard {
   return {
     id: n.id,

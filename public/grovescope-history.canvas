@@ -1058,6 +1058,70 @@
           "ideas"
         ]
       }
+    },
+    {
+      "id": "v2.1.0",
+      "type": "text",
+      "text": "## v2.1.0 ワークスペース\n\n実装済み ・ ワークスペース",
+      "x": 1948,
+      "y": 2650,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.1.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.1.0-1",
+      "type": "text",
+      "text": "## 直下の Canvas 一覧\n\n実装済み ・ ワークスペース",
+      "x": 1616,
+      "y": 2860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.1.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.1.0-2",
+      "type": "text",
+      "text": "## 重ね表示と不透明度\n\n実装済み ・ ワークスペース",
+      "x": 1948,
+      "y": 2860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.1.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.1.0-3",
+      "type": "text",
+      "text": "## 個別の保存と取り消し\n\n実装済み ・ ワークスペース",
+      "x": 2280,
+      "y": 2860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.1.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -1525,6 +1589,36 @@
       "id": "eideas-3",
       "fromNode": "ideas",
       "toNode": "ideas-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.1.0-1",
+      "fromNode": "v2.1.0",
+      "toNode": "v2.1.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.1.0-2",
+      "fromNode": "v2.1.0",
+      "toNode": "v2.1.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.1.0-3",
+      "fromNode": "v2.1.0",
+      "toNode": "v2.1.0-3",
       "fromSide": "bottom",
       "toSide": "top",
       "grovescope": {
