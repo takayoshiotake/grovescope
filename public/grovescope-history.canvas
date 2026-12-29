@@ -999,7 +999,7 @@
       "id": "ideas",
       "type": "text",
       "text": "## 未確定の構想\n\n構想中 ・ 未確定の構想",
-      "x": 3398,
+      "x": 4848,
       "y": 2570,
       "width": 300,
       "height": 146,
@@ -1015,7 +1015,7 @@
       "id": "ideas-1",
       "type": "text",
       "text": "## デスクトップ版\n\n構想中 ・ 未確定の構想",
-      "x": 3066,
+      "x": 4516,
       "y": 2780,
       "width": 300,
       "height": 146,
@@ -1031,7 +1031,7 @@
       "id": "ideas-2",
       "type": "text",
       "text": "## AI 変更案のレビュー\n\n構想中 ・ 未確定の構想",
-      "x": 3398,
+      "x": 4848,
       "y": 2780,
       "width": 300,
       "height": 146,
@@ -1047,7 +1047,7 @@
       "id": "ideas-3",
       "type": "text",
       "text": "## CSV 入出力\n\n構想中 ・ 未確定の構想",
-      "x": 3730,
+      "x": 5180,
       "y": 2780,
       "width": 300,
       "height": 146,
@@ -1312,6 +1312,326 @@
           "実装済み",
           "機能",
           "v2.4.0"
+        ]
+      }
+    },
+    {
+      "id": "plan-pages",
+      "type": "text",
+      "text": "## v2.5 ページと出力\n\n計画済み ・ v2.5",
+      "x": 3398,
+      "y": 2570,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "ロードマップ",
+          "v2.5"
+        ]
+      }
+    },
+    {
+      "id": "plan-pages-1",
+      "type": "text",
+      "text": "## 用紙サイズ・向き・余白・縮尺\n\nv2.5 ページと出力 ・ v2.5",
+      "x": 3066,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "v2.5"
+        ]
+      }
+    },
+    {
+      "id": "plan-pages-2",
+      "type": "text",
+      "text": "## 複数ページ・固定・境界吸着\n\nv2.5 ページと出力 ・ v2.5",
+      "x": 3398,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "v2.5"
+        ]
+      }
+    },
+    {
+      "id": "plan-pages-3",
+      "type": "text",
+      "text": "## 印刷・PDF・PNG・SVG\n\nv2.5 ページと出力 ・ v2.5",
+      "x": 3730,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "v2.5"
+        ]
+      }
+    },
+    {
+      "id": "plan-layout",
+      "type": "text",
+      "text": "## 配置操作\n\n計画済み ・ 版未定",
+      "x": 498,
+      "y": 3150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "ロードマップ",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-layout-1",
+      "type": "text",
+      "text": "## 端・中央揃えと均等配置\n\n配置操作 ・ 版未定",
+      "x": 166,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-layout-2",
+      "type": "text",
+      "text": "## 幅・高さの統一とロック\n\n配置操作 ・ 版未定",
+      "x": 498,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-layout-3",
+      "type": "text",
+      "text": "## 矢印キーで微調整\n\n配置操作 ・ 版未定",
+      "x": 830,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-highlight",
+      "type": "text",
+      "text": "## 強調表示\n\n計画済み ・ 版未定",
+      "x": 1948,
+      "y": 3150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "ロードマップ",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-highlight-1",
+      "type": "text",
+      "text": "## 対象の関係を選択\n\n強調表示 ・ 版未定",
+      "x": 1616,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-highlight-2",
+      "type": "text",
+      "text": "## 接続先を強調\n\n強調表示 ・ 版未定",
+      "x": 1948,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-highlight-3",
+      "type": "text",
+      "text": "## 他のノードを淡色化\n\n強調表示 ・ 版未定",
+      "x": 2280,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-focus",
+      "type": "text",
+      "text": "## 大規模グラフ\n\n計画済み ・ 版未定",
+      "x": 3398,
+      "y": 3150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "ロードマップ",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-focus-1",
+      "type": "text",
+      "text": "## 部分表示と展開深度\n\n大規模グラフ ・ 版未定",
+      "x": 3066,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-focus-2",
+      "type": "text",
+      "text": "## 表示範囲を保存\n\n大規模グラフ ・ 版未定",
+      "x": 3398,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-focus-3",
+      "type": "text",
+      "text": "## 移動履歴を戻る・進む\n\n大規模グラフ ・ 版未定",
+      "x": 3730,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-links",
+      "type": "text",
+      "text": "## Canvas間リンク\n\n計画済み ・ 版未定",
+      "x": 4848,
+      "y": 3150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "ロードマップ",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-links-1",
+      "type": "text",
+      "text": "## 別ファイルのノードを参照\n\nCanvas間リンク ・ 版未定",
+      "x": 4516,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-links-2",
+      "type": "text",
+      "text": "## リンク先に移動\n\nCanvas間リンク ・ 版未定",
+      "x": 4848,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
+        ]
+      }
+    },
+    {
+      "id": "plan-links-3",
+      "type": "text",
+      "text": "## 重ねたレイヤー間の関係線\n\nCanvas間リンク ・ 版未定",
+      "x": 5180,
+      "y": 3360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "計画済み",
+          "機能",
+          "版未定"
         ]
       }
     }
@@ -2126,6 +2446,169 @@
       },
       "label": "次版",
       "color": "6",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eplan-pages-1",
+      "fromNode": "plan-pages",
+      "toNode": "plan-pages-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-pages-2",
+      "fromNode": "plan-pages",
+      "toNode": "plan-pages-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-pages-3",
+      "fromNode": "plan-pages",
+      "toNode": "plan-pages-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-layout-1",
+      "fromNode": "plan-layout",
+      "toNode": "plan-layout-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-layout-2",
+      "fromNode": "plan-layout",
+      "toNode": "plan-layout-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-layout-3",
+      "fromNode": "plan-layout",
+      "toNode": "plan-layout-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-highlight-1",
+      "fromNode": "plan-highlight",
+      "toNode": "plan-highlight-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-highlight-2",
+      "fromNode": "plan-highlight",
+      "toNode": "plan-highlight-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-highlight-3",
+      "fromNode": "plan-highlight",
+      "toNode": "plan-highlight-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-focus-1",
+      "fromNode": "plan-focus",
+      "toNode": "plan-focus-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-focus-2",
+      "fromNode": "plan-focus",
+      "toNode": "plan-focus-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-focus-3",
+      "fromNode": "plan-focus",
+      "toNode": "plan-focus-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-links-1",
+      "fromNode": "plan-links",
+      "toNode": "plan-links-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-links-2",
+      "fromNode": "plan-links",
+      "toNode": "plan-links-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eplan-links-3",
+      "fromNode": "plan-links",
+      "toNode": "plan-links-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-plan",
+      "fromNode": "v2.4.0",
+      "toNode": "plan-pages",
+      "fromSide": "right",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版予定",
+      "color": "5",
       "toEnd": "arrow"
     }
   ],
