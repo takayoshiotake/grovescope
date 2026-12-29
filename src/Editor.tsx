@@ -1,3 +1,6 @@
+import { useContext } from 'react'
+import { Files } from './Assets'
+import { attach } from './disk'
 import { useEffect, useRef, useState } from 'react'
 import { Preview } from './graph'
 
@@ -18,6 +21,31 @@ export function Editor({
   const [mode, setMode] = useState(() =>
     matchMedia('(max-width: 760px)').matches ? '編集' : '分割',
   )
+  const { dir, add } = useContext(Files)
+  const [writing, setWriting] = useState(false)
+  async function insert(file: File) {
+    if (!dir || writing) return
+    const t = dialog.current!.querySelector('textarea')!,
+      a = t.selectionStart,
+      b = t.selectionEnd
+    setWriting(true)
+    try {
+      const path = await attach(dir, file)
+      add(path, file)
+      const label = file.name.replace(/[^a-zA-Z0-9.ぁ-んァ-ン一-龯_-]/g, '_')
+      const md = (file.type.startsWith('image/') ? '!' : '') + '[' + label + '](' + path + ')'
+      setText(text.slice(0, a) + md + text.slice(b))
+      setError('')
+      requestAnimationFrame(() => {
+        t.focus()
+        t.setSelectionRange(a + md.length, a + md.length)
+      })
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setWriting(false)
+    }
+  }
   const title = json ? 'Raw JSON' : 'Markdown'
   useEffect(() => {
     dialog.current!.showModal()
@@ -41,11 +69,11 @@ export function Editor({
     <dialog
       ref={dialog}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => (writing ? e.preventDefault() : close())}
       onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
           e.preventDefault()
-          if (!e.nativeEvent.isComposing) commit()
+          if (!writing && !e.nativeEvent.isComposing) commit()
         }
       }}
     >
@@ -63,6 +91,14 @@ export function Editor({
       </div>
       <div className="panes">
         <textarea
+          readOnly={writing}
+          onPaste={(e) => {
+            const f = e.clipboardData.files[0]
+            if (dir && !json && f) {
+              e.preventDefault()
+              void insert(f)
+            }
+          }}
           aria-label={title + ' 原文'}
           hidden={!json && mode === 'プレビュー'}
           spellCheck={false}
@@ -85,8 +121,26 @@ export function Editor({
       )}
       <div className="row">
         <small>{text.length.toLocaleString()} 文字</small>
-        <button onClick={close}>キャンセル</button>
-        <button className="save" onClick={commit}>
+        {dir && !json && (
+          <button
+            disabled={writing}
+            title="assets に直ちに保存"
+            onClick={() => {
+              const i = document.createElement('input')
+              i.type = 'file'
+              i.onchange = () => {
+                if (i.files?.[0]) void insert(i.files[0])
+              }
+              i.click()
+            }}
+          >
+            添付
+          </button>
+        )}
+        <button disabled={writing} onClick={close}>
+          キャンセル
+        </button>
+        <button className="save" disabled={writing} onClick={commit}>
           反映
         </button>
       </div>

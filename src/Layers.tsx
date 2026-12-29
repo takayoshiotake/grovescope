@@ -1,9 +1,11 @@
+import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
 import { useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
 import { read, type Document } from './canvas/document'
 import { cardView, lineView } from './graph'
 import type { UndoState } from './history'
 export type Layer = {
+  disk?: Disk
   name: string
   doc: Document
   saved: Document
@@ -85,17 +87,47 @@ export function Layers({
   switchTo,
   load,
   dirty,
+  auto,
+  setAuto,
 }: {
   layers: Layer[]
   active: number
   change: (layers: Layer[]) => void
   switchTo: (i: number) => void
-  load: (a: Layer[]) => boolean
+  auto: boolean
+  setAuto: (v: boolean) => void
+  load: (a: Layer[], assets: Assets) => boolean
   dirty: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, report] = useState(''),
     [loading, setLoading] = useState(false)
+  const picker = getPicker()
+  const disk = layers[active]?.disk
+  async function direct(fresh: boolean) {
+    setLoading(true)
+    report('')
+    try {
+      const dir = fresh && disk ? disk.dir : await getPicker()!.call(window, { mode: 'readwrite' })
+      if (fresh) {
+        const name = prompt('新規 Canvas 名')
+        if (name) change([...layers, await createCanvas(dir, name)])
+        return
+      }
+      const result = await loadDisk(dir)
+      if (!result.layers.length) {
+        const name = prompt('開ける Canvas がありません。新規 Canvas 名')
+        if (!name) return
+        result.layers.push(await createCanvas(dir, name))
+      }
+      if (load(result.layers, result.assets) && result.errors.length)
+        report('読み込み対象外：' + result.errors.join('、'))
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) report(String(e))
+    } finally {
+      setLoading(false)
+    }
+  }
   function choose() {
     const input = document.createElement('input')
     input.type = 'file'
@@ -109,7 +141,13 @@ export function Layers({
       setLoading(true)
       try {
         const { layers, errors } = await loadFolder(Array.from(input.files))
-        if (load(layers)) report(errors.length ? '読み込み対象外：' + errors.join('、') : '')
+        const assets = new Map(
+          Array.from(input.files)
+            .filter((f) => /^[^/]+\/assets\/[^/]+$/.test(f.webkitRelativePath))
+            .map((f) => [f.webkitRelativePath.split('/').slice(1).join('/'), f] as const),
+        )
+        if (load(layers, assets))
+          report(errors.length ? '読み込み対象外：' + errors.join('、') : '')
       } catch (e) {
         report(String(e))
       } finally {
@@ -140,10 +178,27 @@ export function Layers({
         <button className="save" disabled={loading} onClick={choose}>
           {loading ? '読み込み中…' : 'フォルダを開く'}
         </button>
+        {picker && (
+          <button disabled={loading} onClick={() => direct(false)}>
+            読み書きで開く
+          </button>
+        )}
         <small>
-          直下の .canvas
-          を読み込みます。保存は編集中の1枚をダウンロードします。未保存の各ファイルは閉じる前に保存してください。
+          直下の .canvas と assets
+          内のファイルを読み込みます。「フォルダを開く」はダウンロード保存です。
         </small>
+        {disk && (
+          <>
+            <b>直接保存 · {disk.dir.name}</b>
+            <button disabled={loading} onClick={() => direct(true)}>
+              新規 Canvas を追加
+            </button>
+            <label>
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+              編集中のファイルを自動保存（2秒後）
+            </label>
+          </>
+        )}
         {error && <p role="alert">{error}</p>}
         {layers.length > 0 && (
           <>

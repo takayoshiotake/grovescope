@@ -1,3 +1,4 @@
+import { Asset } from './Assets'
 import { Styles, Tags } from './Tags'
 import { type workSummary, title, kind, relations, statuses } from './work'
 import {
@@ -170,8 +171,16 @@ export function Preview({ text }: { text: string }) {
     <Markdown
       skipHtml
       components={{
-        img: ({ alt }) => <span>{alt || '画像'}</span>,
-        a: ({ children }) => <u>{children}</u>,
+        img: ({ alt, src }) => (
+          <Asset image path={typeof src === 'string' ? src : undefined}>
+            {alt || '画像'}
+          </Asset>
+        ),
+        a: ({ children, href }) => (
+          <Asset path={href}>
+            <u>{children}</u>
+          </Asset>
+        ),
       }}
     >
       {text}

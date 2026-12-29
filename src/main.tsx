@@ -1,3 +1,5 @@
+import { Files } from './Assets'
+import { overwrite, type Assets } from './disk'
 import { Layers, overlay, type Layer } from './Layers'
 declare const __ROADMAP__: string
 import { Shelf } from './Shelf'
@@ -86,6 +88,18 @@ function App() {
   const dirty = doc !== saved
   const [layers, setLayers] = useState<Layer[]>([])
   const [active, setActive] = useState(0)
+  const [assets, setAssets] = useState<Assets>(new Map())
+  const [auto, setAuto] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const lock = useRef(false)
+  const disk = layers[active]?.disk
+  useEffect(() => {
+    if (!auto || !disk || !dirty || saving || editor || busy) return
+    const t = setInterval(() => {
+      if (!document.querySelector('dialog[open]')) void save()
+    }, 2000)
+    return () => clearInterval(t)
+  }, [auto, disk, doc, dirty, saving, editor, busy])
   const otherDirty = layers.some((l, i) => i !== active && l.doc !== l.saved)
   const refs = useMemo(() => overlay(layers, active, doc), [layers, active, doc])
   function switchTo(i: number) {
@@ -263,6 +277,8 @@ function App() {
     )
       return false
     setLayers([])
+    setAssets(new Map())
+    setAuto(false)
     setActive(0)
     hasBackup.current = false
     setFolds([])
@@ -292,19 +308,34 @@ function App() {
       setBusy(false)
     }
   }
-  function save() {
+  async function save(copy = false) {
+    if (lock.current || busy) return
     history.finish()
     try {
       const source = write(doc)
       read(source)
+      if (disk && !copy) {
+        lock.current = true
+        setSaving(true)
+        try {
+          await overwrite(disk, name, source)
+          setSaved(doc)
+          setError('')
+        } finally {
+          lock.current = false
+          setSaving(false)
+        }
+        return
+      }
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([source], { type: 'application/json' }))
       link.download = name.endsWith('.canvas') ? name : name + '.canvas'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       setError('')
-      setSaved(doc)
+      if (!disk) setSaved(doc)
     } catch (err) {
+      setAuto(false)
       setError('保存できません。' + String(err))
     }
   }
@@ -415,10 +446,10 @@ function App() {
   useEffect(() => {
     document.title = (dirty ? '● ' : '') + name + ' — Grovescope'
     function before(e: BeforeUnloadEvent) {
-      if (dirty || otherDirty) e.preventDefault()
+      if (dirty || otherDirty || lock.current) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
-      if (editor || e.isComposing || document.querySelector('dialog[open]')) return
+      if (lock.current || editor || e.isComposing || document.querySelector('dialog[open]')) return
       if (
         e.target instanceof HTMLElement &&
         e.target.closest('aside textarea,aside input') &&
@@ -500,570 +531,588 @@ function App() {
     }
   })
   return (
-    <div
-      className="shell"
-      onBlur={history.finish}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault()
-        if (!editor && e.dataTransfer.files.length) void open(e.dataTransfer.files[0])
+    <Files.Provider
+      value={{
+        dir: disk?.dir,
+        assets,
+        add: (path, file) => setAssets((a) => new Map(a).set(path, file)),
       }}
     >
-      <header>
-        <div className="brand">
-          <Trees />
-          <span>Grovescope</span>
-        </div>
-        <input
-          className="filename"
-          readOnly={!!layers.length}
-          aria-label="ファイル名"
-          value={name}
-          onChange={(ev) => setName(ev.target.value)}
-        />
-        <span className="dot" role="status" title={dirty ? '未保存の変更があります' : '変更なし'}>
-          {dirty && (
-            <>
-              ● <span>未保存</span>
-            </>
-          )}
-        </span>
-        <input
-          hidden
-          ref={file}
-          type="file"
-          accept=".canvas,.json"
-          onChange={(e) => {
-            void open(e.target.files?.[0])
-            e.target.value = ''
-          }}
-        />
-        <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
-          <FilePlus />
-        </button>
-        <button title="開く" onClick={() => file.current?.click()}>
-          <FolderOpen />
-          <span>開く</span>
-        </button>
-        <button title="Raw JSON" onClick={() => setEditor('json')}>
-          <Braces />
-          <span>Raw JSON</span>
-        </button>
-        <button title="保存" className="save" onClick={save}>
-          <Download />
-          <span>保存</span>
-        </button>
-        <Layers
-          layers={layers}
-          active={active}
-          dirty={dirty}
-          switchTo={switchTo}
-          change={(a) => {
-            setLayers(a)
-            if (a.some((l, i) => !!l.opacity !== !!layers[i].opacity)) fitVisible()
-          }}
-          load={(a) => {
-            if (!replace(a[0].doc, a[0].name)) return false
-            setLayers(a)
-            return true
-          }}
-        />
-        <Shelf doc={doc} name={name} open={replace} />
-        <DisplaySettings {...display} />
-      </header>
-      <div className="tools">
-        <select
-          aria-label="ビュー"
-          value={view}
-          onChange={(e) => {
-            setView(e.target.value)
-            select()
-          }}
-        >
-          {views.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-        {graph && (
-          <button
-            className="wbg-switch"
-            aria-pressed={wbg}
-            title="作業の進捗と依存状況をグラフに表示"
-            onClick={() => {
-              setOnly(false)
-              setWbg(!wbg)
+      <div
+        inert={saving}
+        className="shell"
+        onBlur={history.finish}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          if (!lock.current && !editor && e.dataTransfer.files.length)
+            void open(e.dataTransfer.files[0])
+        }}
+      >
+        <header>
+          <div className="brand">
+            <Trees />
+            <span>Grovescope</span>
+          </div>
+          <input
+            className="filename"
+            readOnly={!!layers.length}
+            aria-label="ファイル名"
+            value={name}
+            onChange={(ev) => setName(ev.target.value)}
+          />
+          <span className="dot" role="status" title={dirty ? '未保存の変更があります' : '変更なし'}>
+            {dirty && (
+              <>
+                ● <span>未保存</span>
+              </>
+            )}
+          </span>
+          <input
+            hidden
+            ref={file}
+            type="file"
+            accept=".canvas,.json"
+            onChange={(e) => {
+              void open(e.target.files?.[0])
+              e.target.value = ''
             }}
-          >
-            WBG
+          />
+          <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
+            <FilePlus />
           </button>
-        )}
-        <input
-          type="search"
-          aria-label="検索"
-          placeholder="検索"
-          value={query}
-          onChange={(e) => {
-            if (filter.ready) select()
-            setQuery(e.target.value)
-          }}
-        />
-        {graph && wbg && (
-          <button
-            aria-pressed={filter.ready}
-            onClick={() => {
-              select()
-              setFilter({ ...filter, ready: !filter.ready })
-              fitVisible()
+          <button title="開く" onClick={() => file.current?.click()}>
+            <FolderOpen />
+            <span>開く</span>
+          </button>
+          <button title="Raw JSON" onClick={() => setEditor('json')}>
+            <Braces />
+            <span>Raw JSON</span>
+          </button>
+          <button title="保存" className="save" onClick={() => save()}>
+            <Download />
+            <span>{saving ? '保存中…' : disk ? '上書き保存' : '保存'}</span>
+          </button>
+          {disk && <button onClick={() => save(true)}>コピーを保存</button>}
+          <Layers
+            auto={auto}
+            setAuto={setAuto}
+            layers={layers}
+            active={active}
+            dirty={dirty}
+            switchTo={switchTo}
+            change={(a) => {
+              setLayers(a)
+              if (a.some((l, i) => !!l.opacity !== !!layers[i].opacity)) fitVisible()
             }}
-          >
-            着手可のみ
-          </button>
-        )}
-        <Bulk
-          doc={doc}
-          list={
-            graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
-          }
-          apply={modify}
-        />
-        <Filters
-          doc={doc}
-          filter={filter}
-          set={(v) => {
-            select()
-            setFilter(v)
-          }}
-          active={filtering}
-          reset={() => {
-            clearFilters()
-            if (filter.ready && graph) fitVisible()
-          }}
-          apply={modify}
-          count={results.length}
-        />
-        {graph && filtering && !results.length && <span role="status">該当なし</span>}
-        {graph && filtering && results.length > 0 && (
+            load={(a, files) => {
+              if (!replace(a[0].doc, a[0].name)) return false
+              setLayers(a)
+              setAssets(files)
+              return true
+            }}
+          />
+          <Shelf doc={doc} name={name} open={replace} />
+          <DisplaySettings {...display} />
+        </header>
+        <div className="tools">
           <select
-            aria-label="検索結果"
-            value=""
-            onChange={(e) => locate(byId.get(e.target.value)!)}
+            aria-label="ビュー"
+            value={view}
+            onChange={(e) => {
+              setView(e.target.value)
+              select()
+            }}
           >
-            <option disabled value="">
-              {results.length} 件
-            </option>
-            {results.map((n) => (
-              <option value={n.id} key={n.id}>
-                {title(n)}
-              </option>
+            {views.map((v) => (
+              <option key={v}>{v}</option>
             ))}
           </select>
-        )}
-        {graph ? (
-          <button
-            onClick={() => {
-              try {
-                modify(layout(doc))
-                requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
-              } catch (err) {
-                setError(String(err))
-              }
+          {graph && (
+            <button
+              className="wbg-switch"
+              aria-pressed={wbg}
+              title="作業の進捗と依存状況をグラフに表示"
+              onClick={() => {
+                setOnly(false)
+                setWbg(!wbg)
+              }}
+            >
+              WBG
+            </button>
+          )}
+          <input
+            type="search"
+            aria-label="検索"
+            placeholder="検索"
+            value={query}
+            onChange={(e) => {
+              if (filter.ready) select()
+              setQuery(e.target.value)
             }}
-          >
-            整列
-          </button>
-        ) : (
-          <>
-            <button disabled={!history.canUndo} onClick={() => step()}>
-              戻す
+          />
+          {graph && wbg && (
+            <button
+              aria-pressed={filter.ready}
+              onClick={() => {
+                select()
+                setFilter({ ...filter, ready: !filter.ready })
+                fitVisible()
+              }}
+            >
+              着手可のみ
             </button>
-            <button disabled={!history.canRedo} onClick={() => step(true)}>
-              やり直す
-            </button>
-          </>
-        )}
-        {graph && card && !!model.children.get(card.id)?.length && (
-          <button
-            onClick={() =>
-              setFolds(
-                folds.includes(card.id) ? folds.filter((x) => x !== card.id) : [...folds, card.id],
-              )
+          )}
+          <Bulk
+            doc={doc}
+            list={
+              graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
             }
-          >
-            {folds.includes(card.id) ? '展開' : '折り畳む'}
-          </button>
-        )}
-        {model.cycles.size > 0 && (
-          <span className="danger">
-            依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
-          </span>
-        )}
-        {recover && (
-          <>
+            apply={modify}
+          />
+          <Filters
+            doc={doc}
+            filter={filter}
+            set={(v) => {
+              select()
+              setFilter(v)
+            }}
+            active={filtering}
+            reset={() => {
+              clearFilters()
+              if (filter.ready && graph) fitVisible()
+            }}
+            apply={modify}
+            count={results.length}
+          />
+          {graph && filtering && !results.length && <span role="status">該当なし</span>}
+          {graph && filtering && results.length > 0 && (
+            <select
+              aria-label="検索結果"
+              value=""
+              onChange={(e) => locate(byId.get(e.target.value)!)}
+            >
+              <option disabled value="">
+                {results.length} 件
+              </option>
+              {results.map((n) => (
+                <option value={n.id} key={n.id}>
+                  {title(n)}
+                </option>
+              ))}
+            </select>
+          )}
+          {graph ? (
             <button
               onClick={() => {
                 try {
-                  const r = decodeBackup(recover)
-                  const recovered = r.doc
-                  if ((dirty || otherDirty) && !confirm('現在の変更を破棄して復旧しますか？'))
-                    return
-                  setLayers([])
-                  setActive(0)
-                  history.reset(recovered)
-                  setSaved({})
-                  setName(r.name)
-                  select()
-                  clearFilters()
-                  setFolds([])
-                  setView('グラフ')
-                  setRecover(null)
-                  requestAnimationFrame(() => void flow.fitView())
-                } catch {
-                  setError('復旧データを読み込めません')
+                  modify(layout(doc))
+                  requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+                } catch (err) {
+                  setError(String(err))
                 }
               }}
             >
-              前回を復旧
+              整列
             </button>
-            {dirty && <span className="danger">復旧待ちのため自動保存停止中</span>}
+          ) : (
+            <>
+              <button disabled={!history.canUndo} onClick={() => step()}>
+                戻す
+              </button>
+              <button disabled={!history.canRedo} onClick={() => step(true)}>
+                やり直す
+              </button>
+            </>
+          )}
+          {graph && card && !!model.children.get(card.id)?.length && (
             <button
-              onClick={() => {
-                if (confirm('復旧データを削除しますか？')) {
-                  localStorage.removeItem('grovescope.backup')
-                  setRecover(null)
-                }
-              }}
+              onClick={() =>
+                setFolds(
+                  folds.includes(card.id)
+                    ? folds.filter((x) => x !== card.id)
+                    : [...folds, card.id],
+                )
+              }
             >
-              破棄
+              {folds.includes(card.id) ? '展開' : '折り畳む'}
             </button>
-          </>
-        )}
-      </div>
-      <Styles.Provider value={doc.tagStyles}>
-        <main tabIndex={-1} ref={board} inert={busy}>
-          <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
-            <ReactFlow<FlowCard>
-              snapToGrid={snap}
-              snapGrid={[20, 20]}
-              onSelectionStart={() => {
-                range.current = true
-                select()
-              }}
-              onSelectionEnd={() => {
-                range.current = false
-              }}
-              onNodeContextMenu={(ev, n) => {
-                ev.preventDefault()
-                select([n.id])
-                setMenu({
-                  x: Math.min(ev.clientX, innerWidth - 180),
-                  y: Math.max(0, Math.min(ev.clientY, innerHeight - 230)),
-                })
-              }}
-              colorMode={dark ? 'dark' : 'light'}
-              nodeTypes={nodeTypes}
-              onMove={(_, v) => setCompact(v.zoom < 0.52)}
-              nodes={[
-                ...refs.nodes,
-                ...cards.map((n, i) => ({
-                  ...cardView(
-                    n,
-                    i,
-                    selection.includes(n.id),
-                    wbg ? workSummary(model, n) : undefined,
-                  ),
-                  hidden: !visible(n.id),
-                  className:
-                    n.type +
-                    (folds.includes(n.id) ? ' folded' : '') +
-                    (tracing
-                      ? scope.before.has(n.id)
-                        ? ' upstream'
-                        : scope.after.has(n.id)
-                          ? ' downstream'
-                          : n === card
-                            ? ''
-                            : ' dim'
-                      : filtering && !resultIds.has(n.id)
-                        ? ' dim'
-                        : ''),
-                })),
-              ]}
-              edges={[
-                ...refs.edges,
-                ...edges.map((e) => ({
-                  ...lineView(e, byId, lines.includes(e.id)),
-                  hidden:
-                    !visible(e.fromNode) ||
-                    !visible(e.toNode) ||
-                    !!(isolated && e.grovescope?.type !== 'depends_on'),
-                  className: tracing
-                    ? scope.ids.has(e.fromNode) &&
-                      scope.ids.has(e.toNode) &&
-                      e.grovescope?.type === 'depends_on'
-                      ? 'path-edge'
-                      : 'muted-edge'
-                    : '',
-                  type: orthogonal ? 'smoothstep' : 'default',
-                })),
-              ]}
-              connectionMode={ConnectionMode.Loose}
-              deleteKeyCode={null}
-              minZoom={0.1}
-              elevateNodesOnSelect={false}
-              onNodesChange={(changes) => {
-                if (range.current) {
-                  const ids = new Set(selection)
-                  for (const c of changes)
-                    if (c.type === 'select') {
-                      if (c.selected) ids.add(c.id)
-                      else ids.delete(c.id)
-                    }
-                  setSelection([...ids])
-                  setLines([])
-                }
-                move(changes)
-              }}
-              onNodeClick={(ev, n) =>
-                select(
-                  ev.shiftKey || ev.metaKey || ev.ctrlKey
-                    ? selection.includes(n.id)
-                      ? selection.filter((x) => x !== n.id)
-                      : [...selection, n.id]
-                    : [n.id],
-                )
-              }
-              onEdgeClick={(_, e) => select([], [e.id])}
-              onNodeDoubleClick={(_, n) => {
-                if (n.data.card.type === 'text') {
-                  select([n.id])
-                  setEditor('markdown')
-                } else focus()
-              }}
-              onPaneClick={() => select()}
-              onConnect={(c) =>
-                edit((d) => ({ ...d, edges: [...edges, { id: id(), ...endpoints(c) }] }))
-              }
-              onReconnect={(old, c) =>
-                modify({
-                  ...doc,
-                  edges: edges.map((e) => (e.id === old.id ? { ...e, ...endpoints(c) } : e)),
-                })
-              }
-              zoomOnDoubleClick={false}
-              onDoubleClick={(e) => {
-                if ((e.target as HTMLElement).classList.contains('react-flow__pane'))
-                  add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
-              }}
-            >
-              <Background gap={20} size={1.1} color={dark ? '#43544d' : '#c1cdc6'} />
-              {overview && <MiniMap pannable zoomable />}
-              <Controls showInteractive={false} />
-            </ReactFlow>
-            {menu && card && (
-              <div
-                className="popup"
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setMenu(undefined)
+          )}
+          {model.cycles.size > 0 && (
+            <span className="danger">
+              依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
+            </span>
+          )}
+          {recover && (
+            <>
+              <button
+                onClick={() => {
+                  try {
+                    const r = decodeBackup(recover)
+                    const recovered = r.doc
+                    if ((dirty || otherDirty) && !confirm('現在の変更を破棄して復旧しますか？'))
+                      return
+                    setLayers([])
+                    setAssets(new Map())
+                    setAuto(false)
+                    setActive(0)
+                    history.reset(recovered)
+                    setSaved({})
+                    setName(r.name)
+                    select()
+                    clearFilters()
+                    setFolds([])
+                    setView('グラフ')
+                    setRecover(null)
+                    requestAnimationFrame(() => void flow.fitView())
+                  } catch {
+                    setError('復旧データを読み込めません')
+                  }
                 }}
-                onClick={() => setMenu(undefined)}
               >
-                <div className="context" style={{ left: menu.x, top: menu.y }}>
-                  {card.type === 'text' && (
-                    <button onClick={() => setEditor('markdown')}>本文を編集</button>
-                  )}
-                  <button onClick={() => branch()}>子を追加</button>
-                  <button onClick={() => branch(true)}>兄弟を追加</button>
-                  <button onClick={copyNodes}>ノードをコピー</button>
-                  <button className="danger" onClick={del}>
-                    ノードを削除
-                  </button>
-                </div>
-              </div>
-            )}
-            <nav>
-              {(Object.keys(icons) as Card['type'][]).map((t) => {
-                const Icon = icons[t]
-                return (
-                  <button key={t} title={names[t]} onClick={() => add(t)}>
-                    <Icon />
-                    <span>{names[t]}</span>
-                  </button>
-                )
-              })}
-              <i />
-              <button title="貼り付け" disabled={!clipboard.nodes?.length} onClick={pasteNodes}>
-                <ClipboardPaste />
-                <span>貼り付け</span>
+                前回を復旧
               </button>
-              <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
-                <Undo2 />
+              {dirty && <span className="danger">復旧待ちのため自動保存停止中</span>}
+              <button
+                onClick={() => {
+                  if (confirm('復旧データを削除しますか？')) {
+                    localStorage.removeItem('grovescope.backup')
+                    setRecover(null)
+                  }
+                }}
+              >
+                破棄
               </button>
-              <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
-                <Redo2 />
-              </button>
-            </nav>
-            {!cards.length && !refs.nodes.length && (
-              <section>
-                <Trees size={42} />
-                <h1>最初のメモを置く</h1>
-                <p>余白をダブルクリックして自由に書き始められます。</p>
-                <button className="save" onClick={() => add('text')}>
-                  テキストを追加
-                </button>
-                <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
-                <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
-                  開発マップを開く
-                </button>
-              </section>
-            )}
-            {(selection.length > 0 || line) && (
-              <Inspector
-                key={card?.id ?? line?.id}
-                tools={
-                  <>
-                    {card && (
-                      <details>
-                        <summary>階層と配置</summary>
-                        <label>
-                          親ノード
-                          <select
-                            value={model.parent.get(card.id) ?? ''}
-                            onChange={(e) => attach(e.target.value)}
-                          >
-                            <option value="">ルート</option>
-                            {cards
-                              .filter((n) => n !== card)
-                              .map((n) => (
-                                <option key={n.id} value={n.id}>
-                                  {title(n)}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
-                        <button onClick={() => branch(true)}>兄弟を追加</button>
-                        {card.type === 'group' && (
-                          <button onClick={tidy}>内部を整列して枠を調整</button>
-                        )}
-                      </details>
-                    )}
-                    {selection.length > 1 && <button onClick={tidy}>選択範囲を整列</button>}
-                    {line?.grovescope?.type === 'contains' && (
-                      <button
-                        onClick={() => {
-                          const result = insert(doc, line)
-                          edit(() => result.doc)
-                          locate(result.n)
-                          focus()
-                        }}
-                      >
-                        間にノードを挿入
-                      </button>
-                    )}
-                  </>
-                }
-                update={(m) => update(card!, m)}
-                child={() => branch()}
-                relate={(type) =>
-                  modify({
-                    ...doc,
-                    edges: edges.map((e) =>
-                      e === line
-                        ? { ...e, grovescope: { ...e.grovescope, type: type || undefined } }
-                        : e,
-                    ),
+            </>
+          )}
+        </div>
+        <Styles.Provider value={doc.tagStyles}>
+          <main tabIndex={-1} ref={board} inert={busy}>
+            <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
+              <ReactFlow<FlowCard>
+                snapToGrid={snap}
+                snapGrid={[20, 20]}
+                onSelectionStart={() => {
+                  range.current = true
+                  select()
+                }}
+                onSelectionEnd={() => {
+                  range.current = false
+                }}
+                onNodeContextMenu={(ev, n) => {
+                  ev.preventDefault()
+                  select([n.id])
+                  setMenu({
+                    x: Math.min(ev.clientX, innerWidth - 180),
+                    y: Math.max(0, Math.min(ev.clientY, innerHeight - 230)),
                   })
-                }
-                count={selection.length}
-                expand={() => setEditor('markdown')}
-                summary={wbg && card ? workSummary(model, card) : undefined}
-                impactPanel={
-                  scope && (
-                    <Impact
-                      model={model}
-                      scope={scope}
-                      jump={locate}
-                      only={only}
-                      toggle={() => {
-                        setOnly(!only)
-                        fitVisible()
-                      }}
-                    />
+                }}
+                colorMode={dark ? 'dark' : 'light'}
+                nodeTypes={nodeTypes}
+                onMove={(_, v) => setCompact(v.zoom < 0.52)}
+                nodes={[
+                  ...refs.nodes,
+                  ...cards.map((n, i) => ({
+                    ...cardView(
+                      n,
+                      i,
+                      selection.includes(n.id),
+                      wbg ? workSummary(model, n) : undefined,
+                    ),
+                    hidden: !visible(n.id),
+                    className:
+                      n.type +
+                      (folds.includes(n.id) ? ' folded' : '') +
+                      (tracing
+                        ? scope.before.has(n.id)
+                          ? ' upstream'
+                          : scope.after.has(n.id)
+                            ? ' downstream'
+                            : n === card
+                              ? ''
+                              : ' dim'
+                        : filtering && !resultIds.has(n.id)
+                          ? ' dim'
+                          : ''),
+                  })),
+                ]}
+                edges={[
+                  ...refs.edges,
+                  ...edges.map((e) => ({
+                    ...lineView(e, byId, lines.includes(e.id)),
+                    hidden:
+                      !visible(e.fromNode) ||
+                      !visible(e.toNode) ||
+                      !!(isolated && e.grovescope?.type !== 'depends_on'),
+                    className: tracing
+                      ? scope.ids.has(e.fromNode) &&
+                        scope.ids.has(e.toNode) &&
+                        e.grovescope?.type === 'depends_on'
+                        ? 'path-edge'
+                        : 'muted-edge'
+                      : '',
+                    type: orthogonal ? 'smoothstep' : 'default',
+                  })),
+                ]}
+                connectionMode={ConnectionMode.Loose}
+                deleteKeyCode={null}
+                minZoom={0.1}
+                elevateNodesOnSelect={false}
+                onNodesChange={(changes) => {
+                  if (range.current) {
+                    const ids = new Set(selection)
+                    for (const c of changes)
+                      if (c.type === 'select') {
+                        if (c.selected) ids.add(c.id)
+                        else ids.delete(c.id)
+                      }
+                    setSelection([...ids])
+                    setLines([])
+                  }
+                  move(changes)
+                }}
+                onNodeClick={(ev, n) =>
+                  select(
+                    ev.shiftKey || ev.metaKey || ev.ctrlKey
+                      ? selection.includes(n.id)
+                        ? selection.filter((x) => x !== n.id)
+                        : [...selection, n.id]
+                      : [n.id],
                   )
                 }
-                copy={copyNodes}
-                card={card}
-                line={line}
-                patch={patch}
-                reorder={reorder}
-                del={del}
-                close={() => select()}
-              />
-            )}
-          </div>
-          {!graph && (
-            <div className="workspace">
-              <Views
-                doc={doc}
-                model={model}
-                view={view}
-                resultIds={resultIds}
-                filtering={filtering}
-                open={locate}
-                update={update}
-                modify={modify}
-                editBody={(n) => {
-                  select([n.id])
-                  setEditor('markdown')
+                onEdgeClick={(_, e) => select([], [e.id])}
+                onNodeDoubleClick={(_, n) => {
+                  if (n.data.card.type === 'text') {
+                    select([n.id])
+                    setEditor('markdown')
+                  } else focus()
                 }}
-              />
+                onPaneClick={() => select()}
+                onConnect={(c) =>
+                  edit((d) => ({ ...d, edges: [...edges, { id: id(), ...endpoints(c) }] }))
+                }
+                onReconnect={(old, c) =>
+                  modify({
+                    ...doc,
+                    edges: edges.map((e) => (e.id === old.id ? { ...e, ...endpoints(c) } : e)),
+                  })
+                }
+                zoomOnDoubleClick={false}
+                onDoubleClick={(e) => {
+                  if ((e.target as HTMLElement).classList.contains('react-flow__pane'))
+                    add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
+                }}
+              >
+                <Background gap={20} size={1.1} color={dark ? '#43544d' : '#c1cdc6'} />
+                {overview && <MiniMap pannable zoomable />}
+                <Controls showInteractive={false} />
+              </ReactFlow>
+              {menu && card && (
+                <div
+                  className="popup"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setMenu(undefined)
+                  }}
+                  onClick={() => setMenu(undefined)}
+                >
+                  <div className="context" style={{ left: menu.x, top: menu.y }}>
+                    {card.type === 'text' && (
+                      <button onClick={() => setEditor('markdown')}>本文を編集</button>
+                    )}
+                    <button onClick={() => branch()}>子を追加</button>
+                    <button onClick={() => branch(true)}>兄弟を追加</button>
+                    <button onClick={copyNodes}>ノードをコピー</button>
+                    <button className="danger" onClick={del}>
+                      ノードを削除
+                    </button>
+                  </div>
+                </div>
+              )}
+              <nav>
+                {(Object.keys(icons) as Card['type'][]).map((t) => {
+                  const Icon = icons[t]
+                  return (
+                    <button key={t} title={names[t]} onClick={() => add(t)}>
+                      <Icon />
+                      <span>{names[t]}</span>
+                    </button>
+                  )
+                })}
+                <i />
+                <button title="貼り付け" disabled={!clipboard.nodes?.length} onClick={pasteNodes}>
+                  <ClipboardPaste />
+                  <span>貼り付け</span>
+                </button>
+                <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
+                  <Undo2 />
+                </button>
+                <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
+                  <Redo2 />
+                </button>
+              </nav>
+              {!cards.length && !refs.nodes.length && (
+                <section>
+                  <Trees size={42} />
+                  <h1>最初のメモを置く</h1>
+                  <p>余白をダブルクリックして自由に書き始められます。</p>
+                  <button className="save" onClick={() => add('text')}>
+                    テキストを追加
+                  </button>
+                  <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
+                  <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
+                    開発マップを開く
+                  </button>
+                </section>
+              )}
+              {(selection.length > 0 || line) && (
+                <Inspector
+                  key={card?.id ?? line?.id}
+                  tools={
+                    <>
+                      {card && (
+                        <details>
+                          <summary>階層と配置</summary>
+                          <label>
+                            親ノード
+                            <select
+                              value={model.parent.get(card.id) ?? ''}
+                              onChange={(e) => attach(e.target.value)}
+                            >
+                              <option value="">ルート</option>
+                              {cards
+                                .filter((n) => n !== card)
+                                .map((n) => (
+                                  <option key={n.id} value={n.id}>
+                                    {title(n)}
+                                  </option>
+                                ))}
+                            </select>
+                          </label>
+                          <button onClick={() => branch(true)}>兄弟を追加</button>
+                          {card.type === 'group' && (
+                            <button onClick={tidy}>内部を整列して枠を調整</button>
+                          )}
+                        </details>
+                      )}
+                      {selection.length > 1 && <button onClick={tidy}>選択範囲を整列</button>}
+                      {line?.grovescope?.type === 'contains' && (
+                        <button
+                          onClick={() => {
+                            const result = insert(doc, line)
+                            edit(() => result.doc)
+                            locate(result.n)
+                            focus()
+                          }}
+                        >
+                          間にノードを挿入
+                        </button>
+                      )}
+                    </>
+                  }
+                  update={(m) => update(card!, m)}
+                  child={() => branch()}
+                  relate={(type) =>
+                    modify({
+                      ...doc,
+                      edges: edges.map((e) =>
+                        e === line
+                          ? { ...e, grovescope: { ...e.grovescope, type: type || undefined } }
+                          : e,
+                      ),
+                    })
+                  }
+                  count={selection.length}
+                  expand={() => setEditor('markdown')}
+                  summary={wbg && card ? workSummary(model, card) : undefined}
+                  impactPanel={
+                    scope && (
+                      <Impact
+                        model={model}
+                        scope={scope}
+                        jump={locate}
+                        only={only}
+                        toggle={() => {
+                          setOnly(!only)
+                          fitVisible()
+                        }}
+                      />
+                    )
+                  }
+                  copy={copyNodes}
+                  card={card}
+                  line={line}
+                  patch={patch}
+                  reorder={reorder}
+                  del={del}
+                  close={() => select()}
+                />
+              )}
             </div>
-          )}
-          {error && (
-            <button role="alert" onClick={() => setError('')}>
-              {error} ×
-            </button>
-          )}
-        </main>
-      </Styles.Provider>
-      {editor && (
-        <Editor
-          json={editor === 'json'}
-          initial={
-            editor === 'json'
-              ? JSON.stringify(doc, null, 2)
-              : String(card?.grovescope?.body ?? card?.text ?? '')
-          }
-          close={() => setEditor(undefined)}
-          apply={(text) => {
-            if (editor === 'markdown' && card)
-              return card.type === 'text' && card.grovescope?.body === undefined
-                ? patch('text', text)
-                : update(card, { body: text })
-            const next = read(text)
-            clearFilters()
-            setFolds([])
-            edit(() => next)
-            select()
-            setError('')
-            if (next.nodes?.length)
-              requestAnimationFrame(() => void flow.fitView({ padding: 0.18, maxZoom: 1 }))
-          }}
-        />
-      )}
-      <footer>
-        {cards.length} ノード　{edges.length} 接続線
-        <span>
-          {graph
-            ? wbg
-              ? 'WBG · 作業を選択して詳細と前提を確認'
-              : '四辺の点をドラッグして接続　·　Shift + クリックで複数選択'
-            : view === 'カンバン'
-              ? 'カードを移動して状態を変更'
-              : '項目名を押すとグラフで表示'}
-        </span>
-        <button onClick={() => replace(demo, 'Demo.canvas')}>サンプル</button>
-      </footer>
-    </div>
+            {!graph && (
+              <div className="workspace">
+                <Views
+                  doc={doc}
+                  model={model}
+                  view={view}
+                  resultIds={resultIds}
+                  filtering={filtering}
+                  open={locate}
+                  update={update}
+                  modify={modify}
+                  editBody={(n) => {
+                    select([n.id])
+                    setEditor('markdown')
+                  }}
+                />
+              </div>
+            )}
+            {error && (
+              <button role="alert" onClick={() => setError('')}>
+                {error} ×
+              </button>
+            )}
+          </main>
+        </Styles.Provider>
+        {editor && (
+          <Editor
+            json={editor === 'json'}
+            initial={
+              editor === 'json'
+                ? JSON.stringify(doc, null, 2)
+                : String(card?.grovescope?.body ?? card?.text ?? '')
+            }
+            close={() => setEditor(undefined)}
+            apply={(text) => {
+              if (editor === 'markdown' && card)
+                return card.type === 'text' && card.grovescope?.body === undefined
+                  ? patch('text', text)
+                  : update(card, { body: text })
+              const next = read(text)
+              clearFilters()
+              setFolds([])
+              edit(() => next)
+              select()
+              setError('')
+              if (next.nodes?.length)
+                requestAnimationFrame(() => void flow.fitView({ padding: 0.18, maxZoom: 1 }))
+            }}
+          />
+        )}
+        <footer>
+          {cards.length} ノード　{edges.length} 接続線
+          <span>
+            {graph
+              ? wbg
+                ? 'WBG · 作業を選択して詳細と前提を確認'
+                : '四辺の点をドラッグして接続　·　Shift + クリックで複数選択'
+              : view === 'カンバン'
+                ? 'カードを移動して状態を変更'
+                : '項目名を押すとグラフで表示'}
+          </span>
+          <button onClick={() => replace(demo, 'Demo.canvas')}>サンプル</button>
+        </footer>
+      </div>
+    </Files.Provider>
   )
 }
 createRoot(document.getElementById('root')!).render(
