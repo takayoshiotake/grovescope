@@ -28,6 +28,17 @@ export function matches(n: Card, q: string, f: Filter, m: Model) {
 export function changeTag(doc: Document, from: string, to: string): Document {
   return {
     ...doc,
+    ...(doc.tagStyles
+      ? {
+          tagStyles: doc.tagStyles.flatMap((t) =>
+            t.name !== from
+              ? [t]
+              : to && !doc.tagStyles?.some((x) => x.name === to)
+                ? [{ ...t, name: to }]
+                : [],
+          ),
+        }
+      : {}),
     nodes: doc.nodes?.map((n) => {
       const tags = n.grovescope?.tags
       if (!tags?.includes(from)) return n
