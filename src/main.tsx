@@ -1,3 +1,4 @@
+import { Shelf } from './Shelf'
 import { Bulk } from './Bulk'
 import { Styles } from './Tags'
 import { impact } from './impact'
@@ -513,6 +514,7 @@ function App() {
           <Download />
           <span>保存</span>
         </button>
+        <Shelf doc={doc} name={name} open={replace} />
         <DisplaySettings {...display} />
       </header>
       <div className="tools">
