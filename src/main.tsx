@@ -1,3 +1,4 @@
+import { GeometryFields, type Bounds } from './GeometryFields'
 import { GuideMenu, GuideOverlay } from './Guides'
 import { alignBox, type Guide, type Axis } from './snap'
 import { Files } from './Assets'
@@ -435,6 +436,29 @@ function App() {
     }
   }, [])
   const shown = display.settings.showGuides ? guideProps.guides : []
+  function followers(n: Card) {
+    const descendants = new Set([n.id])
+    for (const r of model.rows)
+      if (descendants.has(model.parent.get(r.n.id) ?? n.id) && model.parent.has(r.n.id))
+        descendants.add(r.n.id)
+    descendants.delete(n.id)
+    return new Set([
+      ...(n.type === 'group' ? enclosed(n, cards) : []),
+      ...cards.filter((x) => descendants.has(x.id)),
+    ])
+  }
+  function setGeometry(n: Card, b: Bounds) {
+    const children = followers(n)
+    const dx = b.x - n.x,
+      dy = b.y - n.y
+    if (!dx && !dy && n.width === b.width && n.height === b.height) return
+    modify({
+      ...doc,
+      nodes: cards.map((c) =>
+        c === n ? { ...c, ...b } : children.has(c) ? { ...c, x: c.x + dx, y: c.y + dy } : c,
+      ),
+    })
+  }
   function move(changes: NodeChange<FlowCard>[]) {
     const next = new Map(byId)
     const moved = new Set(changes.filter((c) => c.type === 'position').map((c) => c.id))
@@ -454,15 +478,7 @@ function App() {
           y = Math.round(c.position.y)
         if (n.x === x && n.y === y) continue
         if (c.dragging !== undefined && (n.type === 'group' || model.children.get(n.id)?.length)) {
-          const descendants = new Set([n.id])
-          for (const r of model.rows)
-            if (descendants.has(model.parent.get(r.n.id) ?? n.id) && model.parent.has(r.n.id))
-              descendants.add(r.n.id)
-          descendants.delete(n.id)
-          for (const child of [
-            ...(n.type === 'group' ? enclosed(n, cards) : []),
-            ...cards.filter((x) => descendants.has(x.id)),
-          ]) {
+          for (const child of followers(n)) {
             if (moved.has(child.id)) continue
             moved.add(child.id)
             next.set(child.id, { ...child, x: child.x + x - n.x, y: child.y + y - n.y })
@@ -866,7 +882,7 @@ function App() {
             <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
               <ReactFlow<FlowCard>
                 snapToGrid={snap && !alt}
-                snapGrid={[20, 20]}
+                snapGrid={[display.settings.grid, display.settings.grid]}
                 onSelectionStart={() => {
                   range.current = true
                   select()
@@ -979,7 +995,11 @@ function App() {
                 }}
               >
                 <GuideOverlay {...guideProps} guides={shown} marks={marks} />
-                <Background gap={20} size={1.1} color={dark ? '#43544d' : '#c1cdc6'} />
+                <Background
+                  gap={display.settings.grid}
+                  size={1.1}
+                  color={dark ? '#43544d' : '#c1cdc6'}
+                />
                 {overview && <MiniMap pannable zoomable />}
                 <Controls showInteractive={false} />
               </ReactFlow>
@@ -1045,6 +1065,7 @@ function App() {
                   key={card?.id ?? line?.id}
                   tools={
                     <>
+                      {card && <GeometryFields card={card} apply={(b) => setGeometry(card, b)} />}
                       {card && (
                         <details>
                           <summary>階層と配置</summary>

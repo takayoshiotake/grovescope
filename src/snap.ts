@@ -1,7 +1,7 @@
 export type Axis = 'x' | 'y'
 export type Guide = { axis: Axis; position: number; locked?: boolean }
 type Box = { x: number; y: number; width: number; height: number }
-type Options = { align: boolean; spacing: boolean; magnet: boolean }
+type Options = { snap?: boolean; grid?: number; align: boolean; spacing: boolean; magnet: boolean }
 export function alignBox(
   box: Box,
   others: Box[],
@@ -21,6 +21,18 @@ export function alignBox(
     const start = box[axis],
       length = box[size],
       end = start + length
+    if (options.snap) {
+      const unit = options.grid ?? 20
+      const point = dir === 1 ? end : start
+      let target = Math.round(point / unit) * unit
+      const min = axis === 'x' ? 76 : 48
+      if (dir === 1) target = Math.max(target, Math.ceil((start + min) / unit) * unit)
+      if (dir === -1) target = Math.min(target, Math.floor((end - min) / unit) * unit)
+      if (dir) result[size] += dir * (target - point)
+      if (dir !== 1) result[axis] = target
+      lines.push({ axis, position: target })
+      continue
+    }
     let best = 6 / zoom,
       delta = 0,
       marks: number[] = []
