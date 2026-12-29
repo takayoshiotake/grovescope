@@ -24,7 +24,7 @@ test('root canvases overlay without leaking nodes or undo history', async ({ pag
   const menu = p.getByTitle('ワークスペース')
   await menu.click()
   const chooser = p.waitForEvent('filechooser')
-  await p.getByText('フォルダを開く').click()
+  await p.getByRole('button',{name:'フォルダを開く',exact:true}).click()
   await (await chooser).setFiles(dir)
   const select = p.getByLabel('編集するファイル')
   await expect(select.locator('option')).toHaveCount(2)
