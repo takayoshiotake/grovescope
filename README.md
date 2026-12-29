@@ -17,9 +17,7 @@ Grovescopeは、情報や作業を分解し、そのつながりを描くロー�
 
 「ワークスペース」からフォルダ直下の複数の Canvas を開き、編集対象を切り替えたり重ねて比較したりできます。
 
-初期画面の「開発マップを開く」で、16版と未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、構想中は紫。作業情報は付けていません。
-
-[GitHub Pages で開く](https://takayoshiotake.github.io/grovescope/) → 「サンプルを開く」で、4種類のノードを含む編集例を表示できます。「グラフ」の隣の **WBG** を押すと、同じ配置で作業の進捗と依存状況を確認できます。
+[GitHub Pages](https://takayoshiotake.github.io/grovescope/) の初期画面の「開発マップを開く」で、16版と未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、構想中は紫。作業情報は付けていません。
 
 - 余白をダブルクリックしてテキストを追加します。タッチ操作では上部のボタンから追加できます。
 - ノードを選び、編集パネルでMarkdownや色を変更します。四辺の点をドラッグすると接続できます。

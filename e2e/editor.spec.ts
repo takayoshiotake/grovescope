@@ -1,3 +1,4 @@
+import { openDemo } from './openDemo'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
@@ -87,7 +88,7 @@ for (const width of [1280, 390]) {
   test('kanban columns do not overlap or expose the map at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await page.goto(url)
-    await page.getByText('サンプルを開く').click()
+    await openDemo(page)
     await expect(page.locator('.react-flow__node').first()).toBeVisible()
     const view = page.getByLabel('ビュー', { exact: true })
     await view.selectOption('カンバン')
@@ -111,7 +112,7 @@ for (const width of [1280, 390]) {
 }
 
 test('arrange retains group membership and undo restores original frame', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   async function snapshot() {
     await p.getByTitle('Raw JSON').click()
     const data = JSON.parse(await p.locator('dialog textarea').inputValue())
@@ -140,7 +141,7 @@ test('arrange retains group membership and undo restores original frame', async 
 })
 
 test('WBG shares progress and prerequisites without changing the file', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   const json = async () => {
     await p.getByTitle('Raw JSON').click()
     const raw = await p.locator('dialog textarea').inputValue()
@@ -173,7 +174,7 @@ test('WBG shares progress and prerequisites without changing the file', async ({
 for (const width of [320, 390, 1280])
   test('views stay within the viewport at ' + width, async ({ page: p }) => {
     await p.setViewportSize({ width, height: 800 })
-    await p.getByText('サンプルを開く').click()
+    await openDemo(p)
     await p.getByRole('button', { name: 'WBG', exact: true }).click()
     const view = p.getByLabel('ビュー', { exact: true })
     for (const v of [
@@ -200,7 +201,7 @@ for (const width of [320, 390, 1280])
     await expect(p.getByText(/検索条件に一致/)).toBeVisible()
   })
 test('context menu, grid and keyboard duplicate', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   await p.getByTitle('表示設定').click()
   await p.getByText('スナップ', { exact: true }).click()
   await p.getByText('直交線', { exact: true }).click()
@@ -213,7 +214,7 @@ test('context menu, grid and keyboard duplicate', async ({ page: p }) => {
   await expect(p.locator('footer')).toContainText('8 ノード')
 })
 test('range selects only the enclosed reference nodes', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   const guide = p.locator('.react-flow__node[data-id="guide"]')
   await expect(guide).toBeVisible()
   await expect(p.locator('.react-flow__edge')).toHaveCount(5)
@@ -228,7 +229,7 @@ test('range selects only the enclosed reference nodes', async ({ page: p }) => {
   await expect(p.locator('aside')).toContainText('2 件')
 })
 test('settings persist separately and dialog ignores canvas shortcuts', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   await p.getByTitle('表示設定').click()
   await p.getByLabel('ダークモード').check()
   await p.getByLabel('コンパクト表示').check()
@@ -239,7 +240,7 @@ test('settings persist separately and dialog ignores canvas shortcuts', async ({
   await p.reload()
   await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(p.locator('html')).toHaveAttribute('data-density', 'dense')
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   for (const view of [
     'グラフ',
     '文書',
@@ -255,7 +256,7 @@ test('settings persist separately and dialog ignores canvas shortcuts', async ({
   }
 })
 test('combined filters persist across views and tag changes undo', async ({ page: p }) => {
-  await p.getByText('サンプルを開く').click()
+  await openDemo(p)
   const dialog = p.getByRole('dialog')
   const filters = p.getByTitle('絞り込みとタグ管理')
   await filters.click()

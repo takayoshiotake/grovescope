@@ -56,7 +56,6 @@ import { cardView, lineView, nodeTypes, type FlowCard } from './graph'
 import { Inspector, names } from './Inspector'
 import { Editor } from './Editor'
 import { ClipboardPaste, Braces } from 'lucide-react'
-import { demo } from './demo'
 import './style.css'
 
 const icons = { text: Type, group: Group, file: FileText, link: Link2 }
@@ -958,7 +957,6 @@ function App() {
                   <button className="save" onClick={() => add('text')}>
                     テキストを追加
                   </button>
-                  <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
                   <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
                     開発マップを開く
                   </button>
@@ -1109,7 +1107,6 @@ function App() {
                 ? 'カードを移動して状態を変更'
                 : '項目名を押すとグラフで表示'}
           </span>
-          <button onClick={() => replace(demo, 'Demo.canvas')}>サンプル</button>
         </footer>
       </div>
     </Files.Provider>
