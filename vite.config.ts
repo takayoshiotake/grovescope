@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 export default defineConfig({
+  define: { __ROADMAP__: JSON.stringify(readFileSync('public/grovescope-history.canvas', 'utf8')) },
   base: './',
   plugins: [viteSingleFile()],
 })

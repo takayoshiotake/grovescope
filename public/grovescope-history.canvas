@@ -11,6 +11,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.0.0"
         ]
@@ -27,13 +28,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -47,13 +46,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "文書"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -67,13 +64,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "編集"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -87,13 +82,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "保存"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -107,13 +100,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "管理"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -127,13 +118,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "管理"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -147,13 +136,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "管理"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -167,13 +154,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.0.0",
           "CLI"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -187,6 +172,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.0.1"
         ]
@@ -203,13 +189,11 @@
       "color": "2",
       "grovescope": {
         "tags": [
+          "実装済み",
           "修正",
           "v1.0.1",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -223,13 +207,11 @@
       "color": "2",
       "grovescope": {
         "tags": [
+          "実装済み",
           "修正",
           "v1.0.1",
           "管理"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -243,6 +225,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.1.0"
         ]
@@ -259,13 +242,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.1.0",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -279,13 +260,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.1.0",
           "依存"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -299,13 +278,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.1.0",
           "表示"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -319,13 +296,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.1.0",
           "表示"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -339,6 +314,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.2.0"
         ]
@@ -355,13 +331,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.2.0",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -375,13 +349,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.2.0",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -395,13 +367,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.2.0",
           "編集"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -415,13 +385,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.2.0",
           "グラフ"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -435,6 +403,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.3.0"
         ]
@@ -451,13 +420,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.3.0",
           "表示"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -471,13 +438,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.3.0",
           "表示"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -491,13 +456,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.3.0",
           "編集"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -511,6 +474,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.4.0"
         ]
@@ -527,13 +491,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.4.0",
           "検索"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -547,13 +509,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.4.0",
           "検索"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -567,6 +527,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.4.1"
         ]
@@ -583,13 +544,11 @@
       "color": "2",
       "grovescope": {
         "tags": [
+          "実装済み",
           "修正",
           "v1.4.1",
           "依存"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -603,6 +562,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.4.2"
         ]
@@ -619,13 +579,11 @@
       "color": "2",
       "grovescope": {
         "tags": [
+          "実装済み",
           "修正",
           "v1.4.2",
           "表示"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -639,6 +597,7 @@
       "color": "4",
       "grovescope": {
         "tags": [
+          "実装済み",
           "マイルストーン",
           "v1.5.0"
         ]
@@ -655,13 +614,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.5.0",
           "依存"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -675,13 +632,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.5.0",
           "依存"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -695,13 +650,11 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.5.0",
           "検索"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
       }
     },
     {
@@ -715,13 +668,395 @@
       "color": "5",
       "grovescope": {
         "tags": [
+          "実装済み",
           "機能",
           "v1.5.0",
           "CLI"
-        ],
-        "task": {
-          "status": "completed"
-        }
+        ]
+      }
+    },
+    {
+      "id": "v1.6.0",
+      "type": "text",
+      "text": "## v1.6.0 情報の識別\n\n実装済み ・ 情報の識別",
+      "x": 498,
+      "y": 1650,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v1.6.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.6.0-1",
+      "type": "text",
+      "text": "## タグの色と表示指定\n\n実装済み ・ 情報の識別",
+      "x": 166,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.6.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.6.0-2",
+      "type": "text",
+      "text": "## 縮小時のインジケーター\n\n実装済み ・ 情報の識別",
+      "x": 498,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.6.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.6.0-3",
+      "type": "text",
+      "text": "## WBG のタグ表示\n\n実装済み ・ 情報の識別",
+      "x": 830,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.6.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.7.0",
+      "type": "text",
+      "text": "## v1.7.0 プロジェクト管理\n\n実装済み ・ プロジェクト管理",
+      "x": 1948,
+      "y": 1650,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v1.7.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.7.0-1",
+      "type": "text",
+      "text": "## 担当者の一括変更\n\n実装済み ・ プロジェクト管理",
+      "x": 1616,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.7.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.7.0-2",
+      "type": "text",
+      "text": "## マイルストーンの一括設定\n\n実装済み ・ プロジェクト管理",
+      "x": 1948,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.7.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.7.0-3",
+      "type": "text",
+      "text": "## 日程の一括移動\n\n実装済み ・ プロジェクト管理",
+      "x": 2280,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.7.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.8.0",
+      "type": "text",
+      "text": "## v1.8.0 データ管理\n\n実装済み ・ データ管理",
+      "x": 3398,
+      "y": 1650,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v1.8.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.8.0-1",
+      "type": "text",
+      "text": "## 名前付きローカル保存\n\n実装済み ・ データ管理",
+      "x": 3066,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.8.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.8.0-2",
+      "type": "text",
+      "text": "## 複数世代の復元\n\n実装済み ・ データ管理",
+      "x": 3398,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.8.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.8.0-3",
+      "type": "text",
+      "text": "## 保存前後の比較\n\n実装済み ・ データ管理",
+      "x": 3730,
+      "y": 1860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.8.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.9.0",
+      "type": "text",
+      "text": "## v1.9.0 WBG の分析\n\n実装済み ・ WBG の分析",
+      "x": 498,
+      "y": 2150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v1.9.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.9.0-1",
+      "type": "text",
+      "text": "## 依存先の影響度順\n\n実装済み ・ WBG の分析",
+      "x": 166,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.9.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.9.0-2",
+      "type": "text",
+      "text": "## AI 向け関係データ\n\n実装済み ・ WBG の分析",
+      "x": 498,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.9.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.9.0-3",
+      "type": "text",
+      "text": "## 大規模グラフの分析\n\n実装済み ・ WBG の分析",
+      "x": 830,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v1.9.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.0.0",
+      "type": "text",
+      "text": "## v2.0.0 操作体験\n\n実装済み ・ 操作体験",
+      "x": 1948,
+      "y": 2150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.0.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.0.0-1",
+      "type": "text",
+      "text": "## 開発マップを内蔵\n\n実装済み ・ 操作体験",
+      "x": 1616,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.0.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.0.0-2",
+      "type": "text",
+      "text": "## 進捗のない俯瞰\n\n実装済み ・ 操作体験",
+      "x": 1948,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.0.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.0.0-3",
+      "type": "text",
+      "text": "## 旧ファイル互換性\n\n実装済み ・ 操作体験",
+      "x": 2280,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.0.0"
+        ]
+      }
+    },
+    {
+      "id": "ideas",
+      "type": "text",
+      "text": "## 未確定の構想\n\n構想中 ・ 未確定の構想",
+      "x": 3398,
+      "y": 2150,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "マイルストーン",
+          "ideas"
+        ]
+      }
+    },
+    {
+      "id": "ideas-1",
+      "type": "text",
+      "text": "## デスクトップ版\n\n構想中 ・ 未確定の構想",
+      "x": 3066,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
+      }
+    },
+    {
+      "id": "ideas-2",
+      "type": "text",
+      "text": "## AI 変更案のレビュー\n\n構想中 ・ 未確定の構想",
+      "x": 3398,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
+      }
+    },
+    {
+      "id": "ideas-3",
+      "type": "text",
+      "text": "## CSV 入出力\n\n構想中 ・ 未確定の構想",
+      "x": 3730,
+      "y": 2360,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
       }
     }
   ],
@@ -1015,9 +1350,206 @@
       "grovescope": {
         "type": "contains"
       }
+    },
+    {
+      "id": "ev1.6.0-1",
+      "fromNode": "v1.6.0",
+      "toNode": "v1.6.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.6.0-2",
+      "fromNode": "v1.6.0",
+      "toNode": "v1.6.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.6.0-3",
+      "fromNode": "v1.6.0",
+      "toNode": "v1.6.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.7.0-1",
+      "fromNode": "v1.7.0",
+      "toNode": "v1.7.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.7.0-2",
+      "fromNode": "v1.7.0",
+      "toNode": "v1.7.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.7.0-3",
+      "fromNode": "v1.7.0",
+      "toNode": "v1.7.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.8.0-1",
+      "fromNode": "v1.8.0",
+      "toNode": "v1.8.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.8.0-2",
+      "fromNode": "v1.8.0",
+      "toNode": "v1.8.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.8.0-3",
+      "fromNode": "v1.8.0",
+      "toNode": "v1.8.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.9.0-1",
+      "fromNode": "v1.9.0",
+      "toNode": "v1.9.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.9.0-2",
+      "fromNode": "v1.9.0",
+      "toNode": "v1.9.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.9.0-3",
+      "fromNode": "v1.9.0",
+      "toNode": "v1.9.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.0.0-1",
+      "fromNode": "v2.0.0",
+      "toNode": "v2.0.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.0.0-2",
+      "fromNode": "v2.0.0",
+      "toNode": "v2.0.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.0.0-3",
+      "fromNode": "v2.0.0",
+      "toNode": "v2.0.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eideas-1",
+      "fromNode": "ideas",
+      "toNode": "ideas-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eideas-2",
+      "fromNode": "ideas",
+      "toNode": "ideas-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eideas-3",
+      "fromNode": "ideas",
+      "toNode": "ideas-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
     }
   ],
   "grovescope": {
     "version": 1
-  }
+  },
+  "tagStyles": [
+    {
+      "name": "実装済み",
+      "color": "#198556",
+      "indicator": true
+    },
+    {
+      "name": "計画済み",
+      "color": "#2476cb",
+      "indicator": true
+    },
+    {
+      "name": "構想中",
+      "color": "#9450cc",
+      "indicator": true
+    }
+  ]
 }

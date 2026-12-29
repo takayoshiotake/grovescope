@@ -1,3 +1,4 @@
+import { Tags } from './Tags'
 import { type workSummary, title, kind, relations, statuses } from './work'
 import {
   Handle,
@@ -33,6 +34,9 @@ export function WorkCard({ n, info }: { n: Card; info: NonNullable<Summary> }) {
         <b title={name}>{name}</b>
         <span>{info.status}</span>
       </div>
+      <div className="chips">
+        <Tags n={n} />
+      </div>
       <progress max={100} value={info.progress} aria-label={name + ' 進捗'} />
       <div className="metrics">
         <b>{info.progress}%</b>{' '}
@@ -64,9 +68,7 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
           {n.grovescope?.title && <b>{n.grovescope.title}</b>}
           <div className="chips">
             {n.grovescope?.task && <small>{statuses[n.grovescope.task.status ?? 'todo']}</small>}
-            {n.grovescope?.tags?.map((x, i) => (
-              <small key={i}>#{x}</small>
-            ))}
+            <Tags n={n} />
           </div>
           {n.type === 'text' &&
             (n.text ? <Preview text={n.text} /> : <span className="muted">テキスト</span>)}

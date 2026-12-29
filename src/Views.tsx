@@ -278,8 +278,9 @@ export function Views({
               <article key={n.id}>
                 {button(n)}
                 <p>
-                  {rows.filter((r) => r.root === n.id).length} ノード ·{' '}
-                  {Math.round(totals.get(n.id)!.progress)}%
+                  {rows.filter((r) => r.root === n.id).length} ノード
+                  {totals.get(n.id)!.weight > 0 &&
+                    ' · ' + Math.round(totals.get(n.id)!.progress) + '%'}
                 </p>
                 依存先　
                 {[...targets].map((x) => (

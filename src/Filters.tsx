@@ -28,6 +28,14 @@ export function Filters({
   const owners = [
     ...new Set(nodes.map((n) => n.grovescope?.task?.assignee).filter((s): s is string => !!s)),
   ].sort()
+  const style = doc.tagStyles?.find((t) => t.name === from) ?? {
+    name: from,
+    color: '#2589a1',
+    indicator: false,
+  }
+  function change(next: typeof style) {
+    apply({ ...doc, tagStyles: [...(doc.tagStyles ?? []).filter((t) => t.name !== from), next] })
+  }
   function rename(next: string) {
     if (!from || !tags.includes(from)) return
     if (!next && !confirm('すべてのノードから「' + from + '」を外しますか？')) return
@@ -128,6 +136,26 @@ export function Filters({
               ))}
             </select>
           </label>
+          {from && tags.includes(from) && (
+            <div className="row">
+              <label>
+                タグ色
+                <input
+                  type="color"
+                  value={style.color}
+                  onChange={(e) => change({ ...style, color: e.target.value })}
+                />
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={style.indicator}
+                  onChange={(e) => change({ ...style, indicator: e.target.checked })}
+                />
+                縮小時も表示
+              </label>
+            </div>
+          )}
           <label>
             新しい名前
             <input type="text" value={to} onChange={(e) => name(e.target.value)} />

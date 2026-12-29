@@ -44,6 +44,15 @@ const edge = z.looseObject({
   label: z.string().optional(),
 })
 const schema = z.looseObject({
+  tagStyles: z
+    .array(
+      z.looseObject({
+        name: z.string(),
+        color: z.string().regex(/^#[a-fA-F0-9]{6}$/),
+        indicator: z.boolean(),
+      }),
+    )
+    .optional(),
   nodes: z.array(node).optional(),
   edges: z.array(edge).optional(),
 })
