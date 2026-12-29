@@ -13,5 +13,5 @@ test('release history opens as nine trees and a feature inventory', async ({ pag
   for (const v of ['1.0.0','1.0.1','1.1.0','1.2.0','1.3.0','1.4.0','1.4.1','1.4.2','1.5.0'])
     await expect(page.locator('.forests article').getByText('v' + v).first()).toBeVisible()
   await view.selectOption('一覧')
-  await expect(page.getByText('impact コマンド').first()).toBeVisible()
+  await expect(page.getByText('impact コマンド').filter({ visible: true }).first()).toBeVisible()
 })
