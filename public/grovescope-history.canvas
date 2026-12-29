@@ -1186,6 +1186,70 @@
           "v2.2.0"
         ]
       }
+    },
+    {
+      "id": "v2.3.0",
+      "type": "text",
+      "text": "## v2.3.0 配置と整列\n\n実装済み ・ 配置と整列",
+      "x": 498,
+      "y": 2570,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.3.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.3.0-1",
+      "type": "text",
+      "text": "## 端・中央と等間隔\n\n実装済み ・ 配置と整列",
+      "x": 166,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.3.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.3.0-2",
+      "type": "text",
+      "text": "## リサイズの寸法合わせ\n\n実装済み ・ 配置と整列",
+      "x": 498,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.3.0"
+        ]
+      }
+    },
+    {
+      "id": "v2.3.0-3",
+      "type": "text",
+      "text": "## 固定ガイドと参照レイヤー\n\n実装済み ・ 配置と整列",
+      "x": 830,
+      "y": 2780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.3.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -1907,6 +1971,49 @@
       "toNode": "v2.2.0",
       "fromSide": "left",
       "toSide": "right",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "6",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ev2.3.0-1",
+      "fromNode": "v2.3.0",
+      "toNode": "v2.3.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.3.0-2",
+      "fromNode": "v2.3.0",
+      "toNode": "v2.3.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev2.3.0-3",
+      "fromNode": "v2.3.0",
+      "toNode": "v2.3.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "release16",
+      "fromNode": "v2.2.0",
+      "toNode": "v2.3.0",
+      "fromSide": "left",
+      "toSide": "left",
       "grovescope": {
         "type": "references"
       },

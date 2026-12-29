@@ -4,14 +4,28 @@ const key = 'grovescope.display.v1'
 const options = {
   dark: 'ダークモード',
   dense: 'コンパクト表示',
-  snap: 'スナップ',
+  snap: 'グリッドに吸着',
+  align: 'ノードと寸法に吸着',
+  spacing: '等間隔に吸着',
+  magnet: 'ガイドに吸着',
+  showGuides: 'ガイドラインを表示',
   orthogonal: '直交線',
   overview: 'ミニマップ',
 }
 type Settings = Record<keyof typeof options, boolean>
 export function useSettings() {
   const [settings, set] = useState<Settings>(() => {
-    const defaults = { dark: false, dense: false, snap: false, orthogonal: false, overview: false }
+    const defaults = {
+      dark: false,
+      dense: false,
+      snap: false,
+      align: true,
+      spacing: true,
+      magnet: true,
+      showGuides: true,
+      orthogonal: false,
+      overview: false,
+    }
     try {
       const raw = JSON.parse(localStorage.getItem(key) ?? '{}')
       for (const name of Object.keys(options) as (keyof Settings)[])
@@ -60,6 +74,7 @@ export function DisplaySettings({ settings, set, temporary }: ReturnType<typeof 
         <b>グラフの操作</b>
         <dl>
           {[
+            ['吸着を一時解除', 'Alt'],
             ['子を追加', 'Tab'],
             ['兄弟を追加', 'Enter'],
             ['本文を編集', 'F2'],
