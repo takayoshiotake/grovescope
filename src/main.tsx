@@ -1,3 +1,4 @@
+declare const __ROADMAP__: string
 import { Shelf } from './Shelf'
 import { Bulk } from './Bulk'
 import { Styles } from './Tags'
@@ -848,6 +849,9 @@ function App() {
                   テキストを追加
                 </button>
                 <button onClick={() => replace(demo, 'Demo.canvas')}>サンプルを開く</button>
+                <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
+                  開発マップを開く
+                </button>
               </section>
             )}
             {(selection.length > 0 || line) && (

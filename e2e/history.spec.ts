@@ -23,3 +23,15 @@ test('release history opens as fifteen trees and a feature inventory', async ({ 
   await view.selectOption('一覧')
   await expect(page.getByText('impact コマンド').filter({ visible: true }).first()).toBeVisible()
 })
+
+test('offline map and local revisions', async ({ page: p }) => {
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('開発マップを開く').click()
+  await expect(p.locator('.indicator[title="構想中"] i').first()).toBeVisible()
+  await p.getByTitle('ローカル保存履歴').click()
+  await p.getByText('新しい版を保存').click()
+  await p.getByText('新しい版を保存').click()
+  await expect(p.getByText('この版を開く')).toHaveCount(2)
+  await p.getByText('この版を開く').first().click()
+  await expect(p.locator('.react-flow__node')).toHaveCount(62)
+})
