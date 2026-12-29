@@ -1,3 +1,4 @@
+import { Layers, overlay, type Layer } from './Layers'
 declare const __ROADMAP__: string
 import { Shelf } from './Shelf'
 import { Bulk } from './Bulk'
@@ -83,6 +84,35 @@ function App() {
   const range = useRef(false)
   const offset = useRef(0)
   const dirty = doc !== saved
+  const [layers, setLayers] = useState<Layer[]>([])
+  const [active, setActive] = useState(0)
+  const otherDirty = layers.some((l, i) => i !== active && l.doc !== l.saved)
+  const refs = useMemo(() => overlay(layers, active, doc), [layers, active, doc])
+  function switchTo(i: number) {
+    const target = layers[i]
+    if (!target || active === i) return
+    const current = history.latest.current
+    setLayers(
+      layers.map((l, j) =>
+        j === active
+          ? { ...l, doc: current, saved, undo: history.snapshot(), opacity: target.opacity }
+          : j === i
+            ? { ...l, opacity: 0 }
+            : l,
+      ),
+    )
+    setActive(i)
+    history.reset(target.doc, target.undo)
+    setSaved(target.saved)
+    setName(target.name)
+    setView('グラフ')
+    setFolds([])
+    clearFilters()
+    select()
+    setError('')
+    hasBackup.current = false
+    fitVisible()
+  }
   const cards = doc.nodes ?? [],
     edges = doc.edges ?? []
   const byId = new Map(cards.map((n) => [n.id, n]))
@@ -227,7 +257,13 @@ function App() {
     setLines(edges)
   }
   function replace(next: Document, filename: string) {
-    if (history.latest.current !== saved && !confirm('未保存の変更を破棄しますか？')) return
+    if (
+      (otherDirty || history.latest.current !== saved) &&
+      !confirm('全ファイルの未保存の変更を破棄しますか？')
+    )
+      return false
+    setLayers([])
+    setActive(0)
     hasBackup.current = false
     setFolds([])
     setView('グラフ')
@@ -243,6 +279,7 @@ function App() {
         else void flow.setViewport({ x: 0, y: 0, zoom: 1 })
       }),
     )
+    return true
   }
   async function open(f?: File) {
     if (!f || busy) return
@@ -378,7 +415,7 @@ function App() {
   useEffect(() => {
     document.title = (dirty ? '● ' : '') + name + ' — Grovescope'
     function before(e: BeforeUnloadEvent) {
-      if (dirty) e.preventDefault()
+      if (dirty || otherDirty) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
       if (editor || e.isComposing || document.querySelector('dialog[open]')) return
@@ -479,6 +516,7 @@ function App() {
         </div>
         <input
           className="filename"
+          readOnly={!!layers.length}
           aria-label="ファイル名"
           value={name}
           onChange={(ev) => setName(ev.target.value)}
@@ -515,6 +553,21 @@ function App() {
           <Download />
           <span>保存</span>
         </button>
+        <Layers
+          layers={layers}
+          active={active}
+          dirty={dirty}
+          switchTo={switchTo}
+          change={(a) => {
+            setLayers(a)
+            if (a.some((l, i) => !!l.opacity !== !!layers[i].opacity)) fitVisible()
+          }}
+          load={(a) => {
+            if (!replace(a[0].doc, a[0].name)) return false
+            setLayers(a)
+            return true
+          }}
+        />
         <Shelf doc={doc} name={name} open={replace} />
         <DisplaySettings {...display} />
       </header>
@@ -651,7 +704,10 @@ function App() {
                 try {
                   const r = decodeBackup(recover)
                   const recovered = r.doc
-                  if (dirty && !confirm('現在の変更を破棄して復旧しますか？')) return
+                  if ((dirty || otherDirty) && !confirm('現在の変更を破棄して復旧しますか？'))
+                    return
+                  setLayers([])
+                  setActive(0)
                   history.reset(recovered)
                   setSaved({})
                   setName(r.name)
@@ -706,44 +762,50 @@ function App() {
               colorMode={dark ? 'dark' : 'light'}
               nodeTypes={nodeTypes}
               onMove={(_, v) => setCompact(v.zoom < 0.52)}
-              nodes={cards.map((n, i) => ({
-                ...cardView(
-                  n,
-                  i,
-                  selection.includes(n.id),
-                  wbg ? workSummary(model, n) : undefined,
-                ),
-                hidden: !visible(n.id),
-                className:
-                  n.type +
-                  (folds.includes(n.id) ? ' folded' : '') +
-                  (tracing
-                    ? scope.before.has(n.id)
-                      ? ' upstream'
-                      : scope.after.has(n.id)
-                        ? ' downstream'
-                        : n === card
-                          ? ''
-                          : ' dim'
-                    : filtering && !resultIds.has(n.id)
-                      ? ' dim'
-                      : ''),
-              }))}
-              edges={edges.map((e) => ({
-                ...lineView(e, byId, lines.includes(e.id)),
-                hidden:
-                  !visible(e.fromNode) ||
-                  !visible(e.toNode) ||
-                  !!(isolated && e.grovescope?.type !== 'depends_on'),
-                className: tracing
-                  ? scope.ids.has(e.fromNode) &&
-                    scope.ids.has(e.toNode) &&
-                    e.grovescope?.type === 'depends_on'
-                    ? 'path-edge'
-                    : 'muted-edge'
-                  : '',
-                type: orthogonal ? 'smoothstep' : 'default',
-              }))}
+              nodes={[
+                ...refs.nodes,
+                ...cards.map((n, i) => ({
+                  ...cardView(
+                    n,
+                    i,
+                    selection.includes(n.id),
+                    wbg ? workSummary(model, n) : undefined,
+                  ),
+                  hidden: !visible(n.id),
+                  className:
+                    n.type +
+                    (folds.includes(n.id) ? ' folded' : '') +
+                    (tracing
+                      ? scope.before.has(n.id)
+                        ? ' upstream'
+                        : scope.after.has(n.id)
+                          ? ' downstream'
+                          : n === card
+                            ? ''
+                            : ' dim'
+                      : filtering && !resultIds.has(n.id)
+                        ? ' dim'
+                        : ''),
+                })),
+              ]}
+              edges={[
+                ...refs.edges,
+                ...edges.map((e) => ({
+                  ...lineView(e, byId, lines.includes(e.id)),
+                  hidden:
+                    !visible(e.fromNode) ||
+                    !visible(e.toNode) ||
+                    !!(isolated && e.grovescope?.type !== 'depends_on'),
+                  className: tracing
+                    ? scope.ids.has(e.fromNode) &&
+                      scope.ids.has(e.toNode) &&
+                      e.grovescope?.type === 'depends_on'
+                      ? 'path-edge'
+                      : 'muted-edge'
+                    : '',
+                  type: orthogonal ? 'smoothstep' : 'default',
+                })),
+              ]}
               connectionMode={ConnectionMode.Loose}
               deleteKeyCode={null}
               minZoom={0.1}
@@ -840,7 +902,7 @@ function App() {
                 <Redo2 />
               </button>
             </nav>
-            {!cards.length && (
+            {!cards.length && !refs.nodes.length && (
               <section>
                 <Trees size={42} />
                 <h1>最初のメモを置く</h1>

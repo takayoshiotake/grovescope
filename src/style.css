@@ -1177,3 +1177,28 @@ dialog.settings {
 .settings > * {
   flex-shrink: 0;
 }
+.reference-layer,
+.reference-layer * {
+  pointer-events: none !important;
+  user-select: none;
+}
+.layers label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.layers select {
+  width: 100%;
+}
+.layers input[type='range'] {
+  flex: 1;
+}
+@media (max-width: 520px) {
+  header {
+    overflow-x: auto;
+  }
+  header .filename {
+    min-width: 74px;
+  }
+}

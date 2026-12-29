@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Document } from './canvas/document'
 
+export type UndoState = { past: Document[]; future: Document[] }
 export function useDocument(initial: Document) {
   const [doc, setDoc] = useState(initial)
   const current = useRef(initial)
@@ -30,15 +31,16 @@ export function useDocument(initial: Document) {
     ;(redo ? past : future).current.push(current.current)
     show(next)
   }
-  function reset(next: Document) {
-    past.current = []
-    future.current = []
+  function reset(next: Document, state?: UndoState) {
+    past.current = state?.past ?? []
+    future.current = state?.future ?? []
     batch.current = undefined
     show(next)
   }
   return {
     doc,
     latest: current,
+    snapshot: () => ({ past: past.current, future: future.current }),
     edit,
     step,
     reset,
