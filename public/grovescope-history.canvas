@@ -1,0 +1,1023 @@
+{
+  "nodes": [
+    {
+      "id": "v1.0.0",
+      "type": "text",
+      "text": "## v1.0.0 基本機能\n\n- JSON Canvas 編集、作業管理の各ビュー、復旧、読み取り専用 CLI を統合。",
+      "x": 498,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.0.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.0.0-1",
+      "type": "text",
+      "text": "## JSON Canvas 編集\n\nテキスト・ファイル・リンク・グループを配置。複数の木を包含・依存・参照・関連で結ぶ。\n\nv1.0.0 ・ グラフ",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-2",
+      "type": "text",
+      "text": "## Markdown と文書\n\n各ノードの本文を拡大編集し、プレビューで確認する。\n\nv1.0.0 ・ 文書",
+      "x": 332,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "文書"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-3",
+      "type": "text",
+      "text": "## 複製と削除\n\n選択したノードをコピー・貼り付け・削除し、操作を取り消す。\n\nv1.0.0 ・ 編集",
+      "x": 664,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "編集"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-4",
+      "type": "text",
+      "text": "## 保存と復旧\n\nファイルの読み書き、Raw JSON 編集、ブラウザ内の復旧用コピー。\n\nv1.0.0 ・ 保存",
+      "x": 996,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "保存"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-5",
+      "type": "text",
+      "text": "## WBS とカンバン\n\n担当、進捗、見積・実績を管理し、カードを移動して状態を更新する。\n\nv1.0.0 ・ 管理",
+      "x": 0,
+      "y": 412,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "管理"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-6",
+      "type": "text",
+      "text": "## ガントと俯瞰\n\n作業期間と依存をガントで確認し、木ごとの進捗を俯瞰する。\n\nv1.0.0 ・ 管理",
+      "x": 332,
+      "y": 412,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "管理"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-7",
+      "type": "text",
+      "text": "## 一覧とアウトライン\n\n一覧で項目を検索し、アウトラインで階層と順序を編集する。\n\nv1.0.0 ・ 管理",
+      "x": 664,
+      "y": 412,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "管理"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.0-8",
+      "type": "text",
+      "text": "## 読み取り専用 CLI\n\ncheck で検査、ready で着手可の抽出、context で作業情報の取得。\n\nv1.0.0 ・ CLI",
+      "x": 996,
+      "y": 412,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.0.0",
+          "CLI"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.1",
+      "type": "text",
+      "text": "## v1.0.1 配置の修正\n\n- [#3](https://github.com/takayoshiotake/grovescope/issues/3) 整列時のグループと入れ子の保持。\n- [#5](https://github.com/takayoshiotake/grovescope/issues/5) カンバンの重なりと背後のノード表示を修正。",
+      "x": 1948,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.0.1"
+        ]
+      }
+    },
+    {
+      "id": "v1.0.1-1",
+      "type": "text",
+      "text": "## グループ保持\n\n整列時に入れ子のグループを維持する。 #3\n\nv1.0.1 ・ グラフ",
+      "x": 1782,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "2",
+      "grovescope": {
+        "tags": [
+          "修正",
+          "v1.0.1",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.0.1-2",
+      "type": "text",
+      "text": "## カンバンの重なり\n\nカードの重なりと背後のノード表示を解消する。 #5\n\nv1.0.1 ・ 管理",
+      "x": 2114,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "2",
+      "grovescope": {
+        "tags": [
+          "修正",
+          "v1.0.1",
+          "管理"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.1.0",
+      "type": "text",
+      "text": "## v1.1.0 WBG 表示\n\n- 「マップ」を「グラフ」に変更。WBG 表示を追加し、作業情報、依存待ち、着手可否、親の進捗を同じ配置で確認できる。\n- スマホでは表の行をカードで表示。文書の重複見出し、検索の空状態、未保存とキーボードフォーカスの表示を改善。\n- 保存形式は 1.0 系と共通。既存ファイルの移行は不要。",
+      "x": 3398,
+      "y": 0,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.1.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.1.0-1",
+      "type": "text",
+      "text": "## グラフと WBG\n\nマップをグラフに改称。同じ配置で作業情報を切り替える。\n\nv1.1.0 ・ グラフ",
+      "x": 2900,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.1.0",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.1.0-2",
+      "type": "text",
+      "text": "## 待ち状態と進捗\n\n依存待ち・着手可否・親の集計進捗を確認する。\n\nv1.1.0 ・ 依存",
+      "x": 3232,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.1.0",
+          "依存"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.1.0-3",
+      "type": "text",
+      "text": "## スマホのカード表示\n\n狭い画面で表の各行をカードにする。\n\nv1.1.0 ・ 表示",
+      "x": 3564,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.1.0",
+          "表示"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.1.0-4",
+      "type": "text",
+      "text": "## 操作状態の表示\n\n未保存・フォーカス・検索結果なしを明示し、文書の見出し重複を解消。\n\nv1.1.0 ・ 表示",
+      "x": 3896,
+      "y": 206,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.1.0",
+          "表示"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.2.0",
+      "type": "text",
+      "text": "## v1.2.0 グラフ編集\n\n- グラフで親の変更・解除、包含線への挿入、選択範囲の整列、グループ内の整列と枠調整を追加。\n- Shift と余白ドラッグで範囲選択。右クリックメニュー、F2 で本文編集、Ctrl / Cmd + D で複製、スナップ、直交線を追加。",
+      "x": 498,
+      "y": 660,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.2.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.2.0-1",
+      "type": "text",
+      "text": "## 階層の変更\n\n親の変更・解除、包含線への中間ノード挿入。\n\nv1.2.0 ・ グラフ",
+      "x": 0,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.2.0",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.2.0-2",
+      "type": "text",
+      "text": "## 範囲選択と整列\n\nShift とドラッグで選択し、範囲内やグループ内を整列。枠も調整できる。\n\nv1.2.0 ・ グラフ",
+      "x": 332,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.2.0",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.2.0-3",
+      "type": "text",
+      "text": "## 操作の短縮\n\n右クリックメニュー、F2 で編集、Ctrl / Cmd + D で複製。\n\nv1.2.0 ・ 編集",
+      "x": 664,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.2.0",
+          "編集"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.2.0-4",
+      "type": "text",
+      "text": "## スナップと直交線\n\nグリッドに合わせて配置し、接続線を直角に曲げる。\n\nv1.2.0 ・ グラフ",
+      "x": 996,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.2.0",
+          "グラフ"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.3.0",
+      "type": "text",
+      "text": "## v1.3.0 表示設定\n\n- 表示設定から明暗、表示密度、ミニマップ、スナップ、直交線を変更。設定はブラウザに保存。操作ガイドを追加。",
+      "x": 1948,
+      "y": 660,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.3.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.3.0-1",
+      "type": "text",
+      "text": "## テーマと密度\n\n明暗とコンパクト表示を切り替える。\n\nv1.3.0 ・ 表示",
+      "x": 1616,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.3.0",
+          "表示"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.3.0-2",
+      "type": "text",
+      "text": "## 設定の保存\n\nミニマップ・スナップ・直交線などの設定をブラウザに保存する。\n\nv1.3.0 ・ 表示",
+      "x": 1948,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.3.0",
+          "表示"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.3.0-3",
+      "type": "text",
+      "text": "## 操作ガイド\n\nショートカットと基本操作を確認する。\n\nv1.3.0 ・ 編集",
+      "x": 2280,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.3.0",
+          "編集"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.4.0",
+      "type": "text",
+      "text": "## v1.4.0 検索とタグ\n\n- 本文検索とタグ、担当者、状態、着手可否の組み合わせに対応。タグを一括改名・統合・解除できる。",
+      "x": 3398,
+      "y": 660,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.4.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.4.0-1",
+      "type": "text",
+      "text": "## 複合フィルター\n\n本文の部分一致とタグ・担当・状態・着手可否を組み合わせてビュー間で共有する。\n\nv1.4.0 ・ 検索",
+      "x": 3232,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.4.0",
+          "検索"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.4.0-2",
+      "type": "text",
+      "text": "## タグの一括管理\n\nタグをまとめて改名・統合・解除する。\n\nv1.4.0 ・ 検索",
+      "x": 3564,
+      "y": 866,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.4.0",
+          "検索"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.4.1",
+      "type": "text",
+      "text": "## v1.4.1 循環検出\n\n- [#15](https://github.com/takayoshiotake/grovescope/issues/15) 重なる依存循環を検出し、関係の登録順にかかわらず全参加ノードを警告。",
+      "x": 498,
+      "y": 1140,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.4.1"
+        ]
+      }
+    },
+    {
+      "id": "v1.4.1-1",
+      "type": "text",
+      "text": "## 重なる循環の検出\n\n登録順によらず、循環に参加する全ノードに警告する。 #15\n\nv1.4.1 ・ 依存",
+      "x": 498,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "2",
+      "grovescope": {
+        "tags": [
+          "修正",
+          "v1.4.1",
+          "依存"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.4.2",
+      "type": "text",
+      "text": "## v1.4.2 配色の修正\n\n- [#18](https://github.com/takayoshiotake/grovescope/issues/18) ダークモードで WBG の編集パネルが読めなくなる配色を修正。",
+      "x": 1948,
+      "y": 1140,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.4.2"
+        ]
+      }
+    },
+    {
+      "id": "v1.4.2-1",
+      "type": "text",
+      "text": "## 暗いテーマの視認性\n\nWBG 編集パネルの文字と背景のコントラストを改善。 #18\n\nv1.4.2 ・ 表示",
+      "x": 1948,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "2",
+      "grovescope": {
+        "tags": [
+          "修正",
+          "v1.4.2",
+          "表示"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.5.0",
+      "type": "text",
+      "text": "## v1.5.0 影響範囲\n\n- WBG で直接・間接の前提と影響先を段数別に確認。関連する作業だけの表示、着手可能な作業の抽出、CLI の impact を追加。",
+      "x": 3398,
+      "y": 1140,
+      "width": 300,
+      "height": 146,
+      "color": "4",
+      "grovescope": {
+        "tags": [
+          "マイルストーン",
+          "v1.5.0"
+        ]
+      }
+    },
+    {
+      "id": "v1.5.0-1",
+      "type": "text",
+      "text": "## 前提と影響先\n\n別の木にある直接・間接の依存を段数ごとにたどる。\n\nv1.5.0 ・ 依存",
+      "x": 2900,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.5.0",
+          "依存"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.5.0-2",
+      "type": "text",
+      "text": "## 関連作業の表示\n\n選択した作業と前提・影響先だけに絞る。\n\nv1.5.0 ・ 依存",
+      "x": 3232,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.5.0",
+          "依存"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.5.0-3",
+      "type": "text",
+      "text": "## 着手可のみ\n\n前提が完了して今始められる作業を抽出する。\n\nv1.5.0 ・ 検索",
+      "x": 3564,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.5.0",
+          "検索"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "v1.5.0-4",
+      "type": "text",
+      "text": "## impact コマンド\n\nimpact にファイル名とノード ID を渡し、前提と影響先を取得する。\n\nv1.5.0 ・ CLI",
+      "x": 3896,
+      "y": 1346,
+      "width": 300,
+      "height": 146,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "機能",
+          "v1.5.0",
+          "CLI"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ev1.0.0-1",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-1",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-2",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-2",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-3",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-3",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-4",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-4",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-5",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-5",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-6",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-6",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-7",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-7",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.0-8",
+      "fromNode": "v1.0.0",
+      "toNode": "v1.0.0-8",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.1-1",
+      "fromNode": "v1.0.1",
+      "toNode": "v1.0.1-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.0.1-2",
+      "fromNode": "v1.0.1",
+      "toNode": "v1.0.1-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.1.0-1",
+      "fromNode": "v1.1.0",
+      "toNode": "v1.1.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.1.0-2",
+      "fromNode": "v1.1.0",
+      "toNode": "v1.1.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.1.0-3",
+      "fromNode": "v1.1.0",
+      "toNode": "v1.1.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.1.0-4",
+      "fromNode": "v1.1.0",
+      "toNode": "v1.1.0-4",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.2.0-1",
+      "fromNode": "v1.2.0",
+      "toNode": "v1.2.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.2.0-2",
+      "fromNode": "v1.2.0",
+      "toNode": "v1.2.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.2.0-3",
+      "fromNode": "v1.2.0",
+      "toNode": "v1.2.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.2.0-4",
+      "fromNode": "v1.2.0",
+      "toNode": "v1.2.0-4",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.3.0-1",
+      "fromNode": "v1.3.0",
+      "toNode": "v1.3.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.3.0-2",
+      "fromNode": "v1.3.0",
+      "toNode": "v1.3.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.3.0-3",
+      "fromNode": "v1.3.0",
+      "toNode": "v1.3.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.4.0-1",
+      "fromNode": "v1.4.0",
+      "toNode": "v1.4.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.4.0-2",
+      "fromNode": "v1.4.0",
+      "toNode": "v1.4.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.4.1-1",
+      "fromNode": "v1.4.1",
+      "toNode": "v1.4.1-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.4.2-1",
+      "fromNode": "v1.4.2",
+      "toNode": "v1.4.2-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.5.0-1",
+      "fromNode": "v1.5.0",
+      "toNode": "v1.5.0-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.5.0-2",
+      "fromNode": "v1.5.0",
+      "toNode": "v1.5.0-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.5.0-3",
+      "fromNode": "v1.5.0",
+      "toNode": "v1.5.0-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "ev1.5.0-4",
+      "fromNode": "v1.5.0",
+      "toNode": "v1.5.0-4",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    }
+  ],
+  "grovescope": {
+    "version": 1
+  }
+}
