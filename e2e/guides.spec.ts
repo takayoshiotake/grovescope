@@ -21,19 +21,21 @@ test('drag, release, bypass and persist guides', async ({ page: p }) => {
   const item = p.locator('.react-flow__node[data-id="1"]'),
     other = p.locator('.react-flow__node[data-id="0"]')
   await expect(item).toBeVisible()
+  await expect.poll(async () => (await other.boundingBox())?.x ?? 0).toBeGreaterThan(100)
   async function drag(y: number) {
     const r = (await item.boundingBox())!
     await p.mouse.move(r.x + 60, r.y + 45)
     await p.mouse.down()
-    await p.mouse.move(r.x + 60, r.y + 45 + y, { steps: 50 })
+    await p.mouse.move(r.x + 75, r.y + 45, { steps: 5 })
+    await p.mouse.move(r.x + 60, r.y + 45 + y, { steps: 10 })
   }
-  await drag(-46)
+  await drag((await other.boundingBox())!.y - (await item.boundingBox())!.y + 2)
   await expect(p.locator('.guide.smart.y')).toBeVisible()
   await p.mouse.up()
   await expect(p.locator('.guide.smart')).toHaveCount(0)
   expect((await item.boundingBox())!.y).toBeCloseTo((await other.boundingBox())!.y, 0)
   await p.keyboard.down('Alt')
-  await drag(8)
+  await drag(5)
   await p.mouse.up()
   await p.keyboard.up('Alt')
   expect((await item.boundingBox())!.y).toBeGreaterThan((await other.boundingBox())!.y + 3)
