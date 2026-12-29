@@ -10,7 +10,7 @@ import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
 import { Views, views } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Background,
@@ -99,7 +99,7 @@ function App() {
       return null
     }
   })
-  const model = analyze(doc)
+  const model = useMemo(() => analyze(doc), [doc])
   const [folds, setFolds] = useState<string[]>([])
   const hidden = new Set<string>()
   for (const { n } of model.rows) {
