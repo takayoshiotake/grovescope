@@ -12,13 +12,14 @@ const options = {
   orthogonal: '直交線',
   overview: 'ミニマップ',
 }
-type Settings = Record<keyof typeof options, boolean>
+type Settings = Record<keyof typeof options, boolean> & { grid: number }
 export function useSettings() {
   const [settings, set] = useState<Settings>(() => {
     const defaults = {
       dark: false,
       dense: false,
       snap: false,
+      grid: 20,
       align: true,
       spacing: true,
       magnet: true,
@@ -28,7 +29,8 @@ export function useSettings() {
     }
     try {
       const raw = JSON.parse(localStorage.getItem(key) ?? '{}')
-      for (const name of Object.keys(options) as (keyof Settings)[])
+      if ([5, 10, 20, 25, 40, 50, 100].includes(raw.grid)) defaults.grid = raw.grid
+      for (const name of Object.keys(options) as (keyof typeof options)[])
         if (typeof raw[name] === 'boolean') defaults[name] = raw[name]
     } catch {}
     return defaults
@@ -60,7 +62,7 @@ export function DisplaySettings({ settings, set, temporary }: ReturnType<typeof 
             完了
           </button>
         </div>
-        {(Object.keys(options) as (keyof Settings)[]).map((k) => (
+        {(Object.keys(options) as (keyof typeof options)[]).map((k) => (
           <label className="row" key={k}>
             {options[k]}
             <input
@@ -70,6 +72,17 @@ export function DisplaySettings({ settings, set, temporary }: ReturnType<typeof 
             />
           </label>
         ))}
+        <label className="row">
+          グリッド間隔
+          <select
+            value={settings.grid}
+            onChange={(e) => set({ ...settings, grid: Number(e.target.value) })}
+          >
+            {[5, 10, 20, 25, 40, 50, 100].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
         <small>{temporary ? 'このタブ内だけで有効です。' : 'このブラウザに保存します。'}</small>
         <b>グラフの操作</b>
         <dl>

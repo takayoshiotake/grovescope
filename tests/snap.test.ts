@@ -25,3 +25,17 @@ test('locked guides snap and round trip', () => {
   assert.equal(alignBox(box(18), [], guides, 1, on).result.x, 23)
   assert.deepEqual(read(write({ grovescope: { version: 1, guides } })).grovescope?.guides, guides)
 })
+
+test('grid wins over nearby guides and nodes, resize keeps the opposite edge', () => {
+  const options = { ...on, snap: true, grid: 25 }
+  assert.deepEqual(
+    alignBox(box(-24, 28), [box(-23)], [{ axis: 'x', position: -24 }], 1, options).result,
+    box(-25, 25),
+  )
+  const from = box(13, 7)
+  const right = alignBox(from, [], [], 1, options, { x: 1, y: 1 }).result
+  assert.deepEqual(right, { x: 13, y: 7, width: 112, height: 68 })
+  const left = alignBox(from, [], [], 1, options, { x: -1 }).result
+  assert.equal(left.x, 25)
+  assert.equal(left.width, 88)
+})
