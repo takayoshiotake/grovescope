@@ -1,3 +1,4 @@
+import { NewRun } from './NewRun'
 import { Checks } from './Checks'
 import { Links } from './Links'
 import { neighborhood } from './neighborhood'
@@ -792,6 +793,7 @@ function App() {
             <span>{saving ? '保存中…' : disk ? '上書き保存' : '保存'}</span>
           </button>
           {disk && <button onClick={() => save(true)}>コピーを保存</button>}
+          <NewRun doc={doc} name={name} />
           <Layers
             auto={auto}
             setAuto={setAuto}
