@@ -227,6 +227,7 @@ export function workSummary(model: Model, n: Card) {
   const details = [task?.assignee, task?.end, task?.priority].filter(Boolean).join(' · ')
   return {
     status,
+    blocked: task?.status !== 'completed' && (model.cycles.has(n.id) || !!waiting),
     progress,
     waiting,
     details,

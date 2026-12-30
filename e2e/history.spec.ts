@@ -2,16 +2,16 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 
-test('release history opens as 26 trees and a feature inventory', async ({ page }) => {
+test('release history opens as 27 trees and a feature inventory', async ({ page }) => {
   const path = 'dist/grovescope-history.canvas'
   expect(readFileSync(path)).toEqual(readFileSync('public/grovescope-history.canvas'))
   await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('input[type=file]').setInputFiles(path)
-  await expect(page.locator('.react-flow__node')).toHaveCount(106)
+  await expect(page.locator('.react-flow__node')).toHaveCount(110)
   await expect(page.locator('.compact .indicator i').first()).toBeVisible()
   const view = page.getByLabel('ビュー', { exact: true })
   await view.selectOption('俯瞰')
-  await expect(page.locator('.forests article')).toHaveCount(26)
+  await expect(page.locator('.forests article')).toHaveCount(27)
   await expect(page.locator('.forests')).not.toContainText('%')
   for (const v of ['1.0.0', '1.0.1', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.5.0'])
     await expect(
@@ -34,13 +34,13 @@ test('offline map and local revisions', async ({ page: p }) => {
   await p.getByText('新しい版を保存').click()
   await expect(p.getByText('この版を開く')).toHaveCount(2)
   await p.getByText('この版を開く').first().click()
-  await expect(p.locator('.react-flow__node')).toHaveCount(106)
+  await expect(p.locator('.react-flow__node')).toHaveCount(110)
 })
 
 test('release sequence uses references without task dependencies', () => {
   const { nodes, edges } = JSON.parse(readFileSync('dist/grovescope-history.canvas', 'utf8'))
   let id = 'v2.4.0'
-  for (let v = 5; v <= 11; v++) {
+  for (let v = 5; v <= 12; v++) {
     const edge = edges.find(
       (e: { fromNode: string; label: string }) =>
         e.fromNode === id && ['次版', '次版予定'].includes(e.label),
@@ -64,4 +64,24 @@ test('release check joins two independent checks', async ({ page: p }) => {
     await view.selectOption('グラフ')
   }
   await expect(p.locator('[data-id="gate"] .work-card')).toHaveAttribute('data-status', '着手可')
+})
+
+test('check off parallel tasks in WBG and reopen a prerequisite', async ({ page: p }) => {
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('リリース点検を試す').click()
+  const check = (id: string) => p.locator('[data-id="' + id + '"] .task-check')
+  await expect(p.locator('.task-check')).toHaveCount(6)
+  await expect(check('scope')).toBeChecked()
+  await expect(check('gate')).toBeDisabled()
+  await check('docs').check()
+  await expect(check('gate')).toBeDisabled()
+  await check('check').check()
+  await expect(check('gate')).toBeEnabled()
+  await expect(p.locator('[data-id="gate"] .work-card')).toHaveAttribute('data-status', '着手可')
+  await check('docs').uncheck()
+  await expect(check('gate')).toBeDisabled()
+  await p.getByTitle('元に戻す', { exact: true }).click()
+  await expect(check('gate')).toBeEnabled()
+  await p.getByLabel('ビュー', { exact: true }).selectOption('カンバン')
+  await expect(p.getByLabel('02 変更履歴を照合 状態')).toHaveValue('completed')
 })

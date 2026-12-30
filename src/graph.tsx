@@ -27,14 +27,27 @@ export const ink = (c?: string) => (c ? (colors[c] ?? c) : '#85948e')
 
 type Summary = ReturnType<typeof workSummary>
 export type FlowCard = Node<
-  { card: Card; work?: Summary; sourceDoc?: import('./canvas/document').Document },
+  { card: Card; work?: Summary; toggle?: () => void; sourceDoc?: import('./canvas/document').Document },
   'card'
 >
-export function WorkCard({ n, info }: { n: Card; info: NonNullable<Summary> }) {
+export function WorkCard({ n, info, toggle }: { n: Card; info: NonNullable<Summary>; toggle?: () => void }) {
   const name = title(n)
   return (
     <div className="work-card nowheel" data-status={info.status}>
       <div className="work-head">
+        {toggle && (
+          <input
+            type="checkbox"
+            className="task-check nodrag nopan"
+            aria-label={name + ' 完了'}
+            title={info.waiting || info.status}
+            disabled={info.blocked}
+            checked={n.grovescope?.task?.status === 'completed'}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+            onChange={toggle}
+          />
+        )}
         <b title={name}>{name}</b>
         <span>{info.status}</span>
       </div>
@@ -68,7 +81,7 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
         <Handle type="source" key={p} id={p} position={p} />
       ))}
       {data.work ? (
-        <WorkCard n={n} info={data.work} />
+        <WorkCard n={n} info={data.work} toggle={data.toggle} />
       ) : n.type === 'group' ? (
         <strong className="group-title">{n.label || 'グループ'}</strong>
       ) : (
@@ -112,12 +125,12 @@ function LayerCard(props: NodeProps<FlowCard>) {
   )
 }
 export const nodeTypes = { card: LayerCard }
-export function cardView(n: Card, i: number, selected: boolean, work?: Summary): FlowCard {
+export function cardView(n: Card, i: number, selected: boolean, work?: Summary, toggle?: () => void): FlowCard {
   return {
     id: n.id,
     type: 'card',
     position: { x: n.x, y: n.y },
-    data: { card: n, work },
+    data: { card: n, work, toggle },
     selected,
     draggable: !n.grovescope?.locked,
     measured: { width: n.width, height: n.height },

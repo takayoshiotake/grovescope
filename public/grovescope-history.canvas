@@ -1762,6 +1762,70 @@
           "v2.11.0"
         ]
       }
+    },
+    {
+      "id": "checkflow",
+      "type": "text",
+      "text": "## v2.12.0 チェックフロー\n\n実装済み ・ v2.12.0",
+      "x": 498,
+      "y": 4190,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.12.0"
+        ]
+      }
+    },
+    {
+      "id": "checkflow-1",
+      "type": "text",
+      "text": "## WBG で完了・解除\n\n実装済み ・ v2.12.0",
+      "x": 166,
+      "y": 4400,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.12.0"
+        ]
+      }
+    },
+    {
+      "id": "checkflow-2",
+      "type": "text",
+      "text": "## 着手可能な作業を強調\n\n実装済み ・ v2.12.0",
+      "x": 498,
+      "y": 4400,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.12.0"
+        ]
+      }
+    },
+    {
+      "id": "checkflow-3",
+      "type": "text",
+      "text": "## カンバンと状態を共有\n\n実装済み ・ v2.12.0",
+      "x": 830,
+      "y": 4400,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.12.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -2868,6 +2932,49 @@
       "id": "future6",
       "fromNode": "plan-links",
       "toNode": "plan-overlay",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "echeckflow-1",
+      "fromNode": "checkflow",
+      "toNode": "checkflow-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "echeckflow-2",
+      "fromNode": "checkflow",
+      "toNode": "checkflow-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "echeckflow-3",
+      "fromNode": "checkflow",
+      "toNode": "checkflow-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "future7",
+      "fromNode": "plan-overlay",
+      "toNode": "checkflow",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {

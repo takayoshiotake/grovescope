@@ -301,7 +301,7 @@ function App() {
       setError(String(err))
     }
   }
-  function update(n: Card, changes: Meta) {
+  function update(n: Card, changes: Meta, batch = true) {
     const m = { ...n.grovescope, ...changes }
     if (JSON.stringify(m) === JSON.stringify(n.grovescope ?? {})) return
     const check = metadata.safeParse(m)
@@ -312,7 +312,7 @@ function App() {
     setError('')
     edit(
       (d) => ({ ...d, nodes: d.nodes?.map((x) => (x.id === n.id ? { ...x, grovescope: m } : x)) }),
-      n.id + ':meta:' + Object.keys(changes)[0],
+      batch ? n.id + ':meta:' + Object.keys(changes)[0] : undefined,
     )
   }
   function locate(n: Card) {
@@ -1017,6 +1017,13 @@ function App() {
                       i,
                       selection.includes(n.id),
                       wbg ? workSummary(model, n) : undefined,
+                      wbg && n.grovescope?.task && !model.children.get(n.id)?.length
+                        ? () => {
+                            const task = n.grovescope?.task
+                            const status = task?.status === 'completed' ? 'todo' : 'completed'
+                            update(n, { task: { ...task, status } }, false)
+                          }
+                        : undefined,
                     ),
                     hidden: !visible(n.id),
                     className:
