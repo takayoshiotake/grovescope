@@ -44,3 +44,27 @@ test('return to saved release gate', async ({ page: p }) => {
   await p.getByText('判定周辺').click()
   await expect(p.locator('.react-flow__node:visible')).toHaveCount(4)
 })
+
+test('bookmarks restore the view and only include search on request', async ({ page }) => {
+  const view = page.getByLabel('ビュー', { exact: true })
+  const query = page.getByRole('searchbox', { name: '検索' })
+  const open = page.getByTitle('ブックマークを管理')
+  await expect(view.locator('optgroup[label="表"] option')).toHaveText(['アウトライン', 'WBS', '一覧'])
+  for (const save of [true, false]) {
+    const name = save ? '検索あり' : '検索なし'
+    await view.selectOption('WBS')
+    await query.fill('変更履歴')
+    await open.click()
+    await page.getByLabel('ブックマーク名').fill(name)
+    const include = page.getByLabel(/検索語・絞り込み/)
+    await expect(include).not.toBeChecked()
+    if (save) await include.check()
+    await page.getByText('ブックマークを保存').click()
+    await query.clear()
+    await view.selectOption('文書')
+    await open.click()
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(view).toHaveValue('WBS')
+    await expect(query).toHaveValue(save ? '変更履歴' : '')
+  }
+})

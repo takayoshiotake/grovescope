@@ -7,17 +7,13 @@ import type { Card, Document } from './canvas/document'
 import { workState, analyze, statuses, title, type Meta, type Task } from './work'
 import { Preview } from './graph'
 
-export const views = [
-  'グラフ',
-  '文書',
-  'アウトライン',
-  'WBS',
-  'カンバン',
-  '要確認',
-  '一覧',
-  'ガント',
-  '俯瞰',
+export const viewGroups = [
+  { label: '構成', items: ['グラフ', '文書'] },
+  { label: '表', items: ['アウトライン', 'WBS', '一覧'] },
+  { label: '作業管理', items: ['カンバン', 'ガント'] },
+  { label: '確認', items: ['要確認', '俯瞰'] },
 ]
+export const views = viewGroups.flatMap((group) => group.items)
 export function MetaFields({ n, update }: { n: Card; update: (m: Meta) => void }) {
   const m = n.grovescope ?? {}
   return (
