@@ -20,6 +20,7 @@ for (const width of [1280, 320])
     await p.getByTitle('貼り付け').click()
     await expect(p.locator('footer')).toContainText('2 ノード')
     await click('削除')
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const t = p.locator('dialog textarea')
     const d = JSON.parse(await t.inputValue())
@@ -114,12 +115,14 @@ for (const width of [1280, 390]) {
 test('arrange retains group membership and undo restores original frame', async ({ page: p }) => {
   await openDemo(p)
   async function snapshot() {
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const data = JSON.parse(await p.locator('dialog textarea').inputValue())
     await p.getByText('キャンセル').click()
     return data
   }
   const before = await snapshot()
+  await p.getByTitle('配置・移動').click()
   await p.getByText('整列', { exact: true }).click()
   const after = await snapshot()
   const frame = after.nodes.find((n) => n.id === 'area')
@@ -143,6 +146,7 @@ test('arrange retains group membership and undo restores original frame', async 
 test('WBG shares progress and prerequisites without changing the file', async ({ page: p }) => {
   await openDemo(p)
   const json = async () => {
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const raw = await p.locator('dialog textarea').inputValue()
     await p.getByText('キャンセル').click()

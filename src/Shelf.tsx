@@ -36,7 +36,7 @@ export function Shelf({
           dialog.current?.showModal()
         }}
       >
-        <Archive />
+        <Archive /> ローカル保存履歴
       </button>
       <dialog ref={dialog} className="settings shelf">
         <div className="row">

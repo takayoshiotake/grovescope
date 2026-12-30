@@ -6,6 +6,7 @@ test.beforeEach(async ({ page: p }) => {
   await p.getByText('リリース点検を試す').click()
 })
 test('export a page and delete it without deleting cards', async ({ page: p }) => {
+  await p.getByTitle('ファイル操作').click()
   await p.getByTitle('ページと出力').click()
   const d = p.getByRole('dialog')
   await d.getByText('ページ追加').click()
@@ -82,4 +83,20 @@ test('bookmarks restore the view and only include search on request', async ({ p
   await page.getByRole('button', { name: '検索あり', exact: true }).click()
   await expect(view).toHaveValue('WBS')
   await expect(query).toHaveValue('変更履歴')
+})
+
+test('secondary commands close with Escape and restore keyboard focus', async ({ page }) => {
+  const files = page.getByTitle('ファイル操作')
+  await expect(page.getByTitle('Raw JSON')).toBeHidden()
+  await files.press('Enter')
+  await expect(page.getByTitle('Raw JSON')).toBeVisible()
+  await files.press('Tab')
+  await expect(page.getByTitle('新規', { exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(files).toBeFocused()
+  await expect(page.getByTitle('Raw JSON')).toBeHidden()
+  await page.getByTitle('配置・移動').click()
+  await expect(page.getByTitle('表示履歴を戻る')).toBeVisible()
+  await page.getByRole('searchbox').click()
+  await expect(page.getByTitle('表示履歴を戻る')).toBeHidden()
 })

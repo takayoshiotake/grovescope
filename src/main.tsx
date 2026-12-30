@@ -1,3 +1,4 @@
+import { Commands } from './Commands'
 import { z } from 'zod'
 import { NewRun } from './NewRun'
 import { Checks } from './Checks'
@@ -809,23 +810,33 @@ function App() {
               e.target.value = ''
             }}
           />
-          <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
-            <FilePlus />
-          </button>
           <button title="開く" onClick={() => file.current?.click()}>
             <FolderOpen />
             <span>開く</span>
-          </button>
-          <button title="Raw JSON" onClick={() => setEditor('json')}>
-            <Braces />
-            <span>Raw JSON</span>
           </button>
           <button title="保存" className="save" onClick={() => save()}>
             <Download />
             <span>{saving ? '保存中…' : disk ? '上書き保存' : '保存'}</span>
           </button>
-          {disk && <button onClick={() => save(true)}>コピーを保存</button>}
-          <NewRun doc={doc} name={name} />
+          <Commands label="ファイル操作">
+            <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
+              <FilePlus /> 新規
+            </button>
+            {disk && <button onClick={() => save(true)}>コピーを保存</button>}
+            <NewRun doc={doc} name={name} />
+            <Shelf doc={doc} name={name} open={replace} />
+            {graph && (
+              <Pages
+                doc={doc}
+                selected={cards.filter((n) => selection.includes(n.id))}
+                apply={modify}
+              />
+            )}
+            <button title="Raw JSON" onClick={() => setEditor('json')}>
+              <Braces />
+              <span>Raw JSON</span>
+            </button>
+          </Commands>
           <Layers
             auto={auto}
             setAuto={setAuto}
@@ -844,19 +855,10 @@ function App() {
               return true
             }}
           />
-          <Shelf doc={doc} name={name} open={replace} />
           <DisplaySettings {...display} />
         </header>
         <dialog ref={dialogViews} aria-label="ブックマーク" onClose={() => setIncludeSearch(false)}>
           <h3>ブックマーク</h3>
-          {graph && <>
-            <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => { moveHistory(-1); dialogViews.current?.close() }}>
-              <ArrowLeft /> 表示を戻る
-            </button>
-            <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => { moveHistory(1); dialogViews.current?.close() }}>
-              表示を進む <ArrowRight />
-            </button>
-          </>}
           <p>現在のビュー　{view}{graph && wbg && '（作業情報）'}</p>
           <input
             aria-label="ブックマーク名"
@@ -900,6 +902,7 @@ function App() {
           ))}
           <button onClick={() => dialogViews.current?.close()}>閉じる</button>
         </dialog>
+        <div className="command-area">
         <div className="tools">
           <select
             aria-label="ビュー"
@@ -999,18 +1002,27 @@ function App() {
             </select>
           )}
           {graph && (
-            <button
-              onClick={() => {
-                try {
-                  modify(layout(doc))
-                  requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
-                } catch (err) {
-                  setError(String(err))
-                }
-              }}
-            >
-              整列
-            </button>
+            <Commands label="配置・移動">
+              <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => moveHistory(-1)}>
+                <ArrowLeft /> 表示を戻る
+              </button>
+              <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => moveHistory(1)}>
+                表示を進む <ArrowRight />
+              </button>
+              <GuideMenu {...guideProps} />
+              <button
+                onClick={() => {
+                  try {
+                    modify(layout(doc))
+                    requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+                  } catch (err) {
+                    setError(String(err))
+                  }
+                }}
+              >
+                整列
+              </button>
+            </Commands>
           )}
           {graph && card && !!model.children.get(card.id)?.length && (
             <button
@@ -1030,8 +1042,10 @@ function App() {
               依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
             </span>
           )}
+        </div>
           {recover && (
-            <>
+            <section className="restore-bar" aria-label="復旧データ">
+              <span>前回の作業データがあります</span>
               <button
                 onClick={() => {
                   try {
@@ -1071,7 +1085,7 @@ function App() {
               >
                 破棄
               </button>
-            </>
+            </section>
           )}
         </div>
         <Styles.Provider value={doc.tagStyles}>
@@ -1240,11 +1254,6 @@ function App() {
               )}
               <nav>
 
-                <Pages
-                  doc={doc}
-                  selected={cards.filter((n) => selection.includes(n.id))}
-                  apply={modify}
-                />
                 {area && (
                   <button
                     onClick={() => {
@@ -1256,7 +1265,6 @@ function App() {
                     全体に戻る
                   </button>
                 )}
-                <GuideMenu {...guideProps} />
                 {(Object.keys(icons) as Card['type'][]).map((t) => {
                   const Icon = icons[t]
                   return (

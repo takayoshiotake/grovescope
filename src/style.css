@@ -605,8 +605,61 @@ td input[type='number'] {
   background: var(--soft);
 }
 .tools button[aria-pressed='true'] {
-  color: white;
-  background: var(--green);
+  color: var(--brand);
+  background: var(--hover);
+  border-color: var(--brand);
+}
+.tools button.wbg-switch[aria-pressed='true']::before {
+  content: '✓';
+}
+.command-list[data-open='false'] > button {
+  display: none;
+}
+.command-list[data-open='true'] {
+  position: fixed;
+  z-index: 50;
+  top: var(--command-top);
+  right: min(var(--command-right), calc(100vw - 218px));
+  width: 212px;
+  max-height: calc(100dvh - var(--command-top) - 6px);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+}
+.commands .command-list > button {
+  justify-content: start;
+  min-height: 40px;
+  width: 100%;
+}
+.commands .command-list > button span {
+  display: inline;
+}
+.commands > button .compact-more { display: none; }
+.commands > button span { display: inline; }
+@media (max-width: 600px) {
+  header .commands > button span { display: none; }
+}
+.commands > button[aria-expanded='true'] {
+  background: var(--hover);
+}
+.restore-bar {
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.restore-bar > span:first-child { margin-right: auto; }
+@media (max-width: 600px) {
+  .restore-bar { flex-wrap: wrap; padding: 3px 6px; }
+  header .commands > button svg:not(.compact-more) { display: none; }
+  header .commands > button .compact-more { display: block; }
+  header .commands > button svg { width: 20px; height: 20px; }
+  .commands button { min-height: 40px; }
 }
 
 /* React Flow sets visibility on individual nodes. Keep the viewport measured
