@@ -84,6 +84,7 @@ test('select a repository, detect its default Canvas and reopen from history', a
 test('authorized workspaces open from a manifest without storing private locations', async ({page}) => {
   const local = 'http://127.0.0.1:4174'
   const routes: Record<string,unknown> = {
+    '/api/user': {login:'octo'},
     '/api/user/installations': {installations:[{id:7}]},
     '/api/user/installations/7/repositories': {repositories:[
       {full_name:'org/empty',default_branch:'main'},
@@ -106,4 +107,27 @@ test('authorized workspaces open from a manifest without storing private locatio
   await page.getByText('開発 · org/private').click()
   await expect(page.locator('.react-flow__node')).toHaveCount(1)
   expect(await page.evaluate(() => localStorage.getItem('grovescope.recent'))).toBeNull()
+})
+
+test('connect, choose repositories, refresh and sign out', async ({page}) => {
+  const local = 'http://127.0.0.1:4174'
+  let signedIn = false
+  await page.route(local+'/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/') return route.fulfill({path:'dist/index.html',contentType:'text/html'})
+    if (path === '/logout') return route.fulfill({status:204})
+    if (!signedIn) return route.fulfill({status:401})
+    if (path === '/api/user') return route.fulfill({json:{login:'octo'}})
+    return route.fulfill({json:{installations:[]}})
+  })
+  await page.goto(local+'/?account=1')
+  const connect = page.getByRole('button',{name:'GitHubと連携'})
+  await expect(connect).toBeVisible()
+  await expect(page.getByText('ログアウト')).toHaveCount(0)
+  signedIn = true
+  await page.evaluate(() => new BroadcastChannel('grovescope.github').postMessage('refresh'))
+  await expect(page.getByText('GitHub 連携済み · @octo')).toBeVisible()
+  await expect(page.getByText('連携するリポジトリを選ぶ')).toHaveAttribute('href','/install')
+  await page.getByText('ログアウト').click()
+  await expect(connect).toBeVisible()
 })

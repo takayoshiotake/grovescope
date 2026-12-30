@@ -16,6 +16,10 @@ export function GithubPicker({ open, disabled }: {
   open: (url: string, account: boolean, preferred?: string) => void
   disabled: boolean
 }) {
+  const [login, setLogin] = useState('')
+  const [checking, setChecking] = useState(companion)
+  const [notice, setNotice] = useState('')
+  const [empty, setEmpty] = useState(false)
   const [owner, setOwner] = useState('')
   const [found, setFound] = useState<{ name: string; url: string; file: string }[]>([])
   const [scanned, setScanned] = useState(0)
@@ -75,13 +79,57 @@ export function GithubPicker({ open, disabled }: {
       const rows = await repositories(owner.trim(), mine, signal)
       setRepos(rows.sort((a, b) => a.full_name.localeCompare(b.full_name)))
       if (mine) await discover(rows, 0, signal)
-      if (!rows.length) setMessage(mine ? 'GitHub App のインストール先を確認してください' : '公開リポジトリがありません')
+      if (mine) setEmpty(!rows.length)
+      if (!mine && !rows.length) setMessage('公開リポジトリがありません')
     })
   }
+  function clearSession() {
+    setLogin('')
+    setRepo('')
+    setRepos([])
+    setFound([])
+    setEmpty(false)
+    setAccount(false)
+    setMessage('')
+  }
   useEffect(() => {
-    if (companion && location.search === '?account=1') search(true)
-    return () => job.current?.abort()
+    if (!companion) return () => job.current?.abort()
+    const controller = new AbortController()
+    async function check() {
+      setChecking(true)
+      setNotice('')
+      try {
+        const response = await fetch('/api/user', {
+          headers: { 'X-Grovescope': '1' }, signal: controller.signal, cache: 'no-store'
+        })
+        if (response.status === 401) { clearSession(); return }
+        if (!response.ok) throw Error()
+        const user = await response.json()
+        if (!user.login) throw Error()
+        setLogin(user.login)
+        search(true)
+      } catch {
+        if (!controller.signal.aborted) setNotice('接続を確認できません。再度お試しください。')
+      } finally { setChecking(false) }
+    }
+    void check()
+    const channel = new BroadcastChannel('grovescope.github')
+    channel.onmessage = event => {
+      if (!['cancelled', 'refresh'].includes(event.data)) return
+      channel.postMessage('received')
+      if (event.data === 'cancelled') setNotice('連携を完了できませんでした。もう一度お試しください。')
+      else void check()
+    }
+    return () => { controller.abort(); channel.close(); job.current?.abort() }
   }, [])
+  async function logout() {
+    try {
+      const response = await fetch('/logout', { method: 'POST', headers: { 'X-Grovescope': '1' } })
+      if (!response.ok && response.status !== 401) throw Error()
+      clearSession()
+      setNotice('ログアウトしました。開いたデータは手元に残ります。')
+    } catch { setNotice('ログアウトできませんでした。再度お試しください。') }
+  }
 
   async function browse(name: string, ref: string, parts: string[], signal: AbortSignal, detect = false) {
     setFiles([])
@@ -127,17 +175,28 @@ export function GithubPicker({ open, disabled }: {
   const saved = [...new Set([...pins, ...recent])]
   return <fieldset disabled={disabled || busy} style={{ minWidth: 0, display: 'grid', gap: 8, border: 0, padding: 0 }}>
     <legend>マイワークスペース</legend>
-    {companion && <>
-      <form action="/login" method="post" target="_blank">
-        <button>GitHubでログイン（別タブ）</button>
-      </form>
-      <button onClick={() => search(true)}>連携済みの個人・組織リポジトリ</button>
-      <button onClick={async () => {
-        const response = await fetch('/logout', { method: 'POST', headers: { 'X-Grovescope': '1' } })
-        setRepo(''); setRepos([]); setFound([]); setAccount(false)
-        setMessage(response.ok || response.status === 401 ? 'ログアウトしました。開いたデータは手元に残ります。' : 'ログアウトできませんでした')
-      }}>ログアウト</button>
-    </>}
+    {companion && <section aria-label="GitHub 連携" style={{display:'grid', gap:8, paddingBlock:8}}>
+      {checking ? <small role="status">接続を確認中…</small> : login ? <>
+        <b>GitHub 連携済み · @{login}</b>
+        {empty && <p>読み取れるリポジトリがありません。GitHub で連携先を選んでください。組織の場合は管理者の承認が必要なことがあります。</p>}
+        <a href="/install" target="_blank" rel="noopener noreferrer">
+          {empty ? '連携するリポジトリを選ぶ' : 'リポジトリを追加'}
+        </a>
+        <a href="https://github.com/settings/installations" target="_blank" rel="noopener noreferrer">GitHub でアクセス権を管理</a>
+        <div className="row">
+          <button onClick={() => search(true)}>一覧を更新</button>
+          <button onClick={logout}>ログアウト</button>
+        </div>
+      </> : <>
+        <b>GitHub のワークスペースを開く</b>
+        <small>個人や組織のリポジトリを選んで接続します。許可したリポジトリの内容を読み取り、編集結果は手元に保存します。</small>
+        <form action="/login" method="post" target="_blank" rel="noopener">
+          <button className="save">GitHubと連携</button>
+        </form>
+        <small>GitHub の認可画面が別タブで開きます。</small>
+      </>}
+      {notice && <small role="status">{notice}</small>}
+    </section>}
     {account && repos.length > 0 && <>
       <small>設定を確認したリポジトリ {scanned} / {repos.length} 件</small>
       {found.length > 0 && <input aria-label="ワークスペースを検索" placeholder="名前で絞り込む" value={filter} onChange={e => setFilter(e.target.value)} />}
