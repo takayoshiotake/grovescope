@@ -26,3 +26,10 @@ test('highlight dependencies and clear', async ({ page: p }) => {
   await p.getByLabel('関係を強調').selectOption('')
   await expect(p.locator('.react-flow__node.neighbor')).toHaveCount(0)
 })
+test('show one hop and return to all nodes', async ({ page: p }) => {
+  await p.locator('[data-id="gate"]').click()
+  await p.getByLabel('展開深度').selectOption('1')
+  await expect(p.locator('.react-flow__node:visible')).toHaveCount(4)
+  await p.getByText('全体に戻る').click()
+  await expect(p.locator('.react-flow__node:visible')).toHaveCount(7)
+})
