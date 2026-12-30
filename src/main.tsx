@@ -903,147 +903,147 @@ function App() {
           <button onClick={() => dialogViews.current?.close()}>閉じる</button>
         </dialog>
         <div className="command-area">
-        <div className="tools">
-          <select
-            aria-label="ビュー"
-            value={view}
-            onChange={(e) => {
-              setView(e.target.value)
-              select()
-            }}
-          >
-            {viewGroups.map(({ label, items }) => (
-              <optgroup key={label} label={label}>
-                {items.map((item) => <option key={item}>{item}</option>)}
-              </optgroup>
-            ))}
-          </select>
-          <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
-            ブックマーク
-          </button>
-          <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
-            <Undo2 />
-          </button>
-          <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
-            <Redo2 />
-          </button>
-          {graph && (
-            <button
-              className="wbg-switch"
-              aria-label="作業情報（WBG）"
-              aria-pressed={wbg}
-              title="作業の進捗と依存状況をグラフに表示"
-              onClick={() => {
-                setOnly(false)
-                setWbg(!wbg)
-              }}
-            >
-              作業情報（WBG）
-            </button>
-          )}
-          <input
-            type="search"
-            aria-label="検索"
-            placeholder="検索"
-            value={query}
-            onChange={(e) => {
-              if (filter.ready) select()
-              setQuery(e.target.value)
-            }}
-          />
-          {graph && (wbg || filter.ready) && (
-            <button
-              aria-pressed={filter.ready}
-              onClick={() => {
-                select()
-                setFilter({ ...filter, ready: !filter.ready })
-                fitVisible()
-              }}
-            >
-              着手可のみ
-            </button>
-          )}
-          <Bulk
-            doc={doc}
-            list={
-              graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
-            }
-            apply={modify}
-          />
-          <Filters
-            doc={doc}
-            filter={filter}
-            set={(v) => {
-              select()
-              setFilter(v)
-            }}
-            active={filtering}
-            reset={() => {
-              clearFilters()
-              if (filter.ready && graph) fitVisible()
-            }}
-            apply={modify}
-            count={results.length}
-          />
-          {graph && filtering && !results.length && <span role="status">該当なし</span>}
-          {graph && filtering && results.length > 0 && (
+          <div className="tools">
             <select
-              aria-label="検索結果"
-              value=""
-              onChange={(e) => locate(byId.get(e.target.value)!)}
+              aria-label="ビュー"
+              value={view}
+              onChange={(e) => {
+                setView(e.target.value)
+                select()
+              }}
             >
-              <option disabled value="">
-                {results.length} 件
-              </option>
-              {results.map((n) => (
-                <option value={n.id} key={n.id}>
-                  {title(n)}
-                </option>
+              {viewGroups.map(({ label, items }) => (
+                <optgroup key={label} label={label}>
+                  {items.map((item) => <option key={item}>{item}</option>)}
+                </optgroup>
               ))}
             </select>
-          )}
-          {graph && (
-            <Commands label="配置・移動">
-              <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => moveHistory(-1)}>
-                <ArrowLeft /> 表示を戻る
-              </button>
-              <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => moveHistory(1)}>
-                表示を進む <ArrowRight />
-              </button>
-              <GuideMenu {...guideProps} />
+            <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
+              ブックマーク
+            </button>
+            <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
+              <Undo2 />
+            </button>
+            <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
+              <Redo2 />
+            </button>
+            {graph && (
               <button
+                className="wbg-switch"
+                aria-label="作業情報（WBG）"
+                aria-pressed={wbg}
+                title="作業の進捗と依存状況をグラフに表示"
                 onClick={() => {
-                  try {
-                    modify(layout(doc))
-                    requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
-                  } catch (err) {
-                    setError(String(err))
-                  }
+                  setOnly(false)
+                  setWbg(!wbg)
                 }}
               >
-                整列
+                作業情報（WBG）
               </button>
-            </Commands>
-          )}
-          {graph && card && !!model.children.get(card.id)?.length && (
-            <button
-              onClick={() =>
-                setFolds(
-                  folds.includes(card.id)
-                    ? folds.filter((x) => x !== card.id)
-                    : [...folds, card.id],
-                )
+            )}
+            <input
+              type="search"
+              aria-label="検索"
+              placeholder="検索"
+              value={query}
+              onChange={(e) => {
+                if (filter.ready) select()
+                setQuery(e.target.value)
+              }}
+            />
+            {graph && (wbg || filter.ready) && (
+              <button
+                aria-pressed={filter.ready}
+                onClick={() => {
+                  select()
+                  setFilter({ ...filter, ready: !filter.ready })
+                  fitVisible()
+                }}
+              >
+                着手可のみ
+              </button>
+            )}
+            <Bulk
+              doc={doc}
+              list={
+                graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
               }
-            >
-              {folds.includes(card.id) ? '展開' : '折り畳む'}
-            </button>
-          )}
-          {model.cycles.size > 0 && (
-            <span className="danger">
-              依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
-            </span>
-          )}
-        </div>
+              apply={modify}
+            />
+            <Filters
+              doc={doc}
+              filter={filter}
+              set={(v) => {
+                select()
+                setFilter(v)
+              }}
+              active={filtering}
+              reset={() => {
+                clearFilters()
+                if (filter.ready && graph) fitVisible()
+              }}
+              apply={modify}
+              count={results.length}
+            />
+            {graph && filtering && !results.length && <span role="status">該当なし</span>}
+            {graph && filtering && results.length > 0 && (
+              <select
+                aria-label="検索結果"
+                value=""
+                onChange={(e) => locate(byId.get(e.target.value)!)}
+              >
+                <option disabled value="">
+                  {results.length} 件
+                </option>
+                {results.map((n) => (
+                  <option value={n.id} key={n.id}>
+                    {title(n)}
+                  </option>
+                ))}
+              </select>
+            )}
+            {graph && (
+              <Commands label="配置・移動">
+                <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => moveHistory(-1)}>
+                  <ArrowLeft /> 表示を戻る
+                </button>
+                <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => moveHistory(1)}>
+                  表示を進む <ArrowRight />
+                </button>
+                <GuideMenu {...guideProps} />
+                <button
+                  onClick={() => {
+                    try {
+                      modify(layout(doc))
+                      requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+                    } catch (err) {
+                      setError(String(err))
+                    }
+                  }}
+                >
+                  整列
+                </button>
+              </Commands>
+            )}
+            {graph && card && !!model.children.get(card.id)?.length && (
+              <button
+                onClick={() =>
+                  setFolds(
+                    folds.includes(card.id)
+                      ? folds.filter((x) => x !== card.id)
+                      : [...folds, card.id],
+                  )
+                }
+              >
+                {folds.includes(card.id) ? '展開' : '折り畳む'}
+              </button>
+            )}
+            {model.cycles.size > 0 && (
+              <span className="danger">
+                依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
+              </span>
+            )}
+          </div>
           {recover && (
             <section className="restore-bar" aria-label="復旧データ">
               <span>前回の作業データがあります</span>
@@ -1254,7 +1254,6 @@ function App() {
                 </div>
               )}
               <nav>
-
                 {area && (
                   <button
                     onClick={() => {
@@ -1280,7 +1279,6 @@ function App() {
                   <ClipboardPaste />
                   <span>貼り付け</span>
                 </button>
-
               </nav>
               {!cards.length && !refs.nodes.length && (
                 <section>
