@@ -1954,6 +1954,70 @@
           "v2.14.0"
         ]
       }
+    },
+    {
+      "id": "issues",
+      "type": "text",
+      "text": "## v2.15.0 要確認ビュー\n\n実装済み ・ v2.15.0",
+      "x": 498,
+      "y": 5570,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.15.0"
+        ]
+      }
+    },
+    {
+      "id": "issues-1",
+      "type": "text",
+      "text": "## 期限超過と担当漏れを検出\n\n実装済み ・ v2.15.0",
+      "x": 166,
+      "y": 5780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.15.0"
+        ]
+      }
+    },
+    {
+      "id": "issues-2",
+      "type": "text",
+      "text": "## 前回NGと依存待ちの表示\n\n実装済み ・ v2.15.0",
+      "x": 498,
+      "y": 5780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.15.0"
+        ]
+      }
+    },
+    {
+      "id": "issues-3",
+      "type": "text",
+      "text": "## 前提作業へ移動\n\n実装済み ・ v2.15.0",
+      "x": 830,
+      "y": 5780,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.15.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -3189,6 +3253,49 @@
       "id": "next-runs",
       "fromNode": "results",
       "toNode": "runs",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eissues-1",
+      "fromNode": "issues",
+      "toNode": "issues-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eissues-2",
+      "fromNode": "issues",
+      "toNode": "issues-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eissues-3",
+      "fromNode": "issues",
+      "toNode": "issues-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-issues",
+      "fromNode": "runs",
+      "toNode": "issues",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {
