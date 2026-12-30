@@ -1,3 +1,4 @@
+import { Checks } from './Checks'
 import { Links } from './Links'
 import { neighborhood } from './neighborhood'
 import { relations } from './work'
@@ -1254,6 +1255,18 @@ function App() {
                   key={card?.id ?? line?.id}
                   tools={
                     <>
+                      {card && (
+                        <Checks
+                          card={card}
+                          cards={cards}
+                          enabled={
+                            !model.children.get(card.id)?.length &&
+                            !model.cycles.has(card.id) &&
+                            !model.waiting(card).length
+                          }
+                          save={(task) => update(card, { task }, false)}
+                        />
+                      )}
                       {card && (
                         <Links
                           toggle={(layer) => {

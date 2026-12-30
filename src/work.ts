@@ -19,6 +19,15 @@ export const metadata = z.looseObject({
   tags: z.array(z.string()).optional(),
   task: z
     .looseObject({
+      checks: z
+        .array(
+          z.looseObject({
+            result: z.enum(['ok', 'ng', 'skipped']),
+            at: z.iso.datetime({ offset: true }),
+            note: z.string(),
+          }),
+        )
+        .optional(),
       status: z.enum(['todo', 'in_progress', 'completed']).optional(),
       assignee: z.string().optional(),
       priority: z.string().optional(),

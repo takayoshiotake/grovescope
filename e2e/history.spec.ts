@@ -2,16 +2,16 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 
-test('release history opens as 27 trees and a feature inventory', async ({ page }) => {
+test('release history opens as 28 trees and a feature inventory', async ({ page }) => {
   const path = 'dist/grovescope-history.canvas'
   expect(readFileSync(path)).toEqual(readFileSync('public/grovescope-history.canvas'))
   await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('input[type=file]').setInputFiles(path)
-  await expect(page.locator('.react-flow__node')).toHaveCount(110)
+  await expect(page.locator('.react-flow__node')).toHaveCount(114)
   await expect(page.locator('.compact .indicator i').first()).toBeVisible()
   const view = page.getByLabel('ビュー', { exact: true })
   await view.selectOption('俯瞰')
-  await expect(page.locator('.forests article')).toHaveCount(27)
+  await expect(page.locator('.forests article')).toHaveCount(28)
   await expect(page.locator('.forests')).not.toContainText('%')
   for (const v of ['1.0.0', '1.0.1', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.5.0'])
     await expect(
@@ -34,13 +34,13 @@ test('offline map and local revisions', async ({ page: p }) => {
   await p.getByText('新しい版を保存').click()
   await expect(p.getByText('この版を開く')).toHaveCount(2)
   await p.getByText('この版を開く').first().click()
-  await expect(p.locator('.react-flow__node')).toHaveCount(110)
+  await expect(p.locator('.react-flow__node')).toHaveCount(114)
 })
 
 test('release sequence uses references without task dependencies', () => {
   const { nodes, edges } = JSON.parse(readFileSync('dist/grovescope-history.canvas', 'utf8'))
   let id = 'v2.4.0'
-  for (let v = 5; v <= 12; v++) {
+  for (let v = 5; v <= 13; v++) {
     const edge = edges.find(
       (e: { fromNode: string; label: string }) =>
         e.fromNode === id && ['次版', '次版予定'].includes(e.label),
@@ -84,4 +84,29 @@ test('check off parallel tasks in WBG and reopen a prerequisite', async ({ page:
   await expect(check('gate')).toBeEnabled()
   await p.getByLabel('ビュー', { exact: true }).selectOption('カンバン')
   await expect(p.getByLabel('02 変更履歴を照合 状態')).toHaveValue('completed')
+})
+
+test('record a failure and retry on the graph, then export both attempts', async ({ page: p }) => {
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('リリース点検を試す').click()
+  await p.locator('[data-id="check"] .task-check').check()
+  await p.locator('[data-id="docs"]').click()
+  const open = p.getByRole('button', { name: /実施結果を記録/ })
+  const dialog = p.getByRole('dialog', { name: '実施結果' })
+  for (const result of ['ng', 'ok']) {
+    await open.click()
+    await dialog.getByLabel('判定').selectOption(result)
+    await dialog.getByLabel('実施メモ').fill('確認 ' + result)
+    await dialog.getByText('結果を追加').click()
+    await expect(p.locator('[data-id="gate"] .task-check')).toBeEnabled({
+      enabled: result === 'ok',
+    })
+  }
+  await open.click()
+  await expect(dialog.locator('article')).toHaveCount(2)
+  const download = p.waitForEvent('download')
+  await dialog.getByText(/CSV保存/).click()
+  const csv = readFileSync(await (await download).path(), 'utf8')
+  expect(csv).toContain('確認 ng')
+  expect(csv).toContain('確認 ok')
 })

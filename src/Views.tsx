@@ -1,3 +1,4 @@
+import { lastCheck } from './checks'
 import { useState } from 'react'
 import type { Card, Document } from './canvas/document'
 import { workState, analyze, statuses, title, type Meta, type Task } from './work'
@@ -97,7 +98,7 @@ export function MetaFields({ n, update }: { n: Card; update: (m: Meta) => void }
           type="checkbox"
           checked={!!m.task}
           onChange={(e) => {
-            if (e.target.checked || confirm('この作業の担当・工数・日程を削除しますか？'))
+            if (e.target.checked || confirm('この作業の担当・工数・日程・実施履歴を削除しますか？'))
               update({ task: e.target.checked ? { status: 'todo' } : undefined })
           }}
         />
@@ -250,6 +251,7 @@ export function Views({
                       {n.grovescope?.task?.assignee}　{n.grovescope?.task?.end}
                     </small>
                     <div>{state(n)}</div>
+                    {lastCheck(n) && <small>{lastCheck(n)}</small>}
                     {select(n)}
                   </article>
                 ))}

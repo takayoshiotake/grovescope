@@ -1318,3 +1318,18 @@ dialog.settings section {
 .task-check + b {
   flex: 1;
 }
+
+.checks article {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.checks textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+}
+.checks time {
+  font-size: 12px;
+}
