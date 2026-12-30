@@ -2,6 +2,12 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 
+test('published examples match their source files', () => {
+  for (const file of ['gantt-plan.canvas', 'release-check.canvas']) {
+    expect(readFileSync('dist/' + file)).toEqual(readFileSync('examples/' + file))
+  }
+})
+
 const sourceMap = readFileSync('docs/grovescope-history.canvas')
 const nodeCount = JSON.parse(sourceMap.toString('utf8')).nodes.length
 
