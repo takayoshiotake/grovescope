@@ -1,3 +1,5 @@
+import { neighborhood } from './neighborhood'
+import { relations } from './work'
 import { place, commands } from './place'
 import { Pages, Sheets } from './Pages'
 import { boundaries } from './pages'
@@ -159,7 +161,9 @@ function App() {
   }
   const [wbg, setWbg] = useState(false)
   const [only, setOnly] = useState(false)
-  const scope = wbg && card ? impact(model, card.id) : undefined
+  const [relation, highlight] = useState('')
+  const near = relation && card ? neighborhood(edges, card.id, relation, 1) : undefined
+  const scope = !near && wbg && card ? impact(model, card.id) : undefined
   const tracing = scope && scope.ids.size > 1
   const isolated = tracing && only
   const display = useSettings()
@@ -205,6 +209,7 @@ function App() {
     })
   }
   function clearFilters() {
+    highlight('')
     setFilter(blank)
     setQuery('')
   }
@@ -955,17 +960,21 @@ function App() {
                     className:
                       n.type +
                       (folds.includes(n.id) ? ' folded' : '') +
-                      (tracing
-                        ? scope.before.has(n.id)
-                          ? ' upstream'
-                          : scope.after.has(n.id)
-                            ? ' downstream'
-                            : n === card
-                              ? ''
-                              : ' dim'
-                        : filtering && !resultIds.has(n.id)
-                          ? ' dim'
-                          : ''),
+                      (near
+                        ? near.ids.has(n.id)
+                          ? ' neighbor'
+                          : ' dim'
+                        : tracing
+                          ? scope.before.has(n.id)
+                            ? ' upstream'
+                            : scope.after.has(n.id)
+                              ? ' downstream'
+                              : n === card
+                                ? ''
+                                : ' dim'
+                          : filtering && !resultIds.has(n.id)
+                            ? ' dim'
+                            : ''),
                   })),
                 ]}
                 edges={[
@@ -976,13 +985,17 @@ function App() {
                       !visible(e.fromNode) ||
                       !visible(e.toNode) ||
                       !!(isolated && e.grovescope?.type !== 'depends_on'),
-                    className: tracing
-                      ? scope.ids.has(e.fromNode) &&
-                        scope.ids.has(e.toNode) &&
-                        e.grovescope?.type === 'depends_on'
+                    className: near
+                      ? near.lines.has(e.id)
                         ? 'path-edge'
                         : 'muted-edge'
-                      : '',
+                      : tracing
+                        ? scope.ids.has(e.fromNode) &&
+                          scope.ids.has(e.toNode) &&
+                          e.grovescope?.type === 'depends_on'
+                          ? 'path-edge'
+                          : 'muted-edge'
+                        : '',
                     type: orthogonal ? 'smoothstep' : 'default',
                   })),
                 ]}
@@ -1119,6 +1132,26 @@ function App() {
                   key={card?.id ?? line?.id}
                   tools={
                     <>
+                      {card && (
+                        <label>
+                          関係を強調
+                          <select
+                            value={relation}
+                            onChange={(e) => {
+                              highlight(e.target.value)
+                              setOnly(false)
+                            }}
+                          >
+                            <option value="">解除</option>
+                            <option value="all">すべて</option>
+                            {Object.entries(relations).map(([k, t]) => (
+                              <option key={k} value={k}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                       {selection.length > 0 && (
                         <details>
                           <summary>

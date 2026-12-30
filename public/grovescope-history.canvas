@@ -1446,64 +1446,64 @@
     {
       "id": "plan-highlight",
       "type": "text",
-      "text": "## v2.7 強調表示\n\n計画済み ・ 強調表示",
+      "text": "## v2.7.0 強調表示\n\n実装済み ・ 強調表示",
       "x": 4848,
       "y": 3150,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
-          "ロードマップ",
-          "v2.7"
+          "実装済み",
+          "マイルストーン",
+          "v2.7.0"
         ]
       }
     },
     {
       "id": "plan-highlight-1",
       "type": "text",
-      "text": "## 対象の関係を選択\n\n計画済み ・ v2.7",
+      "text": "## 対象の関係を選択\n\n実装済み ・ v2.7",
       "x": 4516,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.7"
+          "v2.7.0"
         ]
       }
     },
     {
       "id": "plan-highlight-2",
       "type": "text",
-      "text": "## 接続先を強調\n\n計画済み ・ v2.7",
+      "text": "## 接続先を強調\n\n実装済み ・ v2.7",
       "x": 4848,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.7"
+          "v2.7.0"
         ]
       }
     },
     {
       "id": "plan-highlight-3",
       "type": "text",
-      "text": "## 他のノードを淡色化\n\n計画済み ・ v2.7",
+      "text": "## 他のノードを淡色化\n\n実装済み ・ v2.7",
       "x": 5180,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.7"
+          "v2.7.0"
         ]
       }
     },
@@ -2701,7 +2701,7 @@
       "grovescope": {
         "type": "references"
       },
-      "label": "次版予定",
+      "label": "次版",
       "color": "5",
       "toEnd": "arrow"
     },
