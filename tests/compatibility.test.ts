@@ -34,7 +34,7 @@ test('changing a parent preserves foreign fields and node order across save and 
   })
 })
 
-for (const dir of ['docs', 'examples']) {
+for (const dir of ['brain', 'docs', 'examples']) {
   for (const file of readdirSync(dir).filter(name => name.endsWith('.canvas'))) {
     test(dir + '/' + file + ' survives a round trip with all fields intact', () => {
       const text = readFileSync(dir + '/' + file, 'utf8').replace(/^\uFEFF/, '')

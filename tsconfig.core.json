@@ -13,6 +13,7 @@
     "src/work.ts",
     "src/editing.ts",
     "src/impact.ts",
+    "src/knowledge.ts",
     "src/neighborhood.ts",
     "src/pages.ts",
     "src/snap.ts",
