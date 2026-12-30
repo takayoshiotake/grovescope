@@ -53,6 +53,14 @@ npm run dev
 `npm run build` で型検査後、単体で開ける `dist/index.html` を生成します。
 GitHub Actions は main と feat/** へのプッシュ時、および main 向けの PR でテストとビルドを行います。Pages は main へのプッシュで検証が成功したときだけ更新します。
 
+## 開発用ワークスペース
+
+「ワークスペース」で `docs/` を開くと、[開発マップ](docs/grovescope-history.canvas)を編集できます。変更を Git に含めるには「読み書きで開く」で直接保存するか、ダウンロードしたファイルで原本を更新してください。
+
+- [ロードマップ](docs/roadmap.md)に計画と検証条件、[アイディア](docs/ideas.md)に採用前の検討内容を記録します。
+- 開発マップはビルド時に単体版へ埋め込み、同じ内容を `dist/grovescope-history.canvas` に出力します。
+- `public/` にはガントとリリース点検の操作サンプルを置きます。
+
 ## ドキュメント
 
 - [基本方針](docs/concept.md) — 森のコンセプト、WBG、設計原則
