@@ -1,10 +1,11 @@
+import { Issues } from './Issues'
 import { lastCheck } from './checks'
 import { useState } from 'react'
 import type { Card, Document } from './canvas/document'
 import { workState, analyze, statuses, title, type Meta, type Task } from './work'
 import { Preview } from './graph'
 
-export const views = ['グラフ', '文書', 'アウトライン', 'WBS', 'カンバン', '一覧', 'ガント', '俯瞰']
+export const views = ['グラフ', '文書', 'アウトライン', 'WBS', 'カンバン', '要確認', '一覧', 'ガント', '俯瞰']
 export function TaskFields({ task, change }: { task: Task; change: (v: Task) => void }) {
   return (
     <div className="ends">
@@ -146,6 +147,7 @@ export function Views({
         {emptyMessage}
       </p>
     )
+  if (view === '要確認') return <Issues model={model} cards={tasks.map(({ n }) => n)} open={open} />
   if (!tasks.length && view === 'ガント')
     return (
       <p className="notice" role="status">

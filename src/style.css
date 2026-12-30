@@ -1333,3 +1333,35 @@ dialog.settings section {
 .checks time {
   font-size: 12px;
 }
+
+.issues {
+  max-width: 920px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.issues button {
+  white-space: normal;
+  max-width: 100%;
+  text-align: left;
+}
+.issue-filters, .issue-flags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.issue-filters button[aria-pressed='true'] {
+  background: #16664c;
+  color: white;
+}
+.issue-flags b {
+  font-size: 12px;
+  background: var(--soft);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.issue-flags [data-reason='期限超過'], .issue-flags [data-reason='前回NG'] {
+  color: #922d20;
+  background: #fee9df;
+}
