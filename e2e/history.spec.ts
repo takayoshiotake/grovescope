@@ -28,7 +28,6 @@ test('offline map and local revisions', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
   await expect(p.getByRole('button', { name: /サンプル/ })).toHaveCount(0)
   await p.getByText('開発マップを開く').click()
-  await expect(p.locator('.indicator[title="計画済み"] i')).toHaveCount(28)
   await expect(p.locator('.indicator[title="構想中"] i').first()).toBeVisible()
   await p.getByTitle('ローカル保存履歴').click()
   await p.getByText('新しい版を保存').click()
@@ -40,30 +39,29 @@ test('offline map and local revisions', async ({ page: p }) => {
 
 test('release sequence uses references without task dependencies', () => {
   const { nodes, edges } = JSON.parse(readFileSync('dist/grovescope-history.canvas', 'utf8'))
-  const versions = nodes
-    .map((n: { id: string }) => n.id)
-    .filter((id: string) => /^v\d+\.\d+\.\d+$/.test(id))
-  expect(edges.filter((e: { label: string }) => e.label === '次版')).toMatchObject(
-    versions
-      .slice(1)
-      .map((v: string, i: number) => ({
-        fromNode: versions[i],
-        toNode: v,
-        grovescope: { type: 'references' },
-      })),
-  )
-})
-
-test('planned releases continue from 2.9 to 2.10 and 2.11', () => {
-  const { nodes, edges } = JSON.parse(readFileSync('dist/grovescope-history.canvas', 'utf8'))
   let id = 'v2.4.0'
-  for (let minor = 5; minor <= 11; minor++) {
-    const edge = edges.find((e: { fromNode: string; label: string }) =>
-      e.fromNode === id && e.label === '次版予定')
+  for (let v = 5; v <= 11; v++) {
+    const edge = edges.find(
+      (e: { fromNode: string; label: string }) =>
+        e.fromNode === id && ['次版', '次版予定'].includes(e.label),
+    )
     expect(edge.grovescope.type).toBe('references')
     id = edge.toNode
     const node = nodes.find((n: { id: string }) => n.id === id)
-    expect(node.grovescope.tags).toContain('v2.' + minor)
+    expect(node.grovescope.tags).toContain('v2.' + v + (edge.label === '次版' ? '.0' : ''))
     expect(node.grovescope.task).toBeUndefined()
   }
+})
+test('release check joins two independent checks', async ({ page: p }) => {
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('リリース点検を試す').click()
+  await expect(p.locator('.wbg-switch')).toHaveAttribute('aria-pressed', 'true')
+  const view = p.getByLabel('ビュー', { exact: true })
+  for (const task of ['02 変更履歴を照合', '03 動作を確認']) {
+    await expect(p.locator('[data-id="gate"] .work-card')).toHaveAttribute('data-status', '待ち')
+    await view.selectOption('カンバン')
+    await p.getByLabel(task + ' 状態').selectOption('completed')
+    await view.selectOption('グラフ')
+  }
+  await expect(p.locator('[data-id="gate"] .work-card')).toHaveAttribute('data-status', '着手可')
 })

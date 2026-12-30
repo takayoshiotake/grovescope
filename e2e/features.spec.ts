@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+test.beforeEach(async ({ page: p }) => {
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('リリース点検を試す').click()
+})
+test('export a page and delete it without deleting cards', async ({ page: p }) => {
+  await p.getByTitle('ページと出力').click()
+  const d = p.getByRole('dialog')
+  await d.getByText('ページ追加').click()
+  await d.getByLabel('用紙').selectOption('A4')
+  await d.getByText('ページを適用').click()
+  for (const type of ['SVG', 'PNG']) {
+    const download = p.waitForEvent('download')
+    await d.getByText(type, { exact: true }).click()
+    expect((await download).suggestedFilename()).toContain(type.toLowerCase())
+  }
+  await d.getByText('削除', { exact: true }).click()
+  await p.keyboard.press('Escape')
+  await expect(p.locator('.react-flow__node')).toHaveCount(7)
+})

@@ -1318,64 +1318,64 @@
     {
       "id": "plan-pages",
       "type": "text",
-      "text": "## v2.5 ページと出力\n\n計画済み ・ ページと出力",
+      "text": "## v2.5.0 ページと出力\n\n実装済み ・ ページと出力",
       "x": 3398,
       "y": 2570,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
-          "ロードマップ",
-          "v2.5"
+          "実装済み",
+          "マイルストーン",
+          "v2.5.0"
         ]
       }
     },
     {
       "id": "plan-pages-1",
       "type": "text",
-      "text": "## 用紙サイズ・向き・余白・縮尺\n\n計画済み ・ v2.5",
+      "text": "## 用紙サイズ・向き・余白・縮尺\n\n実装済み ・ v2.5",
       "x": 3066,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.5"
+          "v2.5.0"
         ]
       }
     },
     {
       "id": "plan-pages-2",
       "type": "text",
-      "text": "## 複数ページ・固定・境界吸着\n\n計画済み ・ v2.5",
+      "text": "## 複数ページ・固定・境界吸着\n\n実装済み ・ v2.5",
       "x": 3398,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.5"
+          "v2.5.0"
         ]
       }
     },
     {
       "id": "plan-pages-3",
       "type": "text",
-      "text": "## 印刷・PDF・PNG・SVG\n\n計画済み ・ v2.5",
+      "text": "## 印刷・PDF・PNG・SVG\n\n実装済み ・ v2.5",
       "x": 3730,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.5"
+          "v2.5.0"
         ]
       }
     },
@@ -2585,7 +2585,7 @@
       "grovescope": {
         "type": "references"
       },
-      "label": "次版予定",
+      "label": "次版",
       "color": "5",
       "toEnd": "arrow"
     },
