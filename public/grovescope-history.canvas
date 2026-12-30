@@ -1826,6 +1826,70 @@
           "v2.12.0"
         ]
       }
+    },
+    {
+      "id": "results",
+      "type": "text",
+      "text": "## v2.13.0 実施結果と履歴\n\n実装済み ・ v2.13.0",
+      "x": 498,
+      "y": 4650,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.13.0"
+        ]
+      }
+    },
+    {
+      "id": "results-1",
+      "type": "text",
+      "text": "## 判定とメモの記録\n\n実装済み ・ v2.13.0",
+      "x": 166,
+      "y": 4860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.13.0"
+        ]
+      }
+    },
+    {
+      "id": "results-2",
+      "type": "text",
+      "text": "## 再試行と依存判定\n\n実装済み ・ v2.13.0",
+      "x": 498,
+      "y": 4860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.13.0"
+        ]
+      }
+    },
+    {
+      "id": "results-3",
+      "type": "text",
+      "text": "## 実施履歴のCSV出力\n\n実装済み ・ v2.13.0",
+      "x": 830,
+      "y": 4860,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.13.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -2975,6 +3039,49 @@
       "id": "future7",
       "fromNode": "plan-overlay",
       "toNode": "checkflow",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eresults-1",
+      "fromNode": "results",
+      "toNode": "results-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eresults-2",
+      "fromNode": "results",
+      "toNode": "results-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eresults-3",
+      "fromNode": "results",
+      "toNode": "results-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-results",
+      "fromNode": "checkflow",
+      "toNode": "results",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {

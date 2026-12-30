@@ -1,3 +1,4 @@
+import { lastCheck } from './checks'
 import { Asset } from './Assets'
 import { Styles, Tags } from './Tags'
 import { type workSummary, title, kind, relations, statuses } from './work'
@@ -52,6 +53,7 @@ export function WorkCard({ n, info, toggle }: { n: Card; info: NonNullable<Summa
         <span>{info.status}</span>
       </div>
       <div className="chips">
+        {lastCheck(n) && <small>{lastCheck(n)}</small>}
         <Tags n={n} />
       </div>
       <progress max={100} value={info.progress} aria-label={name + ' 進捗'} />
