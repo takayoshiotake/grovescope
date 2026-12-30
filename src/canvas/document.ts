@@ -50,11 +50,11 @@ const schema = z.looseObject({
       holidays: z.array(z.iso.date()).optional(),
       views: z
         .array(
-          z.object({
+          z.looseObject({
             name: z.string(),
-            viewport: z.object({ x: z.number(), y: z.number(), zoom: z.number().positive() }),
+            viewport: z.looseObject({ x: z.number(), y: z.number(), zoom: z.number().positive() }),
             area: z
-              .object({ center: z.string(), depth: z.int().min(1).max(100), relation: z.string() })
+              .looseObject({ center: z.string(), depth: z.int().min(1).max(100), relation: z.string() })
               .optional(),
             folds: z.array(z.string()),
           }),
