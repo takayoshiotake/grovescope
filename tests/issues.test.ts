@@ -27,3 +27,21 @@ test('local due dates, overlapping issues and completed work', () => {
   docs.task.status = 'completed'
   assert.equal(issues(analyze(doc), [byId.get('docs')!], today).length, 0)
 })
+
+test('schedule warnings respect leap dates, same-day handoffs and missing dates', () => {
+  const doc = read(readFileSync('public/release-check.canvas', 'utf8'))
+  const model = analyze(doc)
+  const gate = model.byId.get('gate')!
+  gate.grovescope!.task!.start = '2028-02-28'
+  const check = model.byId.get('check')!.grovescope!.task!
+  const docs = model.byId.get('docs')!.grovescope!.task!
+  docs.end = '2028-02-28'
+  const conflicts = () => issues(analyze(doc), [gate], '2028-01-01')[0].conflicts
+  assert.deepEqual(conflicts(), [])
+  check.end = '2028-03-01'
+  const before = JSON.stringify(doc)
+  assert.equal(conflicts()[0].days, 2)
+  assert.equal(JSON.stringify(doc), before)
+  check.status = 'completed'
+  assert.deepEqual(conflicts(), [])
+})

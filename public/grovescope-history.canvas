@@ -2018,6 +2018,70 @@
           "v2.15.0"
         ]
       }
+    },
+    {
+      "id": "schedule",
+      "type": "text",
+      "text": "## v2.16.0 日程の確認\n\n実装済み ・ v2.16.0",
+      "x": 498,
+      "y": 6030,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.16.0"
+        ]
+      }
+    },
+    {
+      "id": "schedule-1",
+      "type": "text",
+      "text": "## 依存作業の予定重複を検出\n\n実装済み ・ v2.16.0",
+      "x": 166,
+      "y": 6240,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.16.0"
+        ]
+      }
+    },
+    {
+      "id": "schedule-2",
+      "type": "text",
+      "text": "## 開始と終了の日数差を表示\n\n実装済み ・ v2.16.0",
+      "x": 498,
+      "y": 6240,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.16.0"
+        ]
+      }
+    },
+    {
+      "id": "schedule-3",
+      "type": "text",
+      "text": "## 後続への影響を確認\n\n実装済み ・ v2.16.0",
+      "x": 830,
+      "y": 6240,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.16.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -3296,6 +3360,49 @@
       "id": "next-issues",
       "fromNode": "runs",
       "toNode": "issues",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eschedule-1",
+      "fromNode": "schedule",
+      "toNode": "schedule-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eschedule-2",
+      "fromNode": "schedule",
+      "toNode": "schedule-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eschedule-3",
+      "fromNode": "schedule",
+      "toNode": "schedule-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-schedule",
+      "fromNode": "issues",
+      "toNode": "schedule",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {
