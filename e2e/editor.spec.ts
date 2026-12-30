@@ -324,6 +324,13 @@ for (const width of [320, 390, 1280, 1363]) {
       page.getByLabel('ビュー', { exact: true }),
       page.getByTitle('ブックマークを管理'),
     ]) await expect(control).toBeInViewport({ ratio: 0.99 })
+    if (width <= 390) {
+      const targets = page.locator('header > button:visible, nav > button:visible, .commands > button:visible')
+      for (const button of await targets.all()) {
+        const box = (await button.boundingBox())!
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      }
+    }
     const buttons = page.locator('header button:visible, .tools button:visible, nav button:visible')
     const count = await buttons.count()
     console.log('initial commands', width, count)

@@ -100,3 +100,15 @@ test('secondary commands close with Escape and restore keyboard focus', async ({
   await page.getByRole('searchbox').click()
   await expect(page.getByTitle('表示履歴を戻る')).toBeHidden()
 })
+
+test('file commands follow their trigger when the viewport shrinks', async ({ page }) => {
+  await page.setViewportSize({ width: 1363, height: 936 })
+  await page.getByTitle('ファイル操作').click()
+  await page.setViewportSize({ width: 320, height: 480 })
+  const raw = page.getByTitle('Raw JSON')
+  await expect(raw).toBeInViewport({ ratio: 0.99 })
+  await raw.click()
+  await expect(page.locator('dialog textarea')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTitle('ファイル操作')).toBeFocused()
+})
