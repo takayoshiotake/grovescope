@@ -1297,3 +1297,24 @@ dialog.settings section {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
+
+.react-flow__node .work-card[data-status='着手可'] {
+  border: 2px solid #23996c;
+  border-top-width: 4px;
+  background: color-mix(in srgb, #26ac77 10%, var(--surface));
+}
+.work-head .task-check {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  accent-color: #158160;
+  cursor: pointer;
+}
+.work-head .task-check:disabled {
+  cursor: not-allowed;
+}
+.task-check + b {
+  flex: 1;
+}
