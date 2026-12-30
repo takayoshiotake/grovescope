@@ -1159,14 +1159,14 @@ function App() {
                 <button title="表示履歴を進む" onClick={() => moveHistory(1)}>
                   ›
                 </button>
-                <button title="表示範囲を管理" onClick={() => dialogViews.current?.showModal()}>
-                  範囲
+                <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
+                  ブックマーク
                 </button>
                 <dialog ref={dialogViews}>
-                  <h3>表示範囲</h3>
+                  <h3>ブックマーク</h3>
                   <input
-                    aria-label="範囲名"
-                    placeholder="範囲名"
+                    aria-label="ブックマーク名"
+                    placeholder="ブックマーク名"
                     value={viewName}
                     onChange={(e) => setViewName(e.target.value)}
                   />
@@ -1178,7 +1178,7 @@ function App() {
                       dialogViews.current?.close()
                     }}
                   >
-                    範囲を保存
+                    ブックマークを保存
                   </button>
                   {views.map((v, i) => (
                     <p key={i}>
