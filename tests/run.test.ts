@@ -5,7 +5,7 @@ import { read, write } from '../src/canvas/document.ts'
 import { newRun } from '../src/run.ts'
 
 test('run copy resets only execution fields and respects ownership and dates', () => {
-  const original = read(readFileSync('public/release-check.canvas', 'utf8'))
+  const original = read(readFileSync('examples/release-check.canvas', 'utf8'))
   const task = original.nodes![0].grovescope!.task!
   const date = '2026-12-30'
   Object.assign(task, {

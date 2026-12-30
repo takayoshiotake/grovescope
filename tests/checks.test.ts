@@ -5,7 +5,7 @@ import { read, write } from '../src/canvas/document.ts'
 import { analyze } from '../src/work.ts'
 import { checkCsv, record } from '../src/checks.ts'
 
-const fixture = () => read(readFileSync('public/release-check.canvas', 'utf8'))
+const fixture = () => read(readFileSync('examples/release-check.canvas', 'utf8'))
 test('failed attempt blocks join until retry, skipped counts and records survive reload', () => {
   const doc = fixture()
   const { byId } = analyze(doc)
