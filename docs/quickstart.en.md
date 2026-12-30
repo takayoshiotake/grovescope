@@ -13,3 +13,9 @@ The [sample file](../public/release-check.canvas) works offline with the built H
 ## Review schedule conflicts
 
 Set a prerequisite's planned finish (**予定終了**) later than its successor's planned start (**予定開始**). In **要確認**, choose **予定の重複** and expand **後続への影響を確認** to inspect downstream tasks. Same-day handoffs are allowed. Dates stay unchanged.
+
+## Plan in the Gantt chart
+
+Select **ガントを試す** to open the [example schedule](../public/gantt-plan.canvas). Choose **結合試験** (integration test). Its start precedes the end of a prerequisite by one day. Use the date adjustment button, then **予定を反映** (apply). The release stays on January 14.
+
+Drag an empty row to schedule work. Drag a bar to move it or its ends to resize it. Drag the circle to a successor row to add a dependency. Use the task name to edit dates and prerequisites with the keyboard. Gantt arrows run from prerequisite to successor. The underlying Canvas keeps its original dependency direction and node positions.

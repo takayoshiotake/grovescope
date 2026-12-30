@@ -32,6 +32,7 @@ export const metadata = z.looseObject({
       assignee: z.string().optional(),
       priority: z.string().optional(),
       milestone: z.string().optional(),
+      isMilestone: z.boolean().optional(),
       start: date,
       end: date,
       actualStart: date,
