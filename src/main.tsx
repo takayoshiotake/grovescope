@@ -1,3 +1,4 @@
+import { place, commands } from './place'
 import { Pages, Sheets } from './Pages'
 import { boundaries } from './pages'
 declare const __CHECK__: string
@@ -219,6 +220,16 @@ function App() {
   }, [dirty, doc, name, recover])
   function modify(next: Document) {
     try {
+      if (next.nodes)
+        next = {
+          ...next,
+          nodes: next.nodes.map((n) => {
+            const old = byId.get(n.id)
+            return old?.grovescope?.locked
+              ? { ...n, x: old.x, y: old.y, width: old.width, height: old.height }
+              : n
+          }),
+        }
       read(write(next))
       edit(() => next)
       setError('')
@@ -532,7 +543,10 @@ function App() {
       )
     } else if (action) mark([])
     if (cards.some((n) => next.get(n.id) !== n))
-      edit((d) => ({ ...d, nodes: [...next.values()] }), 'drag')
+      edit(
+        (d) => ({ ...d, nodes: cards.map((n) => (n.grovescope?.locked ? n : next.get(n.id)!)) }),
+        'drag',
+      )
   }
   function step(redo = false) {
     history.step(redo)
@@ -572,6 +586,29 @@ function App() {
       ) {
         e.preventDefault()
         branch(k === 'enter')
+        return
+      }
+      if (
+        graph &&
+        !mod &&
+        selection.length &&
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) &&
+        !(e.target instanceof HTMLElement && e.target.closest('aside,button'))
+      ) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        const step = e.shiftKey ? 10 : 1
+        modify(
+          place(
+            doc,
+            selection,
+            {
+              dx: e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0,
+              dy: e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0,
+            },
+            followers,
+          ),
+        )
         return
       }
       if (!graph && (!mod || !['z', 'y', 'o'].includes(k))) return
@@ -616,11 +653,11 @@ function App() {
         pasteNodes()
       }
     }
-    window.addEventListener('keydown', keys)
+    window.addEventListener('keydown', keys, true)
     window.addEventListener('beforeunload', before)
     window.addEventListener('pointerup', history.finish)
     return () => {
-      window.removeEventListener('keydown', keys)
+      window.removeEventListener('keydown', keys, true)
       window.removeEventListener('beforeunload', before)
       window.removeEventListener('pointerup', history.finish)
     }
@@ -1082,7 +1119,31 @@ function App() {
                   key={card?.id ?? line?.id}
                   tools={
                     <>
-                      {card && <GeometryFields card={card} apply={(b) => setGeometry(card, b)} />}
+                      {selection.length > 0 && (
+                        <details>
+                          <summary>
+                            配置と固定{card?.grovescope?.locked ? '（固定中）' : ''}
+                          </summary>
+                          <small>固定中または最初に選んだノードが基準です。</small>
+                          <div className="geometry-fields">
+                            {commands.map((op, i) => (
+                              <button
+                                key={op}
+                                style={{ gridColumn: 'auto' }}
+                                disabled={
+                                  selection.length < (i >= 10 ? 1 : i === 6 || i === 7 ? 3 : 2)
+                                }
+                                onClick={() => modify(place(doc, selection, op, followers))}
+                              >
+                                {op}
+                              </button>
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                      {card && !card.grovescope?.locked && (
+                        <GeometryFields card={card} apply={(b) => setGeometry(card, b)} />
+                      )}
                       {card && (
                         <details>
                           <summary>階層と配置</summary>
