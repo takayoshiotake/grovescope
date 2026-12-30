@@ -17,11 +17,12 @@ export function githubFolder(input: string) {
   return { root, listing: root + '/contents' + (folder ? '/' + folder : '') + query }
 }
 
-async function request(url: string, signal: AbortSignal, raw = false, account = false) {
+async function request(url: string, signal: AbortSignal, raw = false, account = false, optional = false) {
   const response = await fetch(account ? '/api' + new URL(url).pathname + new URL(url).search : url, {
     signal, credentials: account ? 'same-origin' : 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
     headers: { ...(account ? { 'X-Grovescope': '1' } : {}), Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
   })
+  if (optional && response.status === 404) return response
   if (response.status === 401) throw Error('GitHubに再ログインしてください')
   if (response.status === 403 || response.status === 429)
     throw Error('GitHub のアクセス制限です。時間をおいて再試行してください。')
@@ -54,8 +55,10 @@ export async function githubFiles(input: string, signal: AbortSignal, account = 
 
 export const companion = location.origin === 'http://127.0.0.1:4174'
 export type Repo = { full_name: string; default_branch: string }
-export async function githubData(route: string, account: boolean, signal: AbortSignal) {
-  return (await request('https://api.github.com' + route, signal, false, account)).json()
+export async function githubData(route: string, account: boolean, signal: AbortSignal, optional = false) {
+  const response = await request('https://api.github.com' + route, signal, false, account, optional)
+  if (optional && response.status === 404) return null
+  return response.json()
 }
 
 export async function repositories(owner: string, account: boolean, signal: AbortSignal) {

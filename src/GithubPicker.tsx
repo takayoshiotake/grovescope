@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { companion, githubData, remember, repositories, workspacePath, type Repo } from './github'
 
+function decodeConfig(content: string) {
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content), c => c.charCodeAt(0))))
+}
+
 function stored(key: string): string[] {
   try {
     const data = JSON.parse(localStorage.getItem('grovescope.' + key) || '[]')
@@ -13,6 +17,9 @@ export function GithubPicker({ open, disabled }: {
   disabled: boolean
 }) {
   const [owner, setOwner] = useState('')
+  const [found, setFound] = useState<{ name: string; url: string; file: string }[]>([])
+  const [scanned, setScanned] = useState(0)
+  const [filter, setFilter] = useState('')
   const [repos, setRepos] = useState<Repo[]>([])
   const [repo, setRepo] = useState('')
   const [branches, setBranches] = useState<string[]>([])
@@ -40,13 +47,34 @@ export function GithubPicker({ open, disabled }: {
     catch (e) { if (!task.signal.aborted) setMessage(String(e)) }
     finally { job.current = null; setBusy(false) }
   }
+  async function discover(rows: Repo[], start: number, signal: AbortSignal) {
+    for (const row of rows.slice(start, start + 10)) {
+      const root = '/repos/' + row.full_name + '/contents/.grovescope/workspace.json'
+      const data = await githubData(root + '?ref=' + encodeURIComponent(row.default_branch), true, signal, true)
+      if (data) {
+        try {
+          const config = decodeConfig(data.content)
+          const parts = workspacePath(config)
+          const file = parts.pop()!
+          const url = address(row.full_name, row.default_branch, parts)
+          const name = typeof config.name === 'string' ? config.name : file
+          setFound(prev => [...prev, {name: name + ' · ' + row.full_name, url, file}])
+        } catch { /* Malformed manifests remain accessible via the repository picker. */ }
+      }
+      setScanned(n => n + 1)
+    }
+  }
   function search(mine: boolean) {
     void run(async signal => {
+      setFound([])
+      setFilter('')
+      setScanned(0)
       setAccount(mine)
       setRepo('')
       setRepos([])
       const rows = await repositories(owner.trim(), mine, signal)
       setRepos(rows.sort((a, b) => a.full_name.localeCompare(b.full_name)))
+      if (mine) await discover(rows, 0, signal)
       if (!rows.length) setMessage(mine ? 'GitHub App のインストール先を確認してください' : '公開リポジトリがありません')
     })
   }
@@ -76,7 +104,7 @@ export function GithubPicker({ open, disabled }: {
     const { rows } = await list(parts)
     if (!detect || !rows.some(x => x.name === '.grovescope' && x.type === 'dir')) return
     const config = await githubData(route + '/.grovescope/workspace.json' + query, account, signal)
-    const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(config.content), c => c.charCodeAt(0))))
+    const data = decodeConfig(config.content)
     const target = workspacePath(data)
     const file = target.pop()!
     const { names } = await list(target)
@@ -106,9 +134,16 @@ export function GithubPicker({ open, disabled }: {
       <button onClick={() => search(true)}>連携済みの個人・組織リポジトリ</button>
       <button onClick={async () => {
         const response = await fetch('/logout', { method: 'POST', headers: { 'X-Grovescope': '1' } })
-        setRepo(''); setRepos([]); setAccount(false)
+        setRepo(''); setRepos([]); setFound([]); setAccount(false)
         setMessage(response.ok || response.status === 401 ? 'ログアウトしました。開いたデータは手元に残ります。' : 'ログアウトできませんでした')
       }}>ログアウト</button>
+    </>}
+    {account && repos.length > 0 && <>
+      <small>設定を確認したリポジトリ {scanned} / {repos.length} 件</small>
+      {found.length > 0 && <input aria-label="ワークスペースを検索" placeholder="名前で絞り込む" value={filter} onChange={e => setFilter(e.target.value)} />}
+      {found.filter(x => x.name.toLowerCase().includes(filter.toLowerCase())).map(x =>
+        <button key={x.url} onClick={() => open(x.url, true, x.file)}>{x.name}</button>)}
+      {scanned < repos.length && <button onClick={() => run(s => discover(repos, scanned, s))}>次の10件を確認</button>}
     </>}
     {saved.length > 0 && <>
       <small>お気に入り・最近開いた公開フォルダ</small>

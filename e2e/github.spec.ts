@@ -80,3 +80,30 @@ test('select a repository, detect its default Canvas and reopen from history', a
   await page.getByText('example/project/tree/main/docs', {exact:true}).click()
   await expect(page.locator('.layers')).not.toBeVisible()
 })
+
+test('authorized workspaces open from a manifest without storing private locations', async ({page}) => {
+  const local = 'http://127.0.0.1:4174'
+  const routes: Record<string,unknown> = {
+    '/api/user/installations': {installations:[{id:7}]},
+    '/api/user/installations/7/repositories': {repositories:[
+      {full_name:'org/empty',default_branch:'main'},
+      {full_name:'org/private',default_branch:'main'}
+    ]},
+    '/api/repos/org/private/contents/.grovescope/workspace.json': {
+      content: Buffer.from(JSON.stringify({version:1,name:'開発',defaultCanvas:'docs/map.canvas'})).toString('base64')
+    },
+    '/api/repos/org/private/contents/docs': [{name:'map.canvas',type:'file',size:120,sha:'a'.repeat(40)}],
+    ['/api/repos/org/private/git/blobs/'+'a'.repeat(40)]: {nodes:[{type:'text',text:'plan',id:'one',x:0,y:0,width:240,height:120}],edges:[]}
+  }
+  await page.route(local+'/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/') return route.fulfill({path:'dist/index.html',contentType:'text/html'})
+    if (!routes[path]) return route.fulfill({status:404})
+    expect(route.request().headers()['x-grovescope']).toBe('1')
+    return route.fulfill({json:routes[path]})
+  })
+  await page.goto(local+'/?account=1')
+  await page.getByText('開発 · org/private').click()
+  await expect(page.locator('.react-flow__node')).toHaveCount(1)
+  expect(await page.evaluate(() => localStorage.getItem('grovescope.recent'))).toBeNull()
+})
