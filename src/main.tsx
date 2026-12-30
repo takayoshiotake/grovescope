@@ -162,6 +162,14 @@ function App() {
   const [wbg, setWbg] = useState(false)
   const [only, setOnly] = useState(false)
   const [relation, highlight] = useState('')
+  const [area, setArea] = useState<{ center: string; depth: number; relation: string }>()
+  const subset = useMemo(
+    () =>
+      area && model.byId.has(area.center)
+        ? neighborhood(edges, area.center, area.relation, area.depth)
+        : undefined,
+    [area, model],
+  )
   const near = relation && card ? neighborhood(edges, card.id, relation, 1) : undefined
   const scope = !near && wbg && card ? impact(model, card.id) : undefined
   const tracing = scope && scope.ids.size > 1
@@ -192,7 +200,13 @@ function App() {
   const results = filtering ? cards.filter((n) => matches(n, query, filter, model)) : cards
   const resultIds = new Set(results.map((n) => n.id))
   const visible = (id: string) =>
-    isolated ? scope.ids.has(id) : filter.ready ? resultIds.has(id) : !hidden.has(id)
+    subset
+      ? subset.ids.has(id)
+      : isolated
+        ? scope.ids.has(id)
+        : filter.ready
+          ? resultIds.has(id)
+          : !hidden.has(id)
   function fitVisible() {
     requestAnimationFrame(() => {
       const panel = board.current?.querySelector('aside')
@@ -209,6 +223,7 @@ function App() {
     })
   }
   function clearFilters() {
+    setArea(undefined)
     highlight('')
     setFilter(blank)
     setQuery('')
@@ -1085,6 +1100,17 @@ function App() {
                   selected={cards.filter((n) => selection.includes(n.id))}
                   apply={modify}
                 />
+                {area && (
+                  <button
+                    onClick={() => {
+                      setArea(undefined)
+                      highlight('')
+                      fitVisible()
+                    }}
+                  >
+                    全体に戻る
+                  </button>
+                )}
                 <GuideMenu {...guideProps} />
                 {(Object.keys(icons) as Card['type'][]).map((t) => {
                   const Icon = icons[t]
@@ -1139,6 +1165,10 @@ function App() {
                             value={relation}
                             onChange={(e) => {
                               highlight(e.target.value)
+                              if (area && card.id === area.center) {
+                                setArea({ ...area, relation: e.target.value || 'all' })
+                                fitVisible()
+                              }
                               setOnly(false)
                             }}
                           >
@@ -1147,6 +1177,32 @@ function App() {
                             {Object.entries(relations).map(([k, t]) => (
                               <option key={k} value={k}>
                                 {t}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {card && (
+                        <label>
+                          展開深度
+                          <select
+                            value={area?.center === card.id ? area.depth : 0}
+                            onChange={(e) => {
+                              const depth = Number(e.target.value)
+                              setArea(
+                                depth
+                                  ? { center: card.id, depth, relation: relation || 'all' }
+                                  : undefined,
+                              )
+                              setOnly(false)
+                              setFolds([])
+                              fitVisible()
+                            }}
+                          >
+                            <option value={0}>全体</option>
+                            {[1, 2, 3, 4, 5, 10].map((i) => (
+                              <option key={i} value={i}>
+                                {i}段
                               </option>
                             ))}
                           </select>

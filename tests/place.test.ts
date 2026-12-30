@@ -19,3 +19,9 @@ test('equal gaps, anchor and lock', () => {
   assert.deepEqual(run('右揃え'), [400, 400, 400])
   assert.deepEqual(run({ dx: 1, dy: 0 }), [1, 111, 400])
 })
+import { neighborhood } from '../src/neighborhood.ts'
+test('limit expansion in cycles', () => {
+  const edges = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, fromNode: id, toNode: 'bcda'[i] }))
+  assert.equal(neighborhood(edges, 'a', 'all', 1).ids.size, 3)
+  assert.equal(neighborhood(edges, 'a', 'all', 10).ids.size, 4)
+})
