@@ -1,0 +1,384 @@
+{
+  "nodes": [
+    {
+      "id": "choice",
+      "type": "text",
+      "text": "## 利用者が後から選び直せる\n\n取り込んだデータを手元で編集し、別の環境でも開き直せるようにする。入口から保存後までを一続きで確認する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/AGENTS.md)",
+      "x": 0,
+      "y": 0,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "外部連携"
+        ]
+      }
+    },
+    {
+      "id": "offline",
+      "type": "text",
+      "text": "## 接続を切っても作業を続けられる\n\n単独のメモから始められる。基本の編集・保存にアカウントや専用サーバーを要求しない。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/concept.md)",
+      "x": 450,
+      "y": 0,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "外部連携"
+        ]
+      }
+    },
+    {
+      "id": "github",
+      "type": "text",
+      "text": "## GitHub 連携は公開 URL から\n\n公開フォルダの取得を採用。認証用サーバーや秘密情報の運用が必要な GitHub App 案は見送った。非公開の資料はローカルで開く。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/brain/decisions/github.md)",
+      "x": 900,
+      "y": 0,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "外部連携"
+        ]
+      }
+    },
+    {
+      "id": "service",
+      "type": "text",
+      "text": "## 誰が連携を維持するか\n\n次の提案では権限、保守担当、停止時の動作、データの持ち出し方を明示する。基本機能が独立して動く場合に再検討する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/AGENTS.md)",
+      "x": 1350,
+      "y": 0,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "constraint",
+          "外部連携"
+        ]
+      }
+    },
+    {
+      "id": "portable",
+      "type": "text",
+      "text": "## 編集していない情報を守る\n\nテキスト、ファイル、リンク、グループを往復できるようにする。ノードの種類と作業上の役割を分ける。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/architecture.md)",
+      "x": 0,
+      "y": 380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "互換性"
+        ]
+      }
+    },
+    {
+      "id": "nested",
+      "type": "text",
+      "text": "## 深い階層で未知の値が消えた\n\n表示位置、展開範囲、別 Canvas へのリンクを検証する際に未知のキーが落ちていた。保存対象の各階層で保持する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/brain/lessons/canvas.md)",
+      "x": 450,
+      "y": 380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "lesson",
+          "互換性"
+        ]
+      }
+    },
+    {
+      "id": "roundtrip",
+      "type": "text",
+      "text": "## 保存後の差分を確かめる\n\n親の付け替え後にファイルを開き直し、対象の線以外に変更がないか比較する。既知の不正な値や壊れた参照は拒否する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/tests/compatibility.test.ts)",
+      "x": 900,
+      "y": 380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "互換性"
+        ]
+      }
+    },
+    {
+      "id": "attachments",
+      "type": "text",
+      "text": "## 通常ノードに複数の添付資料\n\n検討中。標準のファイルノードも維持する。他のエディタで開いた際の見え方と再保存後の情報保持を確認してから採否を決める。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/design.md)",
+      "x": 1350,
+      "y": 380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "idea",
+          "互換性"
+        ]
+      }
+    },
+    {
+      "id": "verify",
+      "type": "text",
+      "text": "## 失敗を次の検査に変える\n\n原因を切り分けてから、再発を検出できる最小の入力と期待値を残す。再実行だけで解決扱いにしない。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/testing.md)",
+      "x": 0,
+      "y": 760,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "検証"
+        ]
+      }
+    },
+    {
+      "id": "timing",
+      "type": "text",
+      "text": "## 配置や書き込みの終了を待つ\n\n初期配置の途中で選択範囲を測定したり、書き込み中にファイルを読むと結果が揺れる。操作の完了を観測する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/brain/lessons/verification.md)",
+      "x": 450,
+      "y": 760,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "lesson",
+          "検証"
+        ]
+      }
+    },
+    {
+      "id": "count",
+      "type": "text",
+      "text": "## 原本が増えても期待値が固定だった\n\n開発マップが130件から152件に増えたときに発生。取り込み件数は原本から求め、操作の正しさは独立した入力例で確かめる。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/e2e/history.spec.ts)",
+      "x": 900,
+      "y": 760,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "lesson",
+          "検証"
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "type": "text",
+      "text": "## レビューで一往復を試す\n\n外部連携は切断後の編集、保存形式は別のツールで追加した値の保持を確認する。実際に試した範囲を明記する。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/.agents/skills/grovescope-review/SKILL.md)",
+      "x": 1350,
+      "y": 760,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "検証"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-choice-offline",
+      "fromNode": "choice",
+      "toNode": "offline",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "具体化",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-offline-github",
+      "fromNode": "offline",
+      "toNode": "github",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "適用",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-github-service",
+      "fromNode": "github",
+      "toNode": "service",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "再検討条件",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-choice-portable",
+      "fromNode": "choice",
+      "toNode": "portable",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "具体化",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-portable-nested",
+      "fromNode": "portable",
+      "toNode": "nested",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "事例",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-nested-roundtrip",
+      "fromNode": "nested",
+      "toNode": "roundtrip",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "対策",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-roundtrip-attachments",
+      "fromNode": "roundtrip",
+      "toNode": "attachments",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "検討条件",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-portable-verify",
+      "fromNode": "portable",
+      "toNode": "verify",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "検証",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-verify-timing",
+      "fromNode": "verify",
+      "toNode": "timing",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "事例",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-timing-count",
+      "fromNode": "timing",
+      "toNode": "count",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "別の原因",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-count-review",
+      "fromNode": "count",
+      "toNode": "review",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "確認",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-roundtrip-count",
+      "fromNode": "roundtrip",
+      "toNode": "count",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "原本と比較",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-service-attachments",
+      "fromNode": "service",
+      "toNode": "attachments",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "持ち出し",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-attachments-review",
+      "fromNode": "attachments",
+      "toNode": "review",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "採用前に確認",
+      "grovescope": {
+        "type": "references"
+      }
+    }
+  ],
+  "grovescope": {
+    "version": 1
+  },
+  "tagStyles": [
+    {
+      "name": "principle",
+      "color": "#23785A",
+      "indicator": true
+    },
+    {
+      "name": "decision",
+      "color": "#316AC1",
+      "indicator": true
+    },
+    {
+      "name": "lesson",
+      "color": "#A26124",
+      "indicator": true
+    },
+    {
+      "name": "constraint",
+      "color": "#884B99",
+      "indicator": true
+    },
+    {
+      "name": "idea",
+      "color": "#54727C",
+      "indicator": true
+    }
+  ]
+}

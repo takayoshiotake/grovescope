@@ -19,6 +19,7 @@ npm run e2e
 | ドラッグ・吸着 | `node --test tests/snap.test.ts`。ズーム、境界の内外、修飾キー解除後を確認する |
 | 保存・復元 | 保存完了の表示を待って実ファイルを読み直す。キャンセルと未保存の変更がある場合も確認する |
 | 外部取得 | `npx playwright test e2e/github.spec.ts`。通信を模した確認と実サービスでの確認を分けて報告する |
+| 知識マップ | `node --test tests/knowledge.test.ts` で編集後の検索・参照方向・循環を確認する。ビルド後に `npx playwright test e2e/brain.spec.ts` で原本を開き、保存した内容を比較する |
 | 公開データ | `npx playwright test e2e/history.spec.ts`。原本と配布物の一致、単体版の埋め込み、一覧と復元を確認する |
 
 ## 過去の失敗を繰り返さない
