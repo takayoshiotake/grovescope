@@ -45,7 +45,12 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
         await (
           await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
         ).getFile()
-      ).text(),
+      )
+        .text()
+        .catch((error) => {
+          if (error.name === 'NotReadableError') return null
+          throw error
+        }),
     )
   await expect.poll(content).toContain('assets/')
   await p.getByTitle('ワークスペース').click()
@@ -55,7 +60,9 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   await p.keyboard.press('Escape')
   await expect(p.locator('.react-flow__node img').first()).toBeVisible()
   await p.locator('nav [title="テキスト"]').click()
-  await expect.poll(async () => JSON.parse(await content()).nodes.length, { timeout: 8000 }).toBe(2)
+  await expect
+    .poll(async () => JSON.parse((await content()) ?? 'null')?.nodes?.length, { timeout: 8000 })
+    .toBe(2)
   await p.evaluate(async () => {
     const s = await (
       await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')

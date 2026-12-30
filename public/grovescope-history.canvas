@@ -1638,64 +1638,64 @@
     {
       "id": "plan-links",
       "type": "text",
-      "text": "## v2.10 Canvas間リンク\n\n計画済み ・ Canvas間リンク",
+      "text": "## v2.10.0 Canvas間リンク\n\n実装済み ・ Canvas間リンク",
       "x": 498,
       "y": 3150,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
-          "ロードマップ",
-          "v2.10"
+          "実装済み",
+          "マイルストーン",
+          "v2.10.0"
         ]
       }
     },
     {
       "id": "plan-links-1",
       "type": "text",
-      "text": "## 別ファイルのノードを参照\n\n計画済み ・ v2.10",
+      "text": "## 別ファイルのノードを参照\n\n実装済み ・ v2.10",
       "x": 166,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.10"
+          "v2.10.0"
         ]
       }
     },
     {
       "id": "plan-links-2",
       "type": "text",
-      "text": "## リンク先に移動\n\n計画済み ・ v2.10",
+      "text": "## リンク先に移動\n\n実装済み ・ v2.10",
       "x": 498,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.10"
+          "v2.10.0"
         ]
       }
     },
     {
       "id": "plan-links-3",
       "type": "text",
-      "text": "## リンク切れを明示\n\n計画済み ・ v2.10",
+      "text": "## リンク切れを明示\n\n実装済み ・ v2.10",
       "x": 830,
       "y": 3360,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.10"
+          "v2.10.0"
         ]
       }
     },
@@ -2830,7 +2830,7 @@
       "grovescope": {
         "type": "references"
       },
-      "label": "次版予定",
+      "label": "次版",
       "color": "5",
       "toEnd": "arrow"
     },
