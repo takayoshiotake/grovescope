@@ -655,7 +655,18 @@ td input[type='number'] {
   font-size: 13px;
   border-bottom: 1px solid var(--line);
 }
-.restore-bar > span:first-child { margin-right: auto; }
+.restore-bar > span:first-child {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 4.7em;
+  overflow: auto;
+}
+.restore-bar bdi { font-weight: 600; }
+.restore-bar button { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .restore-bar > span:first-child { flex-basis: 100%; }
+}
 @media (max-width: 600px) {
   .restore-bar { flex-wrap: wrap; padding: 3px 6px; }
   header .commands > button svg:not(.compact-more) { display: none; }
@@ -1450,4 +1461,29 @@ select {
   header .brand { display: none; }
   .tools > input[type='search'] { min-height: 44px; }
   nav { max-width: calc(100% - 16px); flex-wrap: wrap; }
+}
+
+dialog.bookmarks {
+  width: min(440px, 96vw);
+  height: auto;
+  max-height: 90dvh;
+  background: var(--surface);
+  gap: 10px;
+}
+.bookmarks > * { flex-shrink: 0; }
+.bookmarks :is(h3, p) { margin: 0; }
+.bookmarks #bookmark-error:empty { margin-top: -10px; }
+.bookmarks :is(button, input[type='text'], #bookmark-name) { min-height: 44px; }
+.bookmark-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+.bookmark-entry button:first-child {
+  flex: 1;
+  justify-content: start;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

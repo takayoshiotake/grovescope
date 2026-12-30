@@ -169,6 +169,16 @@ function App() {
       return null
     }
   })
+  const backupName = useMemo(() => {
+    if (!recover) return ''
+    try {
+      const data = JSON.parse(recover)
+      if (typeof data?.name === 'string' && data.name.trim()) return data.name
+    } catch {
+      // Keep the notification available even if the stored data is damaged.
+    }
+    return 'ファイル名不明'
+  }, [recover])
   const model = useMemo(() => analyze(doc), [doc])
   const [folds, setFolds] = useState<string[]>([])
   const hidden = new Set<string>()
@@ -186,6 +196,7 @@ function App() {
   const [viewName, setViewName] = useState('')
   const moves = useRef<Spot[]>([])
   const cursor = useRef(-1)
+  const duplicateName = views.some((v) => v.name === viewName.trim())
   const [includeSearch, setIncludeSearch] = useState(false)
   const [navigation, setNavigation] = useState({ back: false, forward: false })
   function syncNavigation() {
@@ -857,22 +868,27 @@ function App() {
           />
           <DisplaySettings {...display} />
         </header>
-        <dialog ref={dialogViews} aria-label="ブックマーク" onClose={() => setIncludeSearch(false)}>
+        <dialog className="bookmarks" ref={dialogViews} aria-label="ブックマーク" onClose={() => { setIncludeSearch(false); setViewName('') }}>
           <h3>ブックマーク</h3>
           <p>現在のビュー　{view}{graph && wbg && '（作業情報）'}</p>
+          <label htmlFor="bookmark-name">ブックマーク名</label>
           <input
-            aria-label="ブックマーク名"
-            placeholder="ブックマーク名"
+            id="bookmark-name"
+            aria-invalid={duplicateName}
+            aria-describedby={duplicateName ? 'bookmark-error' : undefined}
             value={viewName}
             onChange={(e) => setViewName(e.target.value)}
           />
+          <div id="bookmark-error" role="status" className="danger">
+            {duplicateName && '同じ名前のブックマークがあります。別の名前を入力してください。'}
+          </div>
           <p><label>
             <input type="checkbox" checked={includeSearch}
               onChange={(e) => setIncludeSearch(e.target.checked)} />
             検索語・絞り込みも保存（担当者名などがファイルに残ります）
           </label></p>
           <button
-            disabled={!viewName.trim() || views.some((v) => v.name === viewName.trim())}
+            disabled={!viewName.trim() || duplicateName}
             onClick={() => {
               writeViews([...views, {
                 ...spot(viewName.trim()),
@@ -888,7 +904,7 @@ function App() {
             ブックマークを保存
           </button>
           {views.map((v, i) => (
-            <p key={i}>
+            <p className="bookmark-entry" key={i}>
               <button
                 onClick={() => {
                   openBookmark(v)
@@ -897,7 +913,7 @@ function App() {
               >
                 {v.name}
               </button>
-              <button onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
+              <button aria-label={`「${v.name}」を削除`} onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
             </p>
           ))}
           <button onClick={() => dialogViews.current?.close()}>閉じる</button>
@@ -1046,13 +1062,16 @@ function App() {
           </div>
           {recover && (
             <section className="restore-bar" aria-label="復旧データ">
-              <span>前回の作業データがあります</span>
+              <span role="status">
+                復旧候補　<bdi>{backupName}</bdi>
+                {dirty && <strong className="danger">　復旧待ちのため自動保存停止中</strong>}
+              </span>
               <button
                 onClick={() => {
                   try {
                     const r = decodeBackup(recover)
                     const recovered = r.doc
-                    if ((dirty || otherDirty) && !confirm('現在の変更を破棄して復旧しますか？'))
+                    if ((dirty || otherDirty) && !confirm(`現在の未保存の変更を破棄して「${backupName}」を復旧しますか？`))
                       return
                     setLayers([])
                     setAssets(new Map())
@@ -1075,16 +1094,18 @@ function App() {
               >
                 前回を復旧
               </button>
-              {dirty && <span className="danger">復旧待ちのため自動保存停止中</span>}
               <button
                 onClick={() => {
-                  if (confirm('復旧データを削除しますか？')) {
-                    localStorage.removeItem('grovescope.backup')
+                  if (!confirm(`「${backupName}」の復旧データを削除しますか？ 元のファイルは残ります。`)) return
+                  try {
+                    localStorage.removeItem(backupKey)
                     setRecover(null)
+                  } catch {
+                    setError('復旧データを削除できませんでした')
                   }
                 }}
               >
-                破棄
+                復旧データを破棄
               </button>
             </section>
           )}

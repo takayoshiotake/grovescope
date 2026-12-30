@@ -54,7 +54,18 @@ test('real project: views, dependency, export, reload and recovery', async ({ pa
   const path = await (await download).path()
   const data = JSON.parse(readFileSync(path, 'utf8'))
   expect(data.edges).toHaveLength(9)
+  const previousName = await p.getByLabel('ファイル名', { exact: true }).inputValue()
   await p.reload()
+  const notice = p.getByRole('region', { name: '復旧データ' })
+  await expect(notice.getByRole('status')).toContainText(previousName)
+  let confirmation = ''
+  p.once('dialog', async dialog => {
+    confirmation = dialog.message()
+    await dialog.dismiss()
+  })
+  await notice.getByText('復旧データを破棄').click()
+  expect(confirmation).toContain(previousName)
+  await expect(notice).toBeVisible()
   await p.getByText('前回を復旧').click()
   await expect(p.locator('footer')).toContainText('8 ノード')
   await p.reload()

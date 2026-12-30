@@ -61,3 +61,14 @@
 - [初期画面の回帰検査](../e2e/editor.spec.ts) は復旧や選択のない状態のヘッダー・操作バー・作成バーを数える。縦位置で数えると折り返した操作が集計から抜けるため領域で比較する。[キーボード検査](../e2e/features.spec.ts) と併せて確認する。実機タッチと読み上げは別途検証する。
 
 [変更後の計測](https://github.com/takayoshiotake/grovescope/actions/runs/52864999732) では 4 幅とも 16 個。初期グラフで通知を除いた 20 個から 4 個減った。主要操作の画面内表示と Esc による復帰を確認した。同じ実行で旧経路の座標・ガイド検査が 3 件タイムアウトしたため、メニューを開く手順を追加し、座標と保存データの期待値を維持した。
+
+### 操作バーの変更から続けて検証したこと
+
+| 課題 | 判断と確認方法 | 根拠 |
+|---|---|---|
+| メニューが開いた時点の座標に残る | 幅を 1363 から 320 px に変更してもコマンドが見え、編集を閉じると起点へ戻れるようにする。通常のボタンを Tab で移動する開閉式の領域を採用。独自の矢印キー操作は追加しない | [WAI-ARIA APG Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)・[WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) |
+| 小画面で操作対象が小さい | 幅 600 px 以下で主要ボタンに 44 × 44 CSS px を確保。320・390 px で寸法を検査。上部の占有面積が増えるので実機で編集領域も確認する | [WCAG 2.5.5 強化基準](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)・[2.5.8 最低基準](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
+| 復旧候補と編集中のファイルの区別がつかない | 復旧候補の名前と停止状態を通知し、削除確認でも名前を示す。キャンセル後に復旧できることを検査 | [WCAG 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) |
+| ブックマークの保存が無効になる理由が読めない | 入力後もラベルを残し、名前の重複と修正方法を入力欄に関連付ける。削除操作の名前にも対象を含める | [WCAG 3.3.1](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)・[3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html) |
+
+これらは個別の検査であり、製品全体の WCAG 適合判定を行うものではない。ビューの新分類は実際の利用者による比較が済むまで保留する。
