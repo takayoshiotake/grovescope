@@ -58,7 +58,12 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
   const n = data.card
   return (
     <>
-      <NodeResizer minWidth={76} minHeight={48} isVisible={selected} color="#158160" />
+      <NodeResizer
+        minWidth={76}
+        minHeight={48}
+        isVisible={selected && !n.grovescope?.locked}
+        color="#158160"
+      />
       {sides.map((p) => (
         <Handle type="source" key={p} id={p} position={p} />
       ))}
@@ -114,6 +119,7 @@ export function cardView(n: Card, i: number, selected: boolean, work?: Summary):
     position: { x: n.x, y: n.y },
     data: { card: n, work },
     selected,
+    draggable: !n.grovescope?.locked,
     measured: { width: n.width, height: n.height },
     width: n.width,
     height: n.height,

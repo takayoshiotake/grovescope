@@ -1382,64 +1382,64 @@
     {
       "id": "plan-layout",
       "type": "text",
-      "text": "## v2.6 配置操作\n\n計画済み ・ 配置操作",
+      "text": "## v2.6.0 配置操作\n\n実装済み ・ 配置操作",
       "x": 4848,
       "y": 2570,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
-          "ロードマップ",
-          "v2.6"
+          "実装済み",
+          "マイルストーン",
+          "v2.6.0"
         ]
       }
     },
     {
       "id": "plan-layout-1",
       "type": "text",
-      "text": "## 端・中央揃えと均等配置\n\n計画済み ・ v2.6",
+      "text": "## 端・中央揃えと均等配置\n\n実装済み ・ v2.6",
       "x": 4516,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.6"
+          "v2.6.0"
         ]
       }
     },
     {
       "id": "plan-layout-2",
       "type": "text",
-      "text": "## 幅・高さの統一とロック\n\n計画済み ・ v2.6",
+      "text": "## 幅・高さの統一とロック\n\n実装済み ・ v2.6",
       "x": 4848,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.6"
+          "v2.6.0"
         ]
       }
     },
     {
       "id": "plan-layout-3",
       "type": "text",
-      "text": "## 矢印キーで微調整\n\n計画済み ・ v2.6",
+      "text": "## 矢印キーで微調整\n\n実装済み ・ v2.6",
       "x": 5180,
       "y": 2780,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.6"
+          "v2.6.0"
         ]
       }
     },
@@ -2658,7 +2658,7 @@
       "grovescope": {
         "type": "references"
       },
-      "label": "次版予定",
+      "label": "次版",
       "color": "5",
       "toEnd": "arrow"
     },
