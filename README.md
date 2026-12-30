@@ -60,6 +60,12 @@ GitHub Actions は main と feat/** へのプッシュ時、および main 向�
 
 「ワークスペース」→「GitHubから開く」に公開フォルダの URL を貼り付けると、直下の `.canvas` を読み込めます。編集結果はダウンロードで保存します。GitHub への書き込みは行いません。
 
+## 開発知識マップ
+
+[Grovescope で判断と教訓をたどる](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fbrain) ・ [読み方と更新方法](brain/index.md)
+
+`brain/brain.canvas` を開くと、開発原則から採用例や失敗の対策までを参照線でたどれます。手元で保存した内容は `npm run --silent brain -- github` などで確認できます。
+
 ## 開発用ワークスペース
 
 「ワークスペース」で `docs/` を開くと、[開発マップ](docs/grovescope-history.canvas)を編集できます。変更を Git に含めるには「読み書きで開く」で直接保存するか、ダウンロードしたファイルで原本を更新してください。

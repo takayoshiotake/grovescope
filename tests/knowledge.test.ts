@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -30,4 +31,13 @@ test('a human edit is discoverable from the saved knowledge canvas', () => {
   const updated = read(write(doc))
   assert.equal(knowledge(updated, '追記した判断条件').matches[0].id, node.id)
   assert.ok(updated.edges?.length)
+})
+
+test('the command reads the saved canvas and returns JSON for an exact ID', () => {
+  const doc = read(readFileSync('brain/brain.canvas', 'utf8'))
+  const list = JSON.parse(execFileSync(process.execPath, ['scripts/brain.ts'], { encoding: 'utf8' }))
+  assert.deepEqual(list.map((item: {id: string}) => item.id), doc.nodes?.map(n => n.id))
+  const id = list[0].id
+  const result = execFileSync(process.execPath, ['scripts/brain.ts', id], { encoding: 'utf8' })
+  assert.deepEqual(JSON.parse(result), knowledge(doc, id))
 })
