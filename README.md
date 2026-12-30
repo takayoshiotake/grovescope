@@ -55,6 +55,8 @@ GitHub Actions は main と feat/** へのプッシュ時、および main 向�
 
 ## GitHubから開く
 
+ユーザー名・組織名から公開リポジトリを選択できます。[初期 Canvas の設定と GitHub App でのログイン（ローカル版）](docs/github.md)
+
 [利用例をまとめて開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fexamples) ・ [開発マップを開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fdocs)
 
 「ワークスペース」→「GitHubから開く」に公開フォルダの URL を貼り付けると、直下の `.canvas` を読み込めます。編集結果はダウンロードで保存します。GitHub への書き込みは行いません。

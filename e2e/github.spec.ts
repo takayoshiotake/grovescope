@@ -46,3 +46,37 @@ test('manual import rejects another host and reports invalid canvases', async ({
   await expect(page.locator('.layers [role=alert]')).toContainText('b.canvas')
   await expect(page.getByLabel('編集するファイル').locator('option')).toHaveText(['a.canvas'])
 })
+
+test('select a repository, detect its default Canvas and reopen from history', async ({page}) => {
+  await mockFolder(page)
+  await page.route('https://api.github.com/**', async route => {
+    const url = new URL(route.request().url())
+    const data: Record<string, unknown> = {
+      '/users/example/repos': [{full_name:'example/project', default_branch:'main'}],
+      '/repos/example/project/contents': [{name:'.grovescope',type:'dir'}],
+      '/repos/example/project/contents/.grovescope/workspace.json': {
+        content: Buffer.from(JSON.stringify({version:1,defaultCanvas:'docs/b.canvas'})).toString('base64')
+      },
+      '/repos/example/project/branches': [{name:'main'}]
+    }
+    if (!data[url.pathname]) return route.fallback()
+    await route.fulfill({json:data[url.pathname],headers:{'Access-Control-Allow-Origin':'*'}})
+  })
+  await page.goto(app)
+  async function picker() {
+    await page.getByTitle('ワークスペース', {exact:true}).click()
+    await page.getByText('GitHubから開く').click()
+  }
+  await picker()
+  await page.getByLabel('ユーザー名・組織名').fill('example')
+  await page.getByText('公開リポジトリを探す').click()
+  await page.getByLabel('リポジトリ', {exact:true}).selectOption({label:'example/project'})
+  await page.getByText('このフォルダを開く').click()
+  await expect(page.locator('.layers')).not.toBeVisible()
+  await picker()
+  await expect(page.getByLabel('編集するファイル').locator('option').first()).toHaveText('b.canvas')
+  await page.getByTitle('お気に入りを切り替え').click()
+  await page.getByText('履歴を消去').click()
+  await page.getByText('example/project/tree/main/docs', {exact:true}).click()
+  await expect(page.locator('.layers')).not.toBeVisible()
+})

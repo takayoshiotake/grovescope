@@ -1,6 +1,7 @@
 import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
-import { githubFiles } from './github'
+import { GithubPicker } from './GithubPicker'
+import { githubFiles, companion, remember } from './github'
 import { useEffect, useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
 import { read, type Document } from './canvas/document'
@@ -138,9 +139,9 @@ export function Layers({
   const [error, report] = useState(''),
     [loading, setLoading] = useState(false)
   const [url, setUrl] = useState(() => new URLSearchParams(location.search).get('github') ?? '')
-  const [remote, setRemote] = useState(Boolean(url))
+  const [remote, setRemote] = useState(Boolean(url) || (companion && location.search === '?account=1'))
   const controller = useRef<AbortController | null>(null)
-  async function openGithub() {
+  async function openGithub(input = url, account = false, preferred = '') {
     if (loading || controller.current) return
     const task = new AbortController()
     controller.current = task
@@ -148,9 +149,12 @@ export function Layers({
     report('')
     const timer = setTimeout(() => task.abort('timeout'), 60000)
     try {
-      const result = await readLayers(await githubFiles(url, task.signal))
+      const result = await readLayers(await githubFiles(input, task.signal, account))
+      const first = result.layers.findIndex(l => l.name === preferred)
+      if (first > 0) result.layers.unshift(...result.layers.splice(first, 1))
       task.signal.throwIfAborted()
       if (!load(result.layers, new Map())) return
+      if (!account) remember(new URL(input).origin + new URL(input).pathname)
       setRemote(false)
       if (result.errors.length) report('読み込み対象外：' + result.errors.join('、'))
       else dialog.current?.close()
@@ -165,6 +169,7 @@ export function Layers({
     }
   }
   useEffect(() => {
+    if (companion && location.search === '?account=1') dialog.current?.showModal()
     if (!url) return
     dialog.current?.showModal()
     void openGithub()
@@ -259,6 +264,8 @@ export function Layers({
           GitHubから開く
         </button>
         {remote && (
+          <>
+          <GithubPicker open={openGithub} disabled={loading} />
           <form className="stack-form" onSubmit={e => { e.preventDefault(); void openGithub() }}>
             <label>
               公開フォルダのURL
@@ -273,6 +280,7 @@ export function Layers({
               <button className="save" disabled={loading || !url.trim()}>フォルダを読み込む</button>
             )}
           </form>
+          </>
         )}
         {disk && (
           <>

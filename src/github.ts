@@ -17,24 +17,25 @@ export function githubFolder(input: string) {
   return { root, listing: root + '/contents' + (folder ? '/' + folder : '') + query }
 }
 
-async function request(url: string, signal: AbortSignal, raw = false) {
-  const response = await fetch(url, {
-    signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
-    headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
+async function request(url: string, signal: AbortSignal, raw = false, account = false) {
+  const response = await fetch(account ? '/api' + new URL(url).pathname + new URL(url).search : url, {
+    signal, credentials: account ? 'same-origin' : 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+    headers: { ...(account ? { 'X-Grovescope': '1' } : {}), Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
   })
+  if (response.status === 401) throw Error('GitHubに再ログインしてください')
   if (response.status === 403 || response.status === 429)
     throw Error('GitHub のアクセス制限です。時間をおいて再試行してください。')
   if (response.status === 404)
-    throw Error('公開リポジトリ、ブランチ、フォルダ名を確認してください。')
+    throw Error('アクセス権、リポジトリ、ブランチ、フォルダ名を確認してください。')
   if (!response.ok) throw Error('GitHub から取得できませんでした（' + response.status + '）')
   return response
 }
 
 type Entry = { name: string; type: string; sha: string; size: number }
 
-export async function githubFiles(input: string, signal: AbortSignal) {
+export async function githubFiles(input: string, signal: AbortSignal, account = false) {
   const { root, listing } = githubFolder(input)
-  const data = await (await request(listing, signal)).json()
+  const data = await (await request(listing, signal, false, account)).json()
   if (!Array.isArray(data)) throw Error('ファイルではなくフォルダを指定してください')
   if (data.length >= 1000) throw Error('項目が多いため、より小さなフォルダを選んでください')
   const entries: Entry[] = data.filter(e => e.type === 'file' && /\.canvas$/i.test(e.name))
@@ -45,8 +46,52 @@ export async function githubFiles(input: string, signal: AbortSignal) {
   const files = []
   for (const entry of entries) {
     if (!/^[a-f0-9]{40,64}$/i.test(entry.sha)) throw Error('GitHub の応答が不正です')
-    const response = await request(root + '/git/blobs/' + entry.sha, signal, true)
+    const response = await request(root + '/git/blobs/' + entry.sha, signal, true, account)
     files.push(new File([await response.blob()], entry.name))
   }
   return files
+}
+
+export const companion = location.origin === 'http://127.0.0.1:4174'
+export type Repo = { full_name: string; default_branch: string }
+export async function githubData(route: string, account: boolean, signal: AbortSignal) {
+  return (await request('https://api.github.com' + route, signal, false, account)).json()
+}
+
+export async function repositories(owner: string, account: boolean, signal: AbortSignal) {
+  async function pages(route: string, key?: string) {
+    const rows = []
+    for (let i = 1; ; i++) {
+      const data = await githubData(route + '?per_page=100&page=' + i, account, signal)
+      const batch = key ? data[key] : data
+      rows.push(...batch)
+      if (batch.length < 100) return rows
+    }
+  }
+  if (!account) {
+    if (!/^[\w-]+$/.test(owner)) throw Error('ユーザー名または組織名を入力してください')
+    return pages('/users/' + owner + '/repos')
+  }
+  const repos = []
+  for (const app of await pages('/user/installations', 'installations'))
+    repos.push(...await pages('/user/installations/' + app.id + '/repositories', 'repositories'))
+  return repos
+}
+
+export function workspacePath(config: {version: number; defaultCanvas: string; name?: string}) {
+  const path = config?.defaultCanvas
+  if (config?.version !== 1 || typeof path !== 'string' || !/\.canvas$/i.test(path) ||
+      path.includes('\\') || path.split('/').some(s => !s || s === '.' || s === '..'))
+    throw Error('workspace.json の defaultCanvas を確認してください')
+  return path.split('/')
+}
+
+export function remember(url: string, favorite = false) {
+  try {
+    const key = favorite ? 'grovescope.pins' : 'grovescope.recent'
+    const list: string[] = JSON.parse(localStorage.getItem(key) || '[]')
+    const next = list.filter(item => item !== url)
+    if (!(favorite && list.includes(url))) next.unshift(url)
+    localStorage.setItem(key, JSON.stringify(next.slice(0, 12)))
+  } catch { /* Storage may be disabled. */ }
 }
