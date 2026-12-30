@@ -45,7 +45,7 @@ test('real project: views, dependency, export, reload and recovery', async ({ pa
   await p.getByLabel('ブラウザテスト 状態').selectOption('completed')
   await expect(p.locator('article').filter({ hasText: 'Pages で確認' })).toContainText('着手可')
   await view('ガント')
-  await expect(p.locator('.track div')).toHaveCount(5)
+  await expect(p.locator('.g-plot .g-plan')).toHaveCount(5)
   await view('WBS')
   await expect(p.locator('tbody tr').nth(4)).toContainText('100%')
   const download = p.waitForEvent('download')

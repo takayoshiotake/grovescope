@@ -7,6 +7,7 @@ import { place, commands } from './place'
 import { Pages, Sheets } from './Pages'
 import { boundaries } from './pages'
 declare const __CHECK__: string
+declare const __GANTT__: string
 import { GeometryFields, type Bounds } from './GeometryFields'
 import { GuideMenu, GuideOverlay } from './Guides'
 import { alignBox, type Guide, type Axis } from './snap'
@@ -1249,6 +1250,13 @@ function App() {
                     }}
                   >
                     リリース点検を試す
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (replace(read(__GANTT__), 'gantt-plan.canvas')) setView('ガント')
+                    }}
+                  >
+                    ガントを試す
                   </button>
                 </section>
               )}

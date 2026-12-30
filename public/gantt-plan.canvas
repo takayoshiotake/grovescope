@@ -1,0 +1,282 @@
+{
+  "nodes": [
+    {
+      "id": "build",
+      "type": "text",
+      "text": "## ガントの開発",
+      "x": 0,
+      "y": 80,
+      "width": 260,
+      "height": 140
+    },
+    {
+      "id": "spec",
+      "type": "text",
+      "text": "## 日程の仕様を決める",
+      "x": 380,
+      "y": 80,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "completed",
+          "assignee": "佐藤",
+          "progress": 100,
+          "milestone": "2.17",
+          "start": "2027-01-04",
+          "end": "2027-01-05",
+          "actualStart": "2027-01-04",
+          "actualEnd": "2027-01-05"
+        }
+      }
+    },
+    {
+      "id": "bars",
+      "type": "text",
+      "text": "## 期間バーを実装",
+      "x": 750,
+      "y": 0,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "in_progress",
+          "assignee": "高橋",
+          "progress": 65,
+          "milestone": "2.17",
+          "start": "2027-01-06",
+          "end": "2027-01-09",
+          "actualStart": "2027-01-06",
+          "actualEnd": "2027-01-08"
+        }
+      }
+    },
+    {
+      "id": "lines",
+      "type": "text",
+      "text": "## 依存線を描画",
+      "x": 750,
+      "y": 250,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "in_progress",
+          "assignee": "鈴木",
+          "progress": 40,
+          "milestone": "2.17",
+          "start": "2027-01-06",
+          "end": "2027-01-10",
+          "actualStart": "2027-01-07",
+          "actualEnd": "2027-01-08"
+        }
+      }
+    },
+    {
+      "id": "qa",
+      "type": "text",
+      "text": "## 検証とリリース",
+      "x": 0,
+      "y": 610,
+      "width": 260,
+      "height": 140
+    },
+    {
+      "id": "test",
+      "type": "text",
+      "text": "## 結合試験",
+      "x": 1120,
+      "y": 120,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "todo",
+          "assignee": "佐藤",
+          "progress": 0,
+          "milestone": "2.17",
+          "start": "2027-01-09",
+          "end": "2027-01-12"
+        }
+      }
+    },
+    {
+      "id": "guide",
+      "type": "text",
+      "text": "## ガイドを更新",
+      "x": 1120,
+      "y": 470,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "todo",
+          "assignee": "鈴木",
+          "progress": 0,
+          "milestone": "2.17",
+          "start": "2027-01-11",
+          "end": "2027-01-13"
+        }
+      }
+    },
+    {
+      "id": "launch",
+      "type": "text",
+      "text": "## v2.17 公開",
+      "x": 1490,
+      "y": 300,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "todo",
+          "assignee": "高橋",
+          "progress": 0,
+          "milestone": "2.17",
+          "start": "2027-01-14",
+          "end": "2027-01-14",
+          "isMilestone": true
+        }
+      }
+    },
+    {
+      "id": "review",
+      "type": "text",
+      "text": "## 振り返り",
+      "x": 1860,
+      "y": 300,
+      "width": 240,
+      "height": 148,
+      "grovescope": {
+        "task": {
+          "status": "todo",
+          "assignee": "佐藤",
+          "progress": 0,
+          "milestone": "2.17"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "build-spec",
+      "fromNode": "build",
+      "toNode": "spec",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "build-bars",
+      "fromNode": "build",
+      "toNode": "bars",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "bars-spec",
+      "fromNode": "bars",
+      "toNode": "spec",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "build-lines",
+      "fromNode": "build",
+      "toNode": "lines",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "lines-spec",
+      "fromNode": "lines",
+      "toNode": "spec",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "qa-test",
+      "fromNode": "qa",
+      "toNode": "test",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "test-bars",
+      "fromNode": "test",
+      "toNode": "bars",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "test-lines",
+      "fromNode": "test",
+      "toNode": "lines",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "qa-guide",
+      "fromNode": "qa",
+      "toNode": "guide",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "guide-lines",
+      "fromNode": "guide",
+      "toNode": "lines",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "qa-launch",
+      "fromNode": "qa",
+      "toNode": "launch",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "launch-test",
+      "fromNode": "launch",
+      "toNode": "test",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "launch-guide",
+      "fromNode": "launch",
+      "toNode": "guide",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "qa-review",
+      "fromNode": "qa",
+      "toNode": "review",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "review-launch",
+      "fromNode": "review",
+      "toNode": "launch",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    }
+  ]
+}

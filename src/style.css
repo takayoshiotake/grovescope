@@ -569,17 +569,6 @@ td input[type='date'] {
 td input[type='number'] {
   width: 74px;
 }
-.timeline {
-  min-width: 350px;
-}
-.track {
-  background: var(--soft);
-}
-.track div {
-  background: #24805f;
-  height: 16px;
-  border-radius: 4px;
-}
 @media (max-width: 600px) {
   .tools {
     padding: 4px;
@@ -1364,4 +1353,31 @@ dialog.settings section {
 .issue-flags [data-reason='期限超過'], .issue-flags [data-reason='前回NG'] {
   color: #922d20;
   background: #fee9df;
+}
+
+/* Keep native selection text legible with compact platform form controls. */
+select {
+  min-height: 36px;
+  padding-block: 3px;
+}
+dialog.settings.gantt-edit {
+  width: min(510px, 96vw);
+}
+dialog.gantt-edit label.tick {
+  display: flex;
+  align-items: center;
+}
+select {
+  appearance: none;
+  padding-right: 26px !important;
+  background-image: linear-gradient(45deg,transparent 50%,var(--secondary) 50%),linear-gradient(135deg,var(--secondary) 50%,transparent 50%);
+  background-position: right 13px center, right 8px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+}
+@media (forced-colors: active) {
+  select { appearance: auto }
+}
+.tag span {
+  display: inline-block;
 }

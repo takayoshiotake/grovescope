@@ -2082,6 +2082,70 @@
           "v2.16.0"
         ]
       }
+    },
+    {
+      "id": "gantt17",
+      "type": "text",
+      "text": "## v2.17.0 ガント\n\n実装済み ・ v2.17.0",
+      "x": 498,
+      "y": 6490,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.17.0"
+        ]
+      }
+    },
+    {
+      "id": "gantt17-1",
+      "type": "text",
+      "text": "## 予定・実績と節目を表示\n\n実装済み ・ v2.17.0",
+      "x": 166,
+      "y": 6700,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.17.0"
+        ]
+      }
+    },
+    {
+      "id": "gantt17-2",
+      "type": "text",
+      "text": "## 期間と依存線を直接編集\n\n実装済み ・ v2.17.0",
+      "x": 498,
+      "y": 6700,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.17.0"
+        ]
+      }
+    },
+    {
+      "id": "gantt17-3",
+      "type": "text",
+      "text": "## 休日・印刷・画像出力\n\n実装済み ・ v2.17.0",
+      "x": 830,
+      "y": 6700,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.17.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -3403,6 +3467,49 @@
       "id": "next-schedule",
       "fromNode": "issues",
       "toNode": "schedule",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "egantt17-1",
+      "fromNode": "gantt17",
+      "toNode": "gantt17-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "egantt17-2",
+      "fromNode": "gantt17",
+      "toNode": "gantt17-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "egantt17-3",
+      "fromNode": "gantt17",
+      "toNode": "gantt17-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-gantt17",
+      "fromNode": "schedule",
+      "toNode": "gantt17",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {

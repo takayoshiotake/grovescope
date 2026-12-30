@@ -1,0 +1,204 @@
+.gantt {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 7px;
+  overflow: auto;
+}
+.g-tools,
+.g-strip,
+.g-entry,
+.g-segment,
+.g-options label {
+  display: flex;
+  align-items: center;
+}
+.g-tools {
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.g-tools > * {
+  flex: none;
+}
+.g-tools button,
+.g-tools select,
+.g-tools input[type='date'] {
+  padding: 5px 9px;
+  border-color: var(--line);
+}
+.g-tools .save {
+  color: white;
+}
+.g-tools .g-space {
+  flex: 1;
+}
+.g-segment {
+  border-radius: 7px;
+  background: var(--soft);
+  padding: 2px;
+}
+.g-segment button {
+  border: 0;
+  background: transparent;
+}
+.g-segment button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--brand);
+  font-weight: 700;
+}
+.g-options label {
+  gap: 3px;
+  cursor: pointer;
+}
+.g-options input {
+  accent-color: var(--green);
+}
+.g-pane {
+  flex: 1;
+  min-height: 165px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  isolation: isolate;
+}
+.g-strip {
+  align-items: flex-start;
+}
+.g-fixed {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 1;
+  border-right: 1px solid var(--line);
+  flex: none;
+}
+.g-top {
+  position: sticky;
+  top: 0;
+  background: var(--soft);
+  z-index: 2;
+  box-shadow: 0 1px var(--line);
+}
+.g-corner {
+  height: 48px;
+  padding: 14px;
+  background: var(--soft);
+  font-weight: 600;
+}
+.g-entry {
+  border-bottom: 1px solid var(--line);
+}
+.g-entry:hover,
+.g-entry:hover button {
+  background: var(--soft);
+}
+.g-entry button {
+  padding: 3px 5px;
+}
+.g-name {
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  align-items: stretch;
+  text-align: left;
+  overflow: hidden;
+}
+.g-name b,
+.g-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-name small {
+  font-size: 11px;
+}
+.g-entry .g-warning {
+  color: #b44728;
+}
+[data-theme='dark'] .g-entry .g-warning {
+  color: #ffae86;
+}
+.g-plot {
+  user-select: none;
+  touch-action: pan-y;
+}
+.g-plot [data-mode='move'] {
+  cursor: grab;
+}
+.g-plot [data-mode='start'],
+.g-plot [data-mode='end'] {
+  cursor: ew-resize;
+}
+.g-plot [data-mode='link'] {
+  cursor: crosshair;
+}
+.g-foot {
+  color: var(--secondary);
+  font-size: 12px;
+}
+dialog.gantt-edit {
+  width: min(500px, 96vw);
+}
+.gantt-edit .ends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.gantt-edit .ends label {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  grid-template-columns: 1fr;
+}
+.gantt-edit input:not([type='checkbox']),
+.gantt-edit select {
+  width: 100%;
+  max-width: 100%;
+}
+.gantt-choices {
+  max-height: 170px;
+  overflow: auto;
+}
+.gantt-edit [role='alert'] {
+  color: #bb4628;
+}
+@media (max-width: 600px) {
+  .g-tools {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+  .g-foot {
+    line-height: 1.4;
+  }
+  .gantt-edit .ends {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.g-conflict {
+  padding: 10px;
+  border-left: 3px solid #c45332;
+  background: var(--soft);
+  font-size: 13px;
+}
+.g-conflict button {
+  margin-top: 7px;
+  white-space: normal;
+  color: var(--brand);
+}
+.gantt .g-options dialog[open] {
+  white-space: normal;
+}
+
+.gantt.g-wide {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--paper);
+  padding: 12px;
+}
+.g-plot { touch-action: pan-x pan-y; }
+.g-plot [data-mode] { touch-action: none; }

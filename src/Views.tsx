@@ -1,3 +1,5 @@
+import { TaskFields } from './TaskFields'
+import { Gantt } from './Gantt'
 import { Issues } from './Issues'
 import { lastCheck } from './checks'
 import { useState } from 'react'
@@ -5,60 +7,17 @@ import type { Card, Document } from './canvas/document'
 import { workState, analyze, statuses, title, type Meta, type Task } from './work'
 import { Preview } from './graph'
 
-export const views = ['グラフ', '文書', 'アウトライン', 'WBS', 'カンバン', '要確認', '一覧', 'ガント', '俯瞰']
-export function TaskFields({ task, change }: { task: Task; change: (v: Task) => void }) {
-  return (
-    <div className="ends">
-      <label>
-        状態
-        <select
-          value={task.status ?? 'todo'}
-          onChange={(e) => change({ status: e.target.value as Task['status'] })}
-        >
-          {Object.entries(statuses).map(([k, v]) => (
-            <option value={k} key={k}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </label>
-      {(
-        [
-          ['assignee', '担当者'],
-          ['priority', '優先度'],
-          ['milestone', 'マイルストーン'],
-          ['start', '予定開始', 'date'],
-          ['end', '予定終了', 'date'],
-          ['actualStart', '実績開始', 'date'],
-          ['actualEnd', '実績終了', 'date'],
-          ['estimatedHours', '見積 (h)', 'number'],
-          ['actualHours', '実績 (h)', 'number'],
-          ['progress', '進捗 (%)', 'number'],
-        ] as const
-      ).map(([k, label, type]) => (
-        <label key={k}>
-          {label}
-          <input
-            type={type ?? 'text'}
-            min={type === 'number' ? 0 : undefined}
-            step="any"
-            max={k === 'progress' ? 100 : undefined}
-            value={task[k] ?? ''}
-            onChange={(e) =>
-              change({
-                [k]: !e.target.value
-                  ? undefined
-                  : type === 'number'
-                    ? Number(e.target.value)
-                    : e.target.value,
-              })
-            }
-          />
-        </label>
-      ))}
-    </div>
-  )
-}
+export const views = [
+  'グラフ',
+  '文書',
+  'アウトライン',
+  'WBS',
+  'カンバン',
+  '要確認',
+  '一覧',
+  'ガント',
+  '俯瞰',
+]
 export function MetaFields({ n, update }: { n: Card; update: (m: Meta) => void }) {
   const m = n.grovescope ?? {}
   return (
@@ -109,7 +68,7 @@ export function MetaFields({ n, update }: { n: Card; update: (m: Meta) => void }
     </>
   )
 }
-const day = (s: string) => Date.parse(s) / 86400000
+
 export function Views({
   model,
   view,
@@ -141,6 +100,17 @@ export function Views({
   const emptyMessage = filtering
     ? '検索条件に一致する項目がありません。検索語を変更してください。'
     : 'グラフでノードを追加してください。'
+  if (view === 'ガント')
+    return (
+      <Gantt
+        doc={doc}
+        model={model}
+        ids={resultIds}
+        modify={modify}
+        open={open}
+        filtering={filtering}
+      />
+    )
   if (!visible.length)
     return (
       <p className="notice" role="status">
@@ -148,12 +118,6 @@ export function Views({
       </p>
     )
   if (view === '要確認') return <Issues model={model} cards={tasks.map(({ n }) => n)} open={open} />
-  if (!tasks.length && view === 'ガント')
-    return (
-      <p className="notice" role="status">
-        {filtering ? emptyMessage : 'グラフで「作業として管理」をオンにすると予定を入力できます。'}
-      </p>
-    )
   const button = (n: Card) => (
     <button className="name" onClick={() => open(n)}>
       {title(n)}
@@ -296,14 +260,7 @@ export function Views({
       </div>
     )
   }
-  const dates = tasks
-    .flatMap(({ n }) => [n.grovescope?.task?.start, n.grovescope?.task?.end])
-    .filter((v): v is string => !!v)
-    .sort()
-  const start = day(dates[0]),
-    span = day(dates.at(-1)!) - start + 1
-  const gantt = view === 'ガント',
-    outline = view === 'アウトライン'
+  const outline = view === 'アウトライン'
   function reparent(n: Card, id: string) {
     const old = doc.edges?.find((e) => e.toNode === n.id && e.grovescope?.type === 'contains')
     const edges = doc.edges?.filter((e) => e !== old) ?? []
@@ -340,15 +297,6 @@ export function Views({
               <th>親</th>
               <th>順序</th>
             </>
-          ) : gantt ? (
-            <>
-              <th>開始</th>
-              <th>終了</th>
-              <th className="timeline">
-                {dates.length ? dates[0] + ' 〜 ' + dates.at(-1) : '予定日を指定'}
-              </th>
-              <th>依存先</th>
-            </>
           ) : (
             <>
               <th>状態</th>
@@ -363,9 +311,9 @@ export function Views({
         </tr>
       </thead>
       <tbody>
-        {(gantt ? tasks : visible).map(({ n, no, depth }) => {
+        {visible.map(({ n, no, depth }) => {
           let p = parent.get(n.id)
-          while (p && view !== '一覧' && !gantt && !filtering) {
+          while (p && view !== '一覧' && !filtering) {
             if (fold.includes(p)) return null
             p = parent.get(p)
           }
@@ -410,9 +358,9 @@ export function Views({
             <tr key={n.id}>
               <td
                 className="subject"
-                style={{ paddingLeft: 12 + (gantt || view === '一覧' ? 0 : depth * 20) }}
+                style={{ paddingLeft: 12 + (view === '一覧' ? 0 : depth * 20) }}
               >
-                {!gantt && view !== '一覧' && (
+                {view !== '一覧' && (
                   <>
                     {branch && (
                       <button
@@ -454,24 +402,6 @@ export function Views({
                     <button onClick={() => shift(n, -1)}>↑</button>
                     <button onClick={() => shift(n, 1)}>↓</button>
                   </td>
-                </>
-              ) : gantt ? (
-                <>
-                  <td data-label="開始">{input('start', 'date')}</td>
-                  <td data-label="終了">{input('end', 'date')}</td>
-                  <td data-label="期間">
-                    <div className="track">
-                      {t?.start && t.end && (
-                        <div
-                          style={{
-                            marginLeft: ((day(t.start) - start) * 100) / span + '%',
-                            width: ((day(t.end) - day(t.start) + 1) * 100) / span + '%',
-                          }}
-                        />
-                      )}
-                    </div>
-                  </td>
-                  <td data-label="依存先">{deps.get(n.id)!.map(title).join('、')}</td>
                 </>
               ) : (
                 <>
