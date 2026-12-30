@@ -43,6 +43,7 @@ Node.js 24 と npm を使用します。
 
 ```sh
 npm ci
+npm run lint
 npm test
 npm run build
 npx playwright install chromium
@@ -69,6 +70,7 @@ GitHub Actions は main と feat/** へのプッシュ時、および main 向�
 
 ## ドキュメント
 
+- [開発方針](AGENTS.md) ・ [実装の境界](docs/architecture.md) ・ [検証手順](docs/testing.md)
 - [基本方針](docs/concept.md) — 森のコンセプト、WBG、設計原則
 - [設計案](docs/design.md) — データモデル、着手判定、AI連携、JSON Canvas、UI
 - [機能一覧とロードマップ](docs/roadmap.md) — 優先度、開発計画、検証シナリオ
