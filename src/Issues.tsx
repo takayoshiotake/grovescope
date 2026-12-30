@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { trace } from './impact'
 import { issues, localDate, reasons, type Reason } from './issues'
 import { title, type Model } from './work'
 import type { Card } from './canvas/document'
@@ -37,7 +38,7 @@ export function Issues({
         ))}
       </div>
       {!list.length && <p role="status">該当する作業はありません。</p>}
-      {list.map(({ n, task, flags, waiting }) => (
+      {list.map(({ n, task, flags, waiting, conflicts }) => (
         <article key={n.id}>
           <button className="name" onClick={() => open(n)}>
             {title(n)}
@@ -55,6 +56,16 @@ export function Issues({
           {flags.includes('前回NG') && task.checks?.at(-1)?.note && (
             <p>{task.checks.at(-1)?.note}</p>
           )}
+          {conflicts.length > 0 && (
+            <div className="schedule-conflicts">
+              {conflicts.map(({ before, end, days }, i) => (
+                <p key={i}>
+                  「{title(before)}」の終了予定 {end} より {days} 日早く開始予定（{task.start}）
+                </p>
+              ))}
+              <ScheduleImpact model={model} start={n.id} open={open} />
+            </div>
+          )}
           {waiting.length > 0 && (
             <div className="issue-filters">
               前提作業{' '}
@@ -68,5 +79,38 @@ export function Issues({
         </article>
       ))}
     </section>
+  )
+}
+
+function ScheduleImpact({
+  model,
+  start,
+  open,
+}: {
+  model: Model
+  start: string
+  open: (n: Card) => void
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const after = expanded ? trace(model.dependents, start) : null
+  return (
+    <div>
+      <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        後続への影響を確認
+      </button>
+      {after && (
+        <div className="issue-filters">
+          {after.size === 0 ? '後続作業なし' : '依存する後続（遅延は未確定）'}
+          {[...after].map(([id, depth]) => {
+            const n = model.byId.get(id)!
+            return (
+              <button key={id} onClick={() => open(n)}>
+                {depth} 段先 · {title(n)} · {n.grovescope?.task?.start ?? '開始未定'}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }

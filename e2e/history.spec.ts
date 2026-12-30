@@ -2,16 +2,16 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 
-test('release history opens as 30 trees and a feature inventory', async ({ page }) => {
+test('release history opens as 31 trees and a feature inventory', async ({ page }) => {
   const path = 'dist/grovescope-history.canvas'
   expect(readFileSync(path)).toEqual(readFileSync('public/grovescope-history.canvas'))
   await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('input[type=file]').setInputFiles(path)
-  await expect(page.locator('.react-flow__node')).toHaveCount(122)
+  await expect(page.locator('.react-flow__node')).toHaveCount(126)
   await expect(page.locator('.compact .indicator i').first()).toBeVisible()
   const view = page.getByLabel('ビュー', { exact: true })
   await view.selectOption('俯瞰')
-  await expect(page.locator('.forests article')).toHaveCount(30)
+  await expect(page.locator('.forests article')).toHaveCount(31)
   await expect(page.locator('.forests')).not.toContainText('%')
   for (const v of ['1.0.0', '1.0.1', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.4.1', '1.4.2', '1.5.0'])
     await expect(
@@ -34,13 +34,13 @@ test('offline map and local revisions', async ({ page: p }) => {
   await p.getByText('新しい版を保存').click()
   await expect(p.getByText('この版を開く')).toHaveCount(2)
   await p.getByText('この版を開く').first().click()
-  await expect(p.locator('.react-flow__node')).toHaveCount(122)
+  await expect(p.locator('.react-flow__node')).toHaveCount(126)
 })
 
 test('release sequence uses references without task dependencies', () => {
   const { nodes, edges } = JSON.parse(readFileSync('dist/grovescope-history.canvas', 'utf8'))
   let id = 'v2.4.0'
-  for (let v = 5; v <= 15; v++) {
+  for (let v = 5; v <= 16; v++) {
     const edge = edges.find(
       (e: { fromNode: string; label: string }) =>
         e.fromNode === id && ['次版', '次版予定'].includes(e.label),
@@ -144,4 +144,25 @@ test('find waiting work and navigate to its prerequisite', async ({ page: p }) =
     .click()
   await expect(view).toHaveValue('グラフ')
   await expect(p.locator('[data-id="docs"]')).toHaveClass(/selected/)
+})
+
+test('review an early start and follow a downstream task', async ({ page: p }) => {
+  const data = JSON.parse(readFileSync('dist/release-check.canvas', 'utf8'))
+  data.nodes[1].grovescope.task.end = '2030-01-06'
+  data.nodes[3].grovescope.task.start = '2030-01-04'
+  await p.goto(pathToFileURL('dist/index.html').href)
+  await p
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'plan.canvas',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
+  const view = p.getByLabel('ビュー', { exact: true })
+  await view.selectOption('要確認')
+  await p.getByRole('button', { name: '予定の重複 1' }).click()
+  await expect(p.locator('.schedule-conflicts')).toContainText('2 日早く')
+  await p.getByText('後続への影響を確認').click()
+  await p.getByRole('button', { name: /2 段先 · 06/ }).click()
+  await expect(p.locator('[data-id="record"]')).toHaveClass(/selected/)
 })
