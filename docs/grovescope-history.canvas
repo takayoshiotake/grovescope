@@ -2498,6 +2498,54 @@
           "ideas"
         ]
       }
+    },
+    {
+      "id": "workspace-plan",
+      "type": "text",
+      "text": "## ワークスペースの選択と設定\n\n専用サーバー不要。認証連携は運用負担を理由に #70 で見送り。",
+      "x": 3750,
+      "y": 8280,
+      "width": 340,
+      "height": 190,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
+      }
+    },
+    {
+      "id": "workspace-plan1",
+      "type": "text",
+      "text": "## 複数フォルダと初期 Canvas\n\n.grovescope/workspace.json の folders と defaultCanvas で配置を指定する。docs/ 以外も選べる。",
+      "x": 4220,
+      "y": 8280,
+      "width": 540,
+      "height": 190,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
+      }
+    },
+    {
+      "id": "workspace-plan2",
+      "type": "text",
+      "text": "## 公開リポジトリの選択と再訪\n\nユーザー名・組織名からブランチとフォルダを選び、履歴やお気に入りから開く。",
+      "x": 4220,
+      "y": 8500,
+      "width": 540,
+      "height": 190,
+      "grovescope": {
+        "tags": [
+          "構想中",
+          "機能",
+          "ideas"
+        ]
+      }
     }
   ],
   "edges": [
@@ -4085,6 +4133,36 @@
       "id": "eidea-group-4-1",
       "fromNode": "idea-group-4",
       "toNode": "idea-group-4-1",
+      "fromSide": "right",
+      "toSide": "left",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eworkspace-plan",
+      "fromNode": "ideas",
+      "toNode": "workspace-plan",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eworkspace-plan1",
+      "fromNode": "workspace-plan",
+      "toNode": "workspace-plan1",
+      "fromSide": "right",
+      "toSide": "left",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eworkspace-plan2",
+      "fromNode": "workspace-plan",
+      "toNode": "workspace-plan2",
       "fromSide": "right",
       "toSide": "left",
       "grovescope": {
