@@ -1,3 +1,6 @@
+import { Pages, Sheets } from './Pages'
+import { boundaries } from './pages'
+declare const __CHECK__: string
 import { GeometryFields, type Bounds } from './GeometryFields'
 import { GuideMenu, GuideOverlay } from './Guides'
 import { alignBox, type Guide, type Axis } from './snap'
@@ -435,6 +438,7 @@ function App() {
       window.removeEventListener('pointercancel', end)
     }
   }, [])
+  const pages = doc.grovescope?.pages ?? []
   const shown = display.settings.showGuides ? guideProps.guides : []
   function followers(n: Card) {
     const descendants = new Set([n.id])
@@ -506,7 +510,7 @@ function App() {
       const { result, lines } = alignBox(
         box,
         others,
-        shown,
+        [...shown, ...pages.filter((p) => !p.hidden).flatMap(boundaries)],
         flow.getZoom(),
         display.settings,
         size ? axes : undefined,
@@ -994,6 +998,7 @@ function App() {
                     add('text', flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }))
                 }}
               >
+                <Sheets pages={pages} />
                 <GuideOverlay {...guideProps} guides={shown} marks={marks} />
                 <Background
                   gap={display.settings.grid}
@@ -1025,6 +1030,11 @@ function App() {
                 </div>
               )}
               <nav>
+                <Pages
+                  doc={doc}
+                  selected={cards.filter((n) => selection.includes(n.id))}
+                  apply={modify}
+                />
                 <GuideMenu {...guideProps} />
                 {(Object.keys(icons) as Card['type'][]).map((t) => {
                   const Icon = icons[t]
@@ -1057,6 +1067,13 @@ function App() {
                   </button>
                   <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
                     開発マップを開く
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (replace(read(__CHECK__), 'release-check.canvas')) setWbg(true)
+                    }}
+                  >
+                    リリース点検を試す
                   </button>
                 </section>
               )}

@@ -1,0 +1,183 @@
+{
+  "nodes": [
+    {
+      "id": "scope",
+      "type": "text",
+      "text": "## 01 変更範囲を確認\n\n対象の PR とバージョンを決める。ここまで完了した状態から開始。\n\n**確認メモ**\n",
+      "x": 0,
+      "y": 115,
+      "width": 264,
+      "height": 162,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "docs",
+      "type": "text",
+      "text": "## 02 変更履歴を照合\n\nCHANGELOG と開発マップを読み、追加した機能が両方に記載されているか確認する。\n\n**確認メモ**\n",
+      "x": 360,
+      "y": 0,
+      "width": 264,
+      "height": 162,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "todo"
+        }
+      }
+    },
+    {
+      "id": "check",
+      "type": "text",
+      "text": "## 03 動作を確認\n\n開発マップを開き、ノードを移動。保存して開き直し、位置と接続を確認する。\n\n**確認メモ**\n",
+      "x": 360,
+      "y": 230,
+      "width": 264,
+      "height": 162,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "todo"
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "type": "text",
+      "text": "## 04 公開可否を判定\n\n02 と 03 が完了して CI が成功したか確認。失敗時は該当項目を未着手に戻す。\n\n**確認メモ**\n",
+      "x": 720,
+      "y": 115,
+      "width": 264,
+      "height": 162,
+      "color": "2",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "todo"
+        }
+      }
+    },
+    {
+      "id": "pages",
+      "type": "text",
+      "text": "## 05 公開版を確認\n\nGitHub Pages で開発マップとチェックフローが開けることを確認する。\n\n**確認メモ**\n",
+      "x": 1080,
+      "y": 115,
+      "width": 264,
+      "height": 162,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "todo"
+        }
+      }
+    },
+    {
+      "id": "record",
+      "type": "text",
+      "text": "## 06 結果を記録\n\n本文に確認日、版、PR、結果を書き、別名で保存する。\n\n**確認メモ**\n",
+      "x": 1440,
+      "y": 115,
+      "width": 264,
+      "height": 162,
+      "color": "5",
+      "grovescope": {
+        "tags": [
+          "リリース点検"
+        ],
+        "task": {
+          "status": "todo"
+        }
+      }
+    },
+    {
+      "id": "how",
+      "type": "text",
+      "text": "## Grovescope リリース点検｜練習用\n\nカンバンで **02 と 03** を完了にして、04 が「着手可」に変わるところを確認。線は後続から前提を指します。実際の公開処理は行いません。",
+      "x": 0,
+      "y": -202,
+      "width": 820,
+      "height": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "docs-scope",
+      "fromNode": "docs",
+      "toNode": "scope",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "check-scope",
+      "fromNode": "check",
+      "toNode": "scope",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "gate-docs",
+      "fromNode": "gate",
+      "toNode": "docs",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "gate-check",
+      "fromNode": "gate",
+      "toNode": "check",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "pages-gate",
+      "fromNode": "pages",
+      "toNode": "gate",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    },
+    {
+      "id": "record-pages",
+      "fromNode": "record",
+      "toNode": "pages",
+      "fromSide": "left",
+      "toSide": "right",
+      "grovescope": {
+        "type": "depends_on"
+      }
+    }
+  ]
+}

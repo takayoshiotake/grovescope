@@ -1,3 +1,4 @@
+import { pageSchema } from '../pages.ts'
 import { metadata, checkTree } from '../work.ts'
 import { z } from 'zod'
 
@@ -46,6 +47,7 @@ const edge = z.looseObject({
 const schema = z.looseObject({
   grovescope: z
     .looseObject({
+      pages: z.array(pageSchema).optional(),
       guides: z
         .array(
           z.looseObject({

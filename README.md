@@ -7,17 +7,19 @@ Grovescopeは、情報や作業を分解し、そのつながりを描くロー�
 
 独立したメモを自由に置き、子ノードを追加して具体化します。離れた木の間にも依存や参照の線を引けます。担当者や進捗を設定したノードは、同じデータのままWBSやカンバンで扱えます。
 
-[2.4.0 の使い方・集計ルール・復旧・CLI](docs/v1.md)
+[2.5.0 の使い方・集計ルール・復旧・CLI](docs/v1.md)
 
 [変更履歴](CHANGELOG.md)
 
 ## 試す
 
+「リリース点検を試す」で [WBG チェックフロー](public/release-check.canvas) を開く。02・03 の両方を完了すると 04 が着手可になる。
+
 対応環境では「ワークスペース」→「読み書きで開く」で直接保存できます。「フォルダを開く」は従来のダウンロード方式です。
 
 「ワークスペース」からフォルダ直下の複数の Canvas を開き、編集対象を切り替えたり重ねて比較したりできます。
 
-[GitHub Pages](https://takayoshiotake.github.io/grovescope/) の初期画面の「開発マップを開く」で、実装済みの18版と[v2.5〜v2.11 の開発計画](docs/roadmap.md)、未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、計画済みは青、構想中は紫。作業情報は付けていません。
+[GitHub Pages](https://takayoshiotake.github.io/grovescope/) の初期画面の「開発マップを開く」で、実装済みの機能と[v2.5〜v2.11 の開発計画](docs/roadmap.md)、未確定の構想を確認できます。[Canvas をダウンロード](https://takayoshiotake.github.io/grovescope/grovescope-history.canvas)して「開く」からも利用できます。実装済みは緑、計画済みは青、構想中は紫。作業情報は付けていません。
 
 - 余白をダブルクリックしてテキストを追加します。タッチ操作では上部のボタンから追加できます。
 - ノードを選び、編集パネルでMarkdownや色を変更します。四辺の点をドラッグすると接続できます。

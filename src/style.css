@@ -1263,3 +1263,33 @@ dialog.settings {
 .geometry-fields button {
   grid-column: 1/-1;
 }
+.sheet-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.sheet {
+  position: absolute;
+  border: 1px solid #5784b9;
+}
+.sheet b {
+  position: absolute;
+  bottom: 100%;
+  font-size: 12px;
+  background: var(--surface);
+}
+.sheet i {
+  position: absolute;
+  border: 1px dashed #7895b4;
+}
+dialog.settings section {
+  position: static;
+  transform: none;
+  display: grid;
+  padding: 5px;
+  gap: 5px;
+  width: 100%;
+  border: 1px solid var(--line);
+}
