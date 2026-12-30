@@ -21,7 +21,7 @@ import { blank, matches } from './filter'
 import { DisplaySettings, useSettings } from './Settings'
 import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
-import { Views, views } from './Views'
+import { Views, views as modes } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
 import { useMemo, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -124,6 +124,7 @@ function App() {
       ),
     )
     setActive(i)
+    resetMoves()
     history.reset(target.doc, target.undo)
     setSaved(target.saved)
     setName(target.name)
@@ -163,6 +164,48 @@ function App() {
   const [only, setOnly] = useState(false)
   const [relation, highlight] = useState('')
   const [area, setArea] = useState<{ center: string; depth: number; relation: string }>()
+  const views = doc.grovescope?.views ?? []
+  type Spot = (typeof views)[number]
+  const dialogViews = useRef<HTMLDialogElement>(null)
+  const [viewName, setViewName] = useState('')
+  const moves = useRef<Spot[]>([])
+  const cursor = useRef(-1)
+  function resetMoves() {
+    moves.current = []
+    cursor.current = -1
+  }
+  function spot(name = ''): Spot {
+    return { name, viewport: flow.getViewport(), area, folds }
+  }
+  function remember() {
+    const current = spot()
+    if (JSON.stringify(current) === JSON.stringify(moves.current[cursor.current])) return
+    moves.current = [...moves.current.slice(0, cursor.current + 1), current].slice(-80)
+    cursor.current = moves.current.length - 1
+  }
+  function restoreSpot(v: Spot) {
+    clearFilters()
+    setFolds(v.folds)
+    setArea(v.area)
+    select(v.area && byId.has(v.area.center) ? [v.area.center] : [])
+    void flow.setViewport(v.viewport)
+  }
+  function moveHistory(delta: number) {
+    const target = cursor.current + delta,
+      v = moves.current[target]
+    if (v) {
+      cursor.current = target
+      restoreSpot(v)
+    }
+  }
+  function writeViews(views: Spot[]) {
+    edit((d) => ({ ...d, grovescope: { ...d.grovescope, views } }))
+  }
+  useEffect(() => {
+    const id = requestAnimationFrame(remember)
+    return () => cancelAnimationFrame(id)
+  }, [area, folds])
+
   const subset = useMemo(
     () =>
       area && model.byId.has(area.center)
@@ -320,6 +363,7 @@ function App() {
     setFolds([])
     setView('グラフ')
     clearFilters()
+    resetMoves()
     history.reset(next)
     setSaved(next)
     select()
@@ -776,7 +820,7 @@ function App() {
               select()
             }}
           >
-            {views.map((v) => (
+            {modes.map((v) => (
               <option key={v}>{v}</option>
             ))}
           </select>
@@ -908,6 +952,7 @@ function App() {
                     setAssets(new Map())
                     setAuto(false)
                     setActive(0)
+                    resetMoves()
                     history.reset(recovered)
                     setSaved({})
                     setName(r.name)
@@ -961,6 +1006,7 @@ function App() {
                 }}
                 colorMode={dark ? 'dark' : 'light'}
                 nodeTypes={nodeTypes}
+                onMoveEnd={() => remember()}
                 onMove={(_, v) => setCompact(v.zoom < 0.52)}
                 nodes={[
                   ...refs.nodes,
@@ -1095,6 +1141,48 @@ function App() {
                 </div>
               )}
               <nav>
+                <button title="表示履歴を戻る" onClick={() => moveHistory(-1)}>
+                  ‹
+                </button>
+                <button title="表示履歴を進む" onClick={() => moveHistory(1)}>
+                  ›
+                </button>
+                <button title="表示範囲を管理" onClick={() => dialogViews.current?.showModal()}>
+                  範囲
+                </button>
+                <dialog ref={dialogViews}>
+                  <h3>表示範囲</h3>
+                  <input
+                    aria-label="範囲名"
+                    placeholder="範囲名"
+                    value={viewName}
+                    onChange={(e) => setViewName(e.target.value)}
+                  />
+                  <button
+                    disabled={!viewName.trim() || views.some((v) => v.name === viewName.trim())}
+                    onClick={() => {
+                      writeViews([...views, spot(viewName.trim())])
+                      setViewName('')
+                      dialogViews.current?.close()
+                    }}
+                  >
+                    範囲を保存
+                  </button>
+                  {views.map((v, i) => (
+                    <p key={i}>
+                      <button
+                        onClick={() => {
+                          restoreSpot(v)
+                          dialogViews.current?.close()
+                        }}
+                      >
+                        {v.name}
+                      </button>
+                      <button onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
+                    </p>
+                  ))}
+                  <button onClick={() => dialogViews.current?.close()}>閉じる</button>
+                </dialog>
                 <Pages
                   doc={doc}
                   selected={cards.filter((n) => selection.includes(n.id))}

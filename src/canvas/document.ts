@@ -47,6 +47,18 @@ const edge = z.looseObject({
 const schema = z.looseObject({
   grovescope: z
     .looseObject({
+      views: z
+        .array(
+          z.object({
+            name: z.string(),
+            viewport: z.object({ x: z.number(), y: z.number(), zoom: z.number().positive() }),
+            area: z
+              .object({ center: z.string(), depth: z.int().min(1).max(100), relation: z.string() })
+              .optional(),
+            folds: z.array(z.string()),
+          }),
+        )
+        .optional(),
       pages: z.array(pageSchema).optional(),
       guides: z
         .array(
