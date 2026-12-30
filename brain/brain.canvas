@@ -224,6 +224,21 @@
           "UI"
         ]
       }
+    },
+    {
+      "id": "ui-toolbar",
+      "type": "text",
+      "text": "## 何を戻すのかで履歴の場所を決める\n\n2026-12-31 · #77 では一時的な移動を保存済みの場所にまとめたが、履歴の入口を予測しにくい。表示履歴は配置・移動に、編集の取り消しは共通操作に置く。補助操作の一手が頻繁な往復を妨げるなら再検討する。\n\n[初回評価・判断・参考資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md)",
+      "x": 0,
+      "y": 1580,
+      "width": 356,
+      "height": 310,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "UI"
+        ]
+      }
     }
   ],
   "edges": [
@@ -427,6 +442,18 @@
       "toSide": "left",
       "toEnd": "arrow",
       "label": "再開に必要な状態を決める",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ui-toolbar",
+      "fromNode": "ui-context",
+      "toNode": "ui-toolbar",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "表示履歴の位置を再検討",
       "grovescope": {
         "type": "references"
       }

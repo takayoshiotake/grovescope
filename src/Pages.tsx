@@ -149,7 +149,7 @@ export function Pages({
           ref.current?.showModal()
         }}
       >
-        <Printer />
+        <Printer /> ページと出力
       </button>
       <dialog ref={ref} className="settings" aria-label="ページと出力">
         <div className="row">

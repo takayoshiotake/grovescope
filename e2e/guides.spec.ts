@@ -39,12 +39,14 @@ test('drag, release, bypass and persist guides', async ({ page: p }) => {
   await p.mouse.up()
   await p.keyboard.up('Alt')
   expect((await item.boundingBox())!.y).toBeGreaterThan((await other.boundingBox())!.y + 3)
+  await p.getByTitle('配置・移動').click()
   await p.getByTitle('ガイドライン').click()
   await p.getByText('＋ 垂直').click()
   p.once('dialog', (d) => d.accept('123'))
   await p.getByRole('button', { name: /^X / }).click()
   await p.getByText('固定', { exact: true }).click()
   await p.keyboard.press('Escape')
+  await p.getByTitle('ファイル操作').click()
   await p.getByTitle('Raw JSON').click()
   expect(JSON.parse(await p.locator('dialog textarea').inputValue()).grovescope.guides).toEqual([
     { axis: 'x', position: 123, locked: true },

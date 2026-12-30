@@ -20,6 +20,7 @@ for (const width of [1280, 320])
     await p.getByTitle('貼り付け').click()
     await expect(p.locator('footer')).toContainText('2 ノード')
     await click('削除')
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const t = p.locator('dialog textarea')
     const d = JSON.parse(await t.inputValue())
@@ -53,7 +54,18 @@ test('real project: views, dependency, export, reload and recovery', async ({ pa
   const path = await (await download).path()
   const data = JSON.parse(readFileSync(path, 'utf8'))
   expect(data.edges).toHaveLength(9)
+  const previousName = await p.getByLabel('ファイル名', { exact: true }).inputValue()
   await p.reload()
+  const notice = p.getByRole('region', { name: '復旧データ' })
+  await expect(notice.getByRole('status')).toContainText(previousName)
+  let confirmation = ''
+  p.once('dialog', async dialog => {
+    confirmation = dialog.message()
+    await dialog.dismiss()
+  })
+  await notice.getByText('復旧データを破棄').click()
+  expect(confirmation).toContain(previousName)
+  await expect(notice).toBeVisible()
   await p.getByText('前回を復旧').click()
   await expect(p.locator('footer')).toContainText('8 ノード')
   await p.reload()
@@ -114,12 +126,14 @@ for (const width of [1280, 390]) {
 test('arrange retains group membership and undo restores original frame', async ({ page: p }) => {
   await openDemo(p)
   async function snapshot() {
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const data = JSON.parse(await p.locator('dialog textarea').inputValue())
     await p.getByText('キャンセル').click()
     return data
   }
   const before = await snapshot()
+  await p.getByTitle('配置・移動').click()
   await p.getByText('整列', { exact: true }).click()
   const after = await snapshot()
   const frame = after.nodes.find((n) => n.id === 'area')
@@ -143,6 +157,7 @@ test('arrange retains group membership and undo restores original frame', async 
 test('WBG shares progress and prerequisites without changing the file', async ({ page: p }) => {
   await openDemo(p)
   const json = async () => {
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const raw = await p.locator('dialog textarea').inputValue()
     await p.getByText('キャンセル').click()
@@ -309,3 +324,29 @@ test('trace work across trees, isolate it, then finish a shared prerequisite', a
   await expect(node('pages')).toBeVisible()
   await expect(node('test')).toBeHidden()
 })
+
+for (const width of [320, 390, 1280, 1363]) {
+  test('primary controls remain reachable at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 936 })
+    for (const control of [
+      page.getByTitle('開く', { exact: true }),
+      page.getByTitle('保存', { exact: true }),
+      page.getByTitle('ファイル操作'),
+      page.getByLabel('ビュー', { exact: true }),
+      page.getByTitle('ブックマークを管理'),
+    ]) await expect(control).toBeInViewport({ ratio: 0.99 })
+    if (width <= 390) {
+      const targets = page.locator('header > button:visible, nav > button:visible, .commands > button:visible')
+      for (const button of await targets.all()) {
+        const box = (await button.boundingBox())!
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      }
+    }
+    const buttons = page.locator('header button:visible, .tools button:visible, nav button:visible')
+    const count = await buttons.count()
+    console.log('initial commands', width, count)
+    expect(count).toBeLessThanOrEqual(16)
+    await page.getByTitle('ファイル操作').click()
+    await expect(page.getByTitle('Raw JSON')).toBeInViewport({ ratio: 0.99 })
+  })
+}

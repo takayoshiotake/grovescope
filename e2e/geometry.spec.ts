@@ -32,6 +32,7 @@ test('explicit coordinates override the grid and move descendants atomically', a
     await form.locator('[name=' + k + ']').fill(String(v))
   await form.getByRole('button').click()
   const data = async () => {
+    await p.getByTitle('ファイル操作').click()
     await p.getByTitle('Raw JSON').click()
     const raw = JSON.parse(await p.locator('dialog textarea').inputValue())
     await p.keyboard.press('Escape')
@@ -66,6 +67,7 @@ test('drag aligns the top left to the selected grid interval', async ({ page: p 
   await p.mouse.down()
   await p.mouse.move(b.x + 115, b.y + 99, { steps: 12 })
   await p.mouse.up()
+  await p.getByTitle('ファイル操作').click()
   await p.getByTitle('Raw JSON').click()
   const [a] = JSON.parse(await p.locator('dialog textarea').inputValue()).nodes
   expect(a.x).toBeGreaterThan(25)

@@ -1,3 +1,4 @@
+import { Commands } from './Commands'
 import { z } from 'zod'
 import { NewRun } from './NewRun'
 import { Checks } from './Checks'
@@ -168,6 +169,16 @@ function App() {
       return null
     }
   })
+  const backupName = useMemo(() => {
+    if (!recover) return ''
+    try {
+      const data = JSON.parse(recover)
+      if (typeof data?.name === 'string' && data.name.trim()) return data.name
+    } catch {
+      // Keep the notification available even if the stored data is damaged.
+    }
+    return 'ファイル名不明'
+  }, [recover])
   const model = useMemo(() => analyze(doc), [doc])
   const [folds, setFolds] = useState<string[]>([])
   const hidden = new Set<string>()
@@ -185,6 +196,7 @@ function App() {
   const [viewName, setViewName] = useState('')
   const moves = useRef<Spot[]>([])
   const cursor = useRef(-1)
+  const duplicateName = views.some((v) => v.name === viewName.trim())
   const [includeSearch, setIncludeSearch] = useState(false)
   const [navigation, setNavigation] = useState({ back: false, forward: false })
   function syncNavigation() {
@@ -809,23 +821,33 @@ function App() {
               e.target.value = ''
             }}
           />
-          <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
-            <FilePlus />
-          </button>
           <button title="開く" onClick={() => file.current?.click()}>
             <FolderOpen />
             <span>開く</span>
-          </button>
-          <button title="Raw JSON" onClick={() => setEditor('json')}>
-            <Braces />
-            <span>Raw JSON</span>
           </button>
           <button title="保存" className="save" onClick={() => save()}>
             <Download />
             <span>{saving ? '保存中…' : disk ? '上書き保存' : '保存'}</span>
           </button>
-          {disk && <button onClick={() => save(true)}>コピーを保存</button>}
-          <NewRun doc={doc} name={name} />
+          <Commands label="ファイル操作">
+            <button title="新規" onClick={() => replace(empty, 'Untitled.canvas')}>
+              <FilePlus /> 新規
+            </button>
+            {disk && <button onClick={() => save(true)}>コピーを保存</button>}
+            <NewRun doc={doc} name={name} />
+            <Shelf doc={doc} name={name} open={replace} />
+            {graph && (
+              <Pages
+                doc={doc}
+                selected={cards.filter((n) => selection.includes(n.id))}
+                apply={modify}
+              />
+            )}
+            <button title="Raw JSON" onClick={() => setEditor('json')}>
+              <Braces />
+              <span>Raw JSON</span>
+            </button>
+          </Commands>
           <Layers
             auto={auto}
             setAuto={setAuto}
@@ -844,33 +866,29 @@ function App() {
               return true
             }}
           />
-          <Shelf doc={doc} name={name} open={replace} />
           <DisplaySettings {...display} />
         </header>
-        <dialog ref={dialogViews} aria-label="ブックマーク" onClose={() => setIncludeSearch(false)}>
+        <dialog className="bookmarks" ref={dialogViews} aria-label="ブックマーク" onClose={() => { setIncludeSearch(false); setViewName('') }}>
           <h3>ブックマーク</h3>
-          {graph && <>
-            <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => { moveHistory(-1); dialogViews.current?.close() }}>
-              <ArrowLeft /> 表示を戻る
-            </button>
-            <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => { moveHistory(1); dialogViews.current?.close() }}>
-              表示を進む <ArrowRight />
-            </button>
-          </>}
           <p>現在のビュー　{view}{graph && wbg && '（作業情報）'}</p>
+          <label htmlFor="bookmark-name">ブックマーク名</label>
           <input
-            aria-label="ブックマーク名"
-            placeholder="ブックマーク名"
+            id="bookmark-name"
+            aria-invalid={duplicateName}
+            aria-describedby={duplicateName ? 'bookmark-error' : undefined}
             value={viewName}
             onChange={(e) => setViewName(e.target.value)}
           />
+          <div id="bookmark-error" role="status" className="danger">
+            {duplicateName && '同じ名前のブックマークがあります。別の名前を入力してください。'}
+          </div>
           <p><label>
             <input type="checkbox" checked={includeSearch}
               onChange={(e) => setIncludeSearch(e.target.checked)} />
             検索語・絞り込みも保存（担当者名などがファイルに残ります）
           </label></p>
           <button
-            disabled={!viewName.trim() || views.some((v) => v.name === viewName.trim())}
+            disabled={!viewName.trim() || duplicateName}
             onClick={() => {
               writeViews([...views, {
                 ...spot(viewName.trim()),
@@ -886,7 +904,7 @@ function App() {
             ブックマークを保存
           </button>
           {views.map((v, i) => (
-            <p key={i}>
+            <p className="bookmark-entry" key={i}>
               <button
                 onClick={() => {
                   openBookmark(v)
@@ -895,149 +913,165 @@ function App() {
               >
                 {v.name}
               </button>
-              <button onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
+              <button aria-label={`「${v.name}」を削除`} onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
             </p>
           ))}
           <button onClick={() => dialogViews.current?.close()}>閉じる</button>
         </dialog>
-        <div className="tools">
-          <select
-            aria-label="ビュー"
-            value={view}
-            onChange={(e) => {
-              setView(e.target.value)
-              select()
-            }}
-          >
-            {viewGroups.map(({ label, items }) => (
-              <optgroup key={label} label={label}>
-                {items.map((item) => <option key={item}>{item}</option>)}
-              </optgroup>
-            ))}
-          </select>
-          <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
-            ブックマーク
-          </button>
-          <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
-            <Undo2 />
-          </button>
-          <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
-            <Redo2 />
-          </button>
-          {graph && (
-            <button
-              className="wbg-switch"
-              aria-pressed={wbg}
-              title="作業の進捗と依存状況をグラフに表示"
-              onClick={() => {
-                setOnly(false)
-                setWbg(!wbg)
-              }}
-            >
-              作業情報（WBG）
-            </button>
-          )}
-          <input
-            type="search"
-            aria-label="検索"
-            placeholder="検索"
-            value={query}
-            onChange={(e) => {
-              if (filter.ready) select()
-              setQuery(e.target.value)
-            }}
-          />
-          {graph && (wbg || filter.ready) && (
-            <button
-              aria-pressed={filter.ready}
-              onClick={() => {
-                select()
-                setFilter({ ...filter, ready: !filter.ready })
-                fitVisible()
-              }}
-            >
-              着手可のみ
-            </button>
-          )}
-          <Bulk
-            doc={doc}
-            list={
-              graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
-            }
-            apply={modify}
-          />
-          <Filters
-            doc={doc}
-            filter={filter}
-            set={(v) => {
-              select()
-              setFilter(v)
-            }}
-            active={filtering}
-            reset={() => {
-              clearFilters()
-              if (filter.ready && graph) fitVisible()
-            }}
-            apply={modify}
-            count={results.length}
-          />
-          {graph && filtering && !results.length && <span role="status">該当なし</span>}
-          {graph && filtering && results.length > 0 && (
+        <div className="command-area">
+          <div className="tools">
             <select
-              aria-label="検索結果"
-              value=""
-              onChange={(e) => locate(byId.get(e.target.value)!)}
+              aria-label="ビュー"
+              value={view}
+              onChange={(e) => {
+                setView(e.target.value)
+                select()
+              }}
             >
-              <option disabled value="">
-                {results.length} 件
-              </option>
-              {results.map((n) => (
-                <option value={n.id} key={n.id}>
-                  {title(n)}
-                </option>
+              {viewGroups.map(({ label, items }) => (
+                <optgroup key={label} label={label}>
+                  {items.map((item) => <option key={item}>{item}</option>)}
+                </optgroup>
               ))}
             </select>
-          )}
-          {graph && (
-            <button
-              onClick={() => {
-                try {
-                  modify(layout(doc))
-                  requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
-                } catch (err) {
-                  setError(String(err))
-                }
+            <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
+              ブックマーク
+            </button>
+            <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
+              <Undo2 />
+            </button>
+            <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
+              <Redo2 />
+            </button>
+            {graph && (
+              <button
+                className="wbg-switch"
+                aria-label="作業情報（WBG）"
+                aria-pressed={wbg}
+                title="作業の進捗と依存状況をグラフに表示"
+                onClick={() => {
+                  setOnly(false)
+                  setWbg(!wbg)
+                }}
+              >
+                作業情報（WBG）
+              </button>
+            )}
+            <input
+              type="search"
+              aria-label="検索"
+              placeholder="検索"
+              value={query}
+              onChange={(e) => {
+                if (filter.ready) select()
+                setQuery(e.target.value)
               }}
-            >
-              整列
-            </button>
-          )}
-          {graph && card && !!model.children.get(card.id)?.length && (
-            <button
-              onClick={() =>
-                setFolds(
-                  folds.includes(card.id)
-                    ? folds.filter((x) => x !== card.id)
-                    : [...folds, card.id],
-                )
+            />
+            {graph && (wbg || filter.ready) && (
+              <button
+                aria-pressed={filter.ready}
+                onClick={() => {
+                  select()
+                  setFilter({ ...filter, ready: !filter.ready })
+                  fitVisible()
+                }}
+              >
+                着手可のみ
+              </button>
+            )}
+            <Bulk
+              doc={doc}
+              list={
+                graph && selection.length ? results.filter((n) => selection.includes(n.id)) : results
               }
-            >
-              {folds.includes(card.id) ? '展開' : '折り畳む'}
-            </button>
-          )}
-          {model.cycles.size > 0 && (
-            <span className="danger">
-              依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
-            </span>
-          )}
+              apply={modify}
+            />
+            <Filters
+              doc={doc}
+              filter={filter}
+              set={(v) => {
+                select()
+                setFilter(v)
+              }}
+              active={filtering}
+              reset={() => {
+                clearFilters()
+                if (filter.ready && graph) fitVisible()
+              }}
+              apply={modify}
+              count={results.length}
+            />
+            {graph && filtering && !results.length && <span role="status">該当なし</span>}
+            {graph && filtering && results.length > 0 && (
+              <select
+                aria-label="検索結果"
+                value=""
+                onChange={(e) => locate(byId.get(e.target.value)!)}
+              >
+                <option disabled value="">
+                  {results.length} 件
+                </option>
+                {results.map((n) => (
+                  <option value={n.id} key={n.id}>
+                    {title(n)}
+                  </option>
+                ))}
+              </select>
+            )}
+            {graph && (
+              <Commands label="配置・移動">
+                <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => moveHistory(-1)}>
+                  <ArrowLeft /> 表示を戻る
+                </button>
+                <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => moveHistory(1)}>
+                  表示を進む <ArrowRight />
+                </button>
+                <GuideMenu {...guideProps} />
+                <button
+                  onClick={() => {
+                    try {
+                      modify(layout(doc))
+                      requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+                    } catch (err) {
+                      setError(String(err))
+                    }
+                  }}
+                >
+                  整列
+                </button>
+              </Commands>
+            )}
+            {graph && card && !!model.children.get(card.id)?.length && (
+              <button
+                onClick={() =>
+                  setFolds(
+                    folds.includes(card.id)
+                      ? folds.filter((x) => x !== card.id)
+                      : [...folds, card.id],
+                  )
+                }
+              >
+                {folds.includes(card.id) ? '展開' : '折り畳む'}
+              </button>
+            )}
+            {model.cycles.size > 0 && (
+              <span className="danger">
+                依存循環 · {[...model.cycles].map((x) => title(byId.get(x)!)).join('、')}
+              </span>
+            )}
+          </div>
           {recover && (
-            <>
+            <section className="restore-bar" aria-label="復旧データ">
+              <span role="status">
+                復旧候補　<bdi>{backupName}</bdi>
+                {dirty && <strong className="danger">　復旧待ちのため自動保存停止中</strong>}
+              </span>
               <button
                 onClick={() => {
                   try {
                     const r = decodeBackup(recover)
                     const recovered = r.doc
-                    if ((dirty || otherDirty) && !confirm('現在の変更を破棄して復旧しますか？'))
+                    if ((dirty || otherDirty) && !confirm(`現在の未保存の変更を破棄して「${backupName}」を復旧しますか？`))
                       return
                     setLayers([])
                     setAssets(new Map())
@@ -1060,18 +1094,20 @@ function App() {
               >
                 前回を復旧
               </button>
-              {dirty && <span className="danger">復旧待ちのため自動保存停止中</span>}
               <button
                 onClick={() => {
-                  if (confirm('復旧データを削除しますか？')) {
-                    localStorage.removeItem('grovescope.backup')
+                  if (!confirm(`「${backupName}」の復旧データを削除しますか？ 元のファイルは残ります。`)) return
+                  try {
+                    localStorage.removeItem(backupKey)
                     setRecover(null)
+                  } catch {
+                    setError('復旧データを削除できませんでした')
                   }
                 }}
               >
-                破棄
+                復旧データを破棄
               </button>
-            </>
+            </section>
           )}
         </div>
         <Styles.Provider value={doc.tagStyles}>
@@ -1239,12 +1275,6 @@ function App() {
                 </div>
               )}
               <nav>
-
-                <Pages
-                  doc={doc}
-                  selected={cards.filter((n) => selection.includes(n.id))}
-                  apply={modify}
-                />
                 {area && (
                   <button
                     onClick={() => {
@@ -1256,7 +1286,6 @@ function App() {
                     全体に戻る
                   </button>
                 )}
-                <GuideMenu {...guideProps} />
                 {(Object.keys(icons) as Card['type'][]).map((t) => {
                   const Icon = icons[t]
                   return (
@@ -1271,7 +1300,6 @@ function App() {
                   <ClipboardPaste />
                   <span>貼り付け</span>
                 </button>
-
               </nav>
               {!cards.length && !refs.nodes.length && (
                 <section>

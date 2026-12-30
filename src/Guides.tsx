@@ -20,7 +20,7 @@ export function GuideMenu(props: Props) {
   return (
     <>
       <button title="ガイドライン" onClick={() => dialog.current?.showModal()}>
-        <Ruler />
+        <Ruler /> ガイドライン
       </button>
       <dialog className="settings" ref={dialog}>
         <div className="row">

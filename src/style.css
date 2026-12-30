@@ -605,8 +605,74 @@ td input[type='number'] {
   background: var(--soft);
 }
 .tools button[aria-pressed='true'] {
-  color: white;
-  background: var(--green);
+  color: var(--brand);
+  background: var(--hover);
+  border-color: var(--brand);
+}
+.tools button.wbg-switch[aria-pressed='true']::before {
+  content: '✓';
+}
+.command-list[data-open='false'] > button {
+  display: none;
+}
+.command-list[data-open='true'] {
+  position: fixed;
+  z-index: 50;
+  top: var(--command-top);
+  right: min(var(--command-right), calc(100vw - 218px));
+  width: 212px;
+  bottom: var(--command-bottom);
+  max-height: var(--command-height);
+  scroll-padding: 6px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+}
+.commands .command-list > button {
+  justify-content: start;
+  min-height: 40px;
+  width: 100%;
+}
+.commands .command-list > button span {
+  display: inline;
+}
+.commands > button .compact-more { display: none; }
+.commands > button span { display: inline; }
+@media (max-width: 600px) {
+  header .commands > button span { display: none; }
+}
+.commands > button[aria-expanded='true'] {
+  background: var(--hover);
+}
+.restore-bar {
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.restore-bar > span:first-child {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-height: 4.7em;
+  overflow: auto;
+}
+.restore-bar bdi { font-weight: 600; }
+.restore-bar button { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .restore-bar > span:first-child { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+  .restore-bar { flex-wrap: wrap; padding: 3px 6px; }
+  header .commands > button svg:not(.compact-more) { display: none; }
+  header .commands > button .compact-more { display: block; }
+  header .commands > button svg { width: 20px; height: 20px; }
+  .commands button { min-height: 40px; }
 }
 
 /* React Flow sets visibility on individual nodes. Keep the viewport measured
@@ -1380,4 +1446,44 @@ select {
 }
 .tag span {
   display: inline-block;
+}
+
+/* Keep the primary touch targets reachable even on a 320px viewport. */
+@media (max-width: 600px) {
+  header > button, header .commands > button,
+  .tools > button, .tools > select, .tools .commands > button,
+  .command-list > button, nav > button, .restore-bar > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  header { padding-inline: 4px; gap: 2px; }
+  header .filename { min-width: 54px; }
+  header .brand { display: none; }
+  .tools > input[type='search'] { min-height: 44px; }
+  nav { max-width: calc(100% - 16px); flex-wrap: wrap; }
+}
+
+dialog.bookmarks {
+  width: min(440px, 96vw);
+  height: auto;
+  max-height: 90dvh;
+  background: var(--surface);
+  gap: 10px;
+}
+.bookmarks > * { flex-shrink: 0; }
+.bookmarks :is(h3, p) { margin: 0; }
+.bookmarks #bookmark-error:empty { margin-top: -10px; }
+.bookmarks :is(button, input[type='text'], #bookmark-name) { min-height: 44px; }
+.bookmark-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+.bookmark-entry button:first-child {
+  flex: 1;
+  justify-content: start;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

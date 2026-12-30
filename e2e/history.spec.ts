@@ -38,6 +38,7 @@ test('offline map and local revisions', async ({ page: p }) => {
   await expect(p.getByRole('button', { name: /サンプル/ })).toHaveCount(0)
   await p.getByText('開発マップを開く').click()
   await expect(p.locator('.indicator[title="構想中"] i').first()).toBeVisible()
+  await p.getByTitle('ファイル操作').click()
   await p.getByTitle('ローカル保存履歴').click()
   await p.getByText('新しい版を保存').click()
   await p.getByText('新しい版を保存').click()
@@ -123,6 +124,7 @@ test('record a failure and retry on the graph, then export both attempts', async
 test('download a fresh run and keep the source open', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
   await p.getByText('リリース点検を試す').click()
+  await p.getByTitle('ファイル操作').click()
   await p.getByTitle('実施用コピーを作成').click()
   const dialog = p.getByRole('dialog', { name: '実施用コピー' })
   const filename = dialog.getByLabel('コピーのファイル名')

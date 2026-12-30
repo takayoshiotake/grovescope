@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useLayoutEffect } from 'react'
 import { Files } from './Assets'
 import { attach } from './disk'
 import { useEffect, useRef, useState } from 'react'
@@ -47,9 +47,11 @@ export function Editor({
     }
   }
   const title = json ? 'Raw JSON' : 'Markdown'
-  useEffect(() => {
-    dialog.current!.showModal()
-    dialog.current!.querySelector('textarea')?.focus()
+  useLayoutEffect(() => {
+    const modal = dialog.current!
+    modal.showModal()
+    modal.querySelector('textarea')?.focus()
+    return () => modal.close()
   }, [])
   useEffect(() => {
     if (text === initial) return
