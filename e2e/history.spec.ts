@@ -2,12 +2,21 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
 
+test('published examples match their source files', () => {
+  for (const file of ['gantt-plan.canvas', 'release-check.canvas']) {
+    expect(readFileSync('dist/' + file)).toEqual(readFileSync('examples/' + file))
+  }
+})
+
+const sourceMap = readFileSync('docs/grovescope-history.canvas')
+const nodeCount = JSON.parse(sourceMap.toString('utf8')).nodes.length
+
 test('release history opens as 32 trees and a feature inventory', async ({ page }) => {
   const path = 'dist/grovescope-history.canvas'
-  expect(readFileSync(path)).toEqual(readFileSync('public/grovescope-history.canvas'))
+  expect(readFileSync(path)).toEqual(sourceMap)
   await page.goto(pathToFileURL('dist/index.html').href)
   await page.locator('input[type=file]').setInputFiles(path)
-  await expect(page.locator('.react-flow__node')).toHaveCount(130)
+  await expect(page.locator('.react-flow__node')).toHaveCount(nodeCount)
   await expect(page.locator('.compact .indicator i').first()).toBeVisible()
   const view = page.getByLabel('ビュー', { exact: true })
   await view.selectOption('俯瞰')
@@ -34,7 +43,7 @@ test('offline map and local revisions', async ({ page: p }) => {
   await p.getByText('新しい版を保存').click()
   await expect(p.getByText('この版を開く')).toHaveCount(2)
   await p.getByText('この版を開く').first().click()
-  await expect(p.locator('.react-flow__node')).toHaveCount(130)
+  await expect(p.locator('.react-flow__node')).toHaveCount(nodeCount)
 })
 
 test('release sequence uses references without task dependencies', () => {

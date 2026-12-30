@@ -9,7 +9,7 @@ import { issues, localDate } from '../src/issues.ts'
 test('local due dates, overlapping issues and completed work', () => {
   const today = localDate(new Date(2026, 0, 1, 0, 1))
   assert.equal(today, '2026-01-01')
-  const doc = read(readFileSync('public/release-check.canvas', 'utf8'))
+  const doc = read(readFileSync('examples/release-check.canvas', 'utf8'))
   const byId = analyze(doc).byId
   const docs = byId.get('docs')!.grovescope!
   docs.task = record({ end: '2025-12-31' }, 'ng', 'retry')
@@ -29,7 +29,7 @@ test('local due dates, overlapping issues and completed work', () => {
 })
 
 test('schedule warnings respect leap dates, same-day handoffs and missing dates', () => {
-  const doc = read(readFileSync('public/release-check.canvas', 'utf8'))
+  const doc = read(readFileSync('examples/release-check.canvas', 'utf8'))
   const model = analyze(doc)
   const gate = model.byId.get('gate')!
   gate.grovescope!.task!.start = '2028-02-28'

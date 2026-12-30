@@ -111,7 +111,7 @@ test('align an overlap on request, keep downstream dates and save extra days off
 test('print preview includes repeated headings and all rows in landscape pages', async ({
   page: p,
 }) => {
-  const data = JSON.parse(readFileSync('public/gantt-plan.canvas', 'utf8'))
+  const data = JSON.parse(readFileSync('examples/gantt-plan.canvas', 'utf8'))
   data.nodes.push(...data.nodes.map((n: { id: string }) => ({ ...n, id: n.id + '-2' })))
   await p.goto(pathToFileURL('dist/index.html').href)
   await p.locator('input[type=file]').setInputFiles({

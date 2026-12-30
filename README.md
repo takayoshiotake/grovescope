@@ -15,9 +15,9 @@ Grovescopeは、情報や作業を分解し、そのつながりを描くロー�
 
 ## 試す
 
-「ガントを試す」で[開発計画](public/gantt-plan.canvas)を開き、「結合試験」を選択。前提の終了に合わせて開始日を調整し、後続の公開日を確認できます。
+「ガントを試す」で[開発計画](examples/gantt-plan.canvas)を開き、「結合試験」を選択。前提の終了に合わせて開始日を調整し、後続の公開日を確認できます。
 
-「リリース点検を試す」で [WBG チェックフロー](public/release-check.canvas) を開く。02・03 の両方を完了すると 04 が着手可になる。
+「リリース点検を試す」で [WBG チェックフロー](examples/release-check.canvas) を開く。02・03 の両方を完了すると 04 が着手可になる。
 
 「要確認」で依存待ちを選び、前提作業に移動できます。「実施結果を記録」から判定の履歴を残せます。再実施には「実施用コピー」を使います。
 
@@ -52,6 +52,20 @@ npm run dev
 
 `npm run build` で型検査後、単体で開ける `dist/index.html` を生成します。
 GitHub Actions は main と feat/** へのプッシュ時、および main 向けの PR でテストとビルドを行います。Pages は main へのプッシュで検証が成功したときだけ更新します。
+
+## GitHubから開く
+
+[利用例をまとめて開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fexamples) ・ [開発マップを開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fdocs)
+
+「ワークスペース」→「GitHubから開く」に公開フォルダの URL を貼り付けると、直下の `.canvas` を読み込めます。編集結果はダウンロードで保存します。GitHub への書き込みは行いません。
+
+## 開発用ワークスペース
+
+「ワークスペース」で `docs/` を開くと、[開発マップ](docs/grovescope-history.canvas)を編集できます。変更を Git に含めるには「読み書きで開く」で直接保存するか、ダウンロードしたファイルで原本を更新してください。
+
+- [ロードマップ](docs/roadmap.md)に計画と検証条件、[アイディア](docs/ideas.md)に採用前の検討内容を記録します。
+- 開発マップはビルド時に単体版へ埋め込み、同じ内容を `dist/grovescope-history.canvas` に出力します。
+- `examples/` にはガントとリリース点検の利用例を置きます。ビルド時に単体版へ埋め込み、各ファイルを `dist/` 直下にも出力します。
 
 ## ドキュメント
 

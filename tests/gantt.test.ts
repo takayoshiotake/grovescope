@@ -13,7 +13,7 @@ import {
   checkLinks,
   type Scale,
 } from '../src/ganttModel.ts'
-const fixture = () => read(readFileSync('public/gantt-plan.canvas', 'utf8'))
+const fixture = () => read(readFileSync('examples/gantt-plan.canvas', 'utf8'))
 
 test('calendar aligns day, Monday, leap month, quarter and year boundaries', () => {
   const d = day('2028-02-28')
