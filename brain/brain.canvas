@@ -179,6 +179,51 @@
           "検証"
         ]
       }
+    },
+    {
+      "id": "ui-context",
+      "type": "text",
+      "text": "## 操作の場所は使える場面で決める\n\n表示を戻る矢印と編集の取り消しが並び、何が戻るか予測しにくかった。共通操作は一定の位置に置き、対象が限られる操作には対象名を付ける。履歴は一手増えるため、往復が頻繁なら再検討する。\n\n2026-12-30 · [設計判断と資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md) · [実装案 #77](https://github.com/takayoshiotake/grovescope/pull/77)",
+      "x": 0,
+      "y": 1140,
+      "width": 356,
+      "height": 320,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "UI"
+        ]
+      }
+    },
+    {
+      "id": "ui-views",
+      "type": "text",
+      "text": "## 配置と読み方を分ける\n\n表の三用途は列や並びに違いがあるので入口を維持。WBG は位置と接続を保って進捗を重ねる。独自の配置や操作手順が必要になったら独立ビューを再検討する。\n\n2026-12-30 · [設計判断と資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md) · [実装案 #77](https://github.com/takayoshiotake/grovescope/pull/77)",
+      "x": 450,
+      "y": 1140,
+      "width": 356,
+      "height": 320,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "UI"
+        ]
+      }
+    },
+    {
+      "id": "ui-bookmarks",
+      "type": "text",
+      "text": "## 作業に戻る条件を選べるようにする\n\nグラフの位置だけでは表での確認を再開できない。ビューと作業情報の状態も保存する。検索語や担当者名を共有先へ持ち出すのを避けるため、検索条件は保存ごとに選ぶ。\n\n2026-12-30 · [設計判断と資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md) · [実装案 #77](https://github.com/takayoshiotake/grovescope/pull/77)",
+      "x": 900,
+      "y": 1140,
+      "width": 356,
+      "height": 320,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "UI"
+        ]
+      }
     }
   ],
   "edges": [
@@ -346,6 +391,42 @@
       "toSide": "top",
       "toEnd": "arrow",
       "label": "採用前に確認",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-choice-ui-context",
+      "fromNode": "choice",
+      "toNode": "ui-context",
+      "fromSide": "left",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "操作を予測できるようにする",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ui-context-ui-views",
+      "fromNode": "ui-context",
+      "toNode": "ui-views",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "ビューの境界を決める",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ui-views-ui-bookmarks",
+      "fromNode": "ui-views",
+      "toNode": "ui-bookmarks",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "再開に必要な状態を決める",
       "grovescope": {
         "type": "references"
       }
