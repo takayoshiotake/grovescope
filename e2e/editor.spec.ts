@@ -218,6 +218,11 @@ test('range selects only the enclosed reference nodes', async ({ page: p }) => {
   const guide = p.locator('.react-flow__node[data-id="guide"]')
   await expect(guide).toBeVisible()
   await expect(p.locator('.react-flow__edge')).toHaveCount(5)
+  // replace() schedules fitView after two animation frames. Wait for layout and hit testing.
+  await p.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  }))
+  await guide.hover({ trial: true })
   const a = (await guide.boundingBox())!,
     b = (await p.locator('.react-flow__node[data-id="server"]').boundingBox())!
   await p.keyboard.down('Shift')
