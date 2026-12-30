@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 test.beforeEach(async ({ page: p }) => {
@@ -67,4 +68,18 @@ test('bookmarks restore the view and only include search on request', async ({ p
     await expect(view).toHaveValue('WBS')
     await expect(query).toHaveValue(save ? '変更履歴' : '')
   }
+  const download = page.waitForEvent('download')
+  await page.getByTitle('保存', { exact: true }).click()
+  const path = await (await download).path()
+  const bookmarks = JSON.parse(readFileSync(path, 'utf8')).grovescope.views
+  expect(bookmarks.at(-2).viewContext.search.query).toBe('変更履歴')
+  expect(bookmarks.at(-1).viewContext).not.toHaveProperty('search')
+  await page.reload()
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bookmarks.canvas', mimeType: 'application/json', buffer: readFileSync(path),
+  })
+  await open.click()
+  await page.getByRole('button', { name: '検索あり', exact: true }).click()
+  await expect(view).toHaveValue('WBS')
+  await expect(query).toHaveValue('変更履歴')
 })

@@ -29,3 +29,7 @@
 | 表での作業に戻れない | ブックマークを共通化。検索条件はファイルに残るので初期値をオフにする | 表のスクロール位置や個別の並び順は対象外 |
 
 次回は [知識マップ](../brain/brain.canvas) の ui-context から経緯をたどる。変更時は旧判断を残し、根拠、代案、採否、再検討条件、PR と検証結果を追記する。
+
+### 検証の経緯
+
+[初回のブラウザ検査](https://github.com/takayoshiotake/grovescope/actions/runs/52775760249) は 40 件成功、6 件が旧名 WBG の完全一致を待って失敗した。画面の名前に合わせて完全一致の条件を更新し、[ブックマークの保存と再読込](../e2e/features.spec.ts)も検査する。最終結果は [PR の検査履歴](https://github.com/takayoshiotake/grovescope/pull/77/checks) を参照する。
