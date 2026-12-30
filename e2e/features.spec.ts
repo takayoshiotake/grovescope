@@ -19,3 +19,10 @@ test('export a page and delete it without deleting cards', async ({ page: p }) =
   await p.keyboard.press('Escape')
   await expect(p.locator('.react-flow__node')).toHaveCount(7)
 })
+test('highlight dependencies and clear', async ({ page: p }) => {
+  await p.locator('[data-id="gate"]').click()
+  await p.getByLabel('関係を強調').selectOption('depends_on')
+  await expect(p.locator('.react-flow__node.neighbor')).toHaveCount(4)
+  await p.getByLabel('関係を強調').selectOption('')
+  await expect(p.locator('.react-flow__node.neighbor')).toHaveCount(0)
+})
