@@ -1890,6 +1890,70 @@
           "v2.13.0"
         ]
       }
+    },
+    {
+      "id": "runs",
+      "type": "text",
+      "text": "## v2.14.0 実施用コピー\n\n実装済み ・ v2.14.0",
+      "x": 498,
+      "y": 5110,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "マイルストーン",
+          "v2.14.0"
+        ]
+      }
+    },
+    {
+      "id": "runs-1",
+      "type": "text",
+      "text": "## 実績と履歴を初期化\n\n実装済み ・ v2.14.0",
+      "x": 166,
+      "y": 5320,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.14.0"
+        ]
+      }
+    },
+    {
+      "id": "runs-2",
+      "type": "text",
+      "text": "## 担当と予定の引き継ぎ\n\n実装済み ・ v2.14.0",
+      "x": 498,
+      "y": 5320,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.14.0"
+        ]
+      }
+    },
+    {
+      "id": "runs-3",
+      "type": "text",
+      "text": "## 原本を保持して別名保存\n\n実装済み ・ v2.14.0",
+      "x": 830,
+      "y": 5320,
+      "width": 300,
+      "height": 146,
+      "grovescope": {
+        "tags": [
+          "実装済み",
+          "機能",
+          "v2.14.0"
+        ]
+      }
     }
   ],
   "edges": [
@@ -3082,6 +3146,49 @@
       "id": "next-results",
       "fromNode": "checkflow",
       "toNode": "results",
+      "fromSide": "left",
+      "toSide": "left",
+      "grovescope": {
+        "type": "references"
+      },
+      "label": "次版",
+      "color": "5",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eruns-1",
+      "fromNode": "runs",
+      "toNode": "runs-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eruns-2",
+      "fromNode": "runs",
+      "toNode": "runs-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "eruns-3",
+      "fromNode": "runs",
+      "toNode": "runs-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "grovescope": {
+        "type": "contains"
+      }
+    },
+    {
+      "id": "next-runs",
+      "fromNode": "results",
+      "toNode": "runs",
       "fromSide": "left",
       "toSide": "left",
       "grovescope": {
