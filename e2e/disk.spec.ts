@@ -39,20 +39,15 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   await expect(p.locator('dialog article img')).toBeVisible()
   await p.getByText('反映', { exact: true }).click()
   await p.getByTitle('保存', { exact: true }).click()
+  const status = p.locator('.dot[role="status"]')
+  await expect(status).toHaveAttribute('title', '変更なし')
   const content = () =>
-    p.evaluate(async () =>
-      (
-        await (
-          await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
-        ).getFile()
-      )
-        .text()
-        .catch((error) => {
-          if (error.name === 'NotReadableError') return null
-          throw error
-        }),
-    )
-  await expect.poll(content).toContain('assets/')
+    p.evaluate(async () => {
+      const dir = await navigator.storage.getDirectory()
+      const handle = await dir.getFileHandle('demo.canvas')
+      return (await handle.getFile()).text()
+    })
+  expect(await content()).toContain('assets/')
   await p.getByTitle('ワークスペース').click()
   await p.getByText('読み書きで開く', { exact: true }).click()
   await expect(p.getByText('新規 Canvas を追加')).toBeVisible()
@@ -60,9 +55,8 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   await p.keyboard.press('Escape')
   await expect(p.locator('.react-flow__node img').first()).toBeVisible()
   await p.locator('nav [title="テキスト"]').click()
-  await expect
-    .poll(async () => JSON.parse((await content()) ?? 'null')?.nodes?.length, { timeout: 8000 })
-    .toBe(2)
+  await expect(status).toHaveAttribute('title', '変更なし', { timeout: 8000 })
+  expect(JSON.parse(await content()).nodes).toHaveLength(2)
   await p.evaluate(async () => {
     const s = await (
       await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
