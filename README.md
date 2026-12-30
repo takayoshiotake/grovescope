@@ -53,6 +53,12 @@ npm run dev
 `npm run build` で型検査後、単体で開ける `dist/index.html` を生成します。
 GitHub Actions は main と feat/** へのプッシュ時、および main 向けの PR でテストとビルドを行います。Pages は main へのプッシュで検証が成功したときだけ更新します。
 
+## GitHubから開く
+
+[利用例をまとめて開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fexamples) ・ [開発マップを開く](https://takayoshiotake.github.io/grovescope/?github=https%3A%2F%2Fgithub.com%2Ftakayoshiotake%2Fgrovescope%2Ftree%2Fmain%2Fdocs)
+
+「ワークスペース」→「GitHubから開く」に公開フォルダの URL を貼り付けると、直下の `.canvas` を読み込めます。編集結果はダウンロードで保存します。GitHub への書き込みは行いません。
+
 ## 開発用ワークスペース
 
 「ワークスペース」で `docs/` を開くと、[開発マップ](docs/grovescope-history.canvas)を編集できます。変更を Git に含めるには「読み書きで開く」で直接保存するか、ダウンロードしたファイルで原本を更新してください。

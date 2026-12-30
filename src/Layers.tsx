@@ -1,6 +1,7 @@
 import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
-import { useRef, useState } from 'react'
+import { githubFiles } from './github'
+import { useEffect, useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
 import { read, type Document } from './canvas/document'
 import { cardView, lineView } from './graph'
@@ -14,8 +15,12 @@ export type Layer = {
   opacity: number
 }
 export async function loadFolder(files: File[]) {
+  return readLayers(files.filter(f => f.webkitRelativePath.split('/').length === 2))
+}
+
+async function readLayers(files: File[]) {
   const roots = files
-    .filter((f) => f.webkitRelativePath.split('/').length === 2 && /\.canvas$/i.test(f.name))
+    .filter(f => /\.canvas$/i.test(f.name))
     .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }))
   if (!roots.length) throw Error('直下に .canvas がありません')
   const layers: Layer[] = [],
@@ -132,6 +137,39 @@ export function Layers({
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, report] = useState(''),
     [loading, setLoading] = useState(false)
+  const [url, setUrl] = useState(() => new URLSearchParams(location.search).get('github') ?? '')
+  const [remote, setRemote] = useState(Boolean(url))
+  const controller = useRef<AbortController | null>(null)
+  async function openGithub() {
+    if (loading || controller.current) return
+    const task = new AbortController()
+    controller.current = task
+    setLoading(true)
+    report('')
+    const timer = setTimeout(() => task.abort('timeout'), 60000)
+    try {
+      const result = await readLayers(await githubFiles(url, task.signal))
+      task.signal.throwIfAborted()
+      if (!load(result.layers, new Map())) return
+      setRemote(false)
+      if (result.errors.length) report('読み込み対象外：' + result.errors.join('、'))
+      else dialog.current?.close()
+    } catch (err) {
+      if (task.signal.reason === 'timeout') report('読み込みがタイムアウトしました')
+      else if (!task.signal.aborted)
+        report(err instanceof TypeError ? 'GitHub に接続できません。通信環境を確認してください。' : String(err))
+    } finally {
+      clearTimeout(timer)
+      controller.current = null
+      setLoading(false)
+    }
+  }
+  useEffect(() => {
+    if (!url) return
+    dialog.current?.showModal()
+    void openGithub()
+    return () => controller.current?.abort()
+  }, [])
   const picker = getPicker()
   const disk = layers[active]?.disk
   async function direct(fresh: boolean) {
@@ -217,6 +255,25 @@ export function Layers({
           直下の .canvas と assets
           内のファイルを読み込みます。「フォルダを開く」はダウンロード保存です。
         </small>
+        <button disabled={loading} aria-expanded={remote} onClick={() => setRemote(!remote)}>
+          GitHubから開く
+        </button>
+        {remote && (
+          <form className="stack-form" onSubmit={e => { e.preventDefault(); void openGithub() }}>
+            <label>
+              公開フォルダのURL
+              <input type="url" required value={url} disabled={loading}
+                placeholder="https://github.com/owner/repo/tree/main/docs"
+                onChange={e => setUrl(e.target.value)} />
+            </label>
+            <small>直下の .canvas を取得します。変更はダウンロードで保存します。</small>
+            {loading && controller.current ? (
+              <button type="button" onClick={() => controller.current?.abort()}>読み込みを中止</button>
+            ) : (
+              <button className="save" disabled={loading || !url.trim()}>フォルダを読み込む</button>
+            )}
+          </form>
+        )}
         {disk && (
           <>
             <b>直接保存 · {disk.dir.name}</b>
@@ -234,6 +291,7 @@ export function Layers({
           <>
             <b>編集するファイル</b>
             <select
+              disabled={loading}
               aria-label="編集するファイル"
               value={active}
               onChange={(e) => switchTo(Number(e.target.value))}
