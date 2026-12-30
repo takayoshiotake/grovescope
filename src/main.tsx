@@ -1249,6 +1249,14 @@ function App() {
                     <>
                       {card && (
                         <Links
+                          toggle={(layer) => {
+                            setLayers(
+                              layers.map((l) =>
+                                l === layer ? { ...l, opacity: l.opacity ? 0 : 40 } : l,
+                              ),
+                            )
+                            fitVisible()
+                          }}
                           layers={layers}
                           active={active}
                           card={card}

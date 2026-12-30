@@ -1,3 +1,4 @@
+import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
 import { useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
@@ -43,11 +44,15 @@ export function overlay(layers: Layer[], active: number, doc: Document) {
   }
   const nodes = [],
     edges = []
+  const idsByFile = new Map<string, Map<string, string>>()
+  if (layers[active])
+    idsByFile.set(layers[active].name, new Map(doc.nodes?.map((n) => [n.id, n.id])))
   for (const [index, l] of layers.entries()) {
     if (active === index || !l.opacity) continue
     const cards = l.doc.nodes ?? [],
       byId = new Map(cards.map((n) => [n.id, n])),
       ids = new Map(cards.map((n) => [n.id, unique()]))
+    idsByFile.set(l.name, ids)
     for (const n of cards) {
       const item = cardView(n, (doc.nodes?.length ?? 0) + nodes.length + 1, false)
       nodes.push({
@@ -76,6 +81,31 @@ export function overlay(layers: Layer[], active: number, doc: Document) {
         style: { ...item.style, opacity: l.opacity / 100 },
         labelStyle: { opacity: l.opacity / 100 },
       })
+    }
+  }
+  for (const [index, layer] of layers.entries()) {
+    const source = idsByFile.get(layer.name)
+    if (!source) continue
+    for (const n of (index === active ? doc : layer.doc).nodes ?? []) {
+      for (const link of n.grovescope?.links ?? []) {
+        const target = idsByFile.get(link.file)?.get(link.node)
+        if (!target || link.file === layer.name) continue
+        const origin = source.get(n.id)!
+        edges.push({
+          id: unique(),
+          source: origin,
+          target,
+          sourceHandle: 'right',
+          targetHandle: 'left',
+          label: '参照',
+          className: 'reference-layer workspace-link',
+          style: { strokeDasharray: '4 4', stroke: '#5582bb' },
+          selectable: false,
+          focusable: false,
+          reconnectable: false,
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#5582bb' },
+        })
+      }
     }
   }
   return { nodes, edges }

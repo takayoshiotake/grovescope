@@ -11,11 +11,13 @@ export function Links({
   card,
   save,
   jump,
+  toggle,
 }: {
   layers: Layer[]
   active: number
   card: Card
   save: (links: Link[]) => void
+  toggle: (l: Layer) => void
   jump: (i: number, n: Card) => void
 }) {
   const links = card.grovescope?.links ?? []
@@ -32,9 +34,14 @@ export function Links({
         return (
           <p key={i}>
             {layer && n ? (
-              <button onClick={() => jump(layers.indexOf(layer), n)}>
-                {link.file} / {label(n)}
-              </button>
+              <>
+                <button onClick={() => toggle(layer)}>
+                  {layer.opacity ? '重ね表示を解除' : '重ねて表示'}
+                </button>
+                <button onClick={() => jump(layers.indexOf(layer), n)}>
+                  {link.file} / {label(n)}
+                </button>
+              </>
             ) : (
               <span>
                 リンク切れ・未読込 {link.file} / {link.node}
