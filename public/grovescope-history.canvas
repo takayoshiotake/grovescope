@@ -1702,64 +1702,64 @@
     {
       "id": "plan-overlay",
       "type": "text",
-      "text": "## v2.11 Canvas間の関係表示\n\n計画済み ・ Canvas間の関係表示",
+      "text": "## v2.11.0 Canvas間の関係表示\n\n実装済み ・ Canvas間の関係表示",
       "x": 498,
       "y": 3730,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
-          "ロードマップ",
-          "v2.11"
+          "実装済み",
+          "マイルストーン",
+          "v2.11.0"
         ]
       }
     },
     {
       "id": "plan-overlay-1",
       "type": "text",
-      "text": "## 参照先のレイヤーを重ねる\n\n計画済み ・ v2.11",
+      "text": "## 参照先のレイヤーを重ねる\n\n実装済み ・ v2.11",
       "x": 166,
       "y": 3940,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.11"
+          "v2.11.0"
         ]
       }
     },
     {
       "id": "plan-overlay-2",
       "type": "text",
-      "text": "## レイヤー間に関係線を表示\n\n計画済み ・ v2.11",
+      "text": "## レイヤー間に関係線を表示\n\n実装済み ・ v2.11",
       "x": 498,
       "y": 3940,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.11"
+          "v2.11.0"
         ]
       }
     },
     {
       "id": "plan-overlay-3",
       "type": "text",
-      "text": "## 表示解除と参照の維持\n\n計画済み ・ v2.11",
+      "text": "## 表示解除と参照の維持\n\n実装済み ・ v2.11",
       "x": 830,
       "y": 3940,
       "width": 300,
       "height": 146,
       "grovescope": {
         "tags": [
-          "計画済み",
+          "実装済み",
           "機能",
-          "v2.11"
+          "v2.11.0"
         ]
       }
     }
@@ -2873,7 +2873,7 @@
       "grovescope": {
         "type": "references"
       },
-      "label": "次版予定",
+      "label": "次版",
       "color": "5",
       "toEnd": "arrow"
     }
