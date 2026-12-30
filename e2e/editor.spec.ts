@@ -313,3 +313,22 @@ test('trace work across trees, isolate it, then finish a shared prerequisite', a
   await expect(node('pages')).toBeVisible()
   await expect(node('test')).toBeHidden()
 })
+
+for (const width of [320, 390, 1280, 1363]) {
+  test('primary controls remain reachable at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 936 })
+    for (const control of [
+      page.getByTitle('開く', { exact: true }),
+      page.getByTitle('保存', { exact: true }),
+      page.getByTitle('ファイル操作'),
+      page.getByLabel('ビュー', { exact: true }),
+      page.getByTitle('ブックマークを管理'),
+    ]) await expect(control).toBeInViewport({ ratio: 0.99 })
+    const buttons = page.locator('header button:visible, .tools button:visible, nav button:visible')
+    const count = await buttons.count()
+    console.log('initial commands', width, count)
+    expect(count).toBeLessThanOrEqual(16)
+    await page.getByTitle('ファイル操作').click()
+    await expect(page.getByTitle('Raw JSON')).toBeInViewport({ ratio: 0.99 })
+  })
+}

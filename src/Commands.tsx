@@ -35,7 +35,7 @@ export function Commands({ label, children }: { label: string; children: ReactNo
           group.current?.style.setProperty('--command-top', rect.bottom + 4 + 'px')
           group.current?.style.setProperty('--command-right', Math.max(6, innerWidth - rect.right) + 'px')
           setOpen(!open)
-        }>
+        }}>
         <span>{label}</span><ChevronDown /><MoreHorizontal className="compact-more" />
       </button>
       <div id={id} className="command-list" data-open={open} role="group" aria-label={label}

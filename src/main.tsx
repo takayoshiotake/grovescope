@@ -930,6 +930,7 @@ function App() {
           {graph && (
             <button
               className="wbg-switch"
+              aria-label="作業情報（WBG）"
               aria-pressed={wbg}
               title="作業の進捗と依存状況をグラフに表示"
               onClick={() => {
