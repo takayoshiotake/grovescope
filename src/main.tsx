@@ -1,3 +1,4 @@
+import { Links } from './Links'
 import { neighborhood } from './neighborhood'
 import { relations } from './work'
 import { place, commands } from './place'
@@ -1246,6 +1247,18 @@ function App() {
                   key={card?.id ?? line?.id}
                   tools={
                     <>
+                      {card && (
+                        <Links
+                          layers={layers}
+                          active={active}
+                          card={card}
+                          save={(links) => update(card, { links })}
+                          jump={(i, n) => {
+                            switchTo(i)
+                            locate(n)
+                          }}
+                        />
+                      )}
                       {card && (
                         <label>
                           関係を強調

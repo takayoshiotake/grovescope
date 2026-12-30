@@ -12,6 +12,7 @@ export type Relation = keyof typeof relations
 export const statuses = { todo: '未着手', in_progress: '進行中', completed: '完了' }
 const date = z.iso.date().optional()
 export const metadata = z.looseObject({
+  links: z.array(z.object({ file: z.string(), node: z.string() })).optional(),
   locked: z.boolean().optional(),
   title: z.string().optional(),
   body: z.string().optional(),

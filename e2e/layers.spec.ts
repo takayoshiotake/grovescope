@@ -24,7 +24,7 @@ test('root canvases overlay without leaking nodes or undo history', async ({ pag
   const menu = p.getByTitle('ワークスペース')
   await menu.click()
   const chooser = p.waitForEvent('filechooser')
-  await p.getByRole('button',{name:'フォルダを開く',exact:true}).click()
+  await p.getByRole('button', { name: 'フォルダを開く', exact: true }).click()
   await (await chooser).setFiles(dir)
   const select = p.getByLabel('編集するファイル')
   await expect(select.locator('option')).toHaveCount(2)
@@ -50,4 +50,40 @@ test('root canvases overlay without leaking nodes or undo history', async ({ pag
   await expect(p.locator('.react-flow__node')).toHaveCount(3)
   await p.keyboard.press('Control+z')
   await expect(p.locator('.react-flow__node')).toHaveCount(2)
+})
+test('link to the same id in another file', async ({ page: p }, info) => {
+  const dir = info.outputPath('folder')
+  mkdirSync(dir + '/nested', { recursive: true })
+  for (const file of ['a', 'b', 'nested/c'])
+    writeFileSync(
+      dir + '/' + file + '.canvas',
+      JSON.stringify({
+        nodes: ['same', 'other'].map((id, i) => ({
+          id,
+          x: i * 300,
+          y: 0,
+          width: 200,
+          height: 100,
+          type: 'text',
+          text: file,
+        })),
+        edges: [{ id: 'link', fromNode: 'same', toNode: 'other' }],
+      }),
+    )
+  await p.goto(pathToFileURL('dist/index.html').href)
+  const menu = p.getByTitle('ワークスペース')
+  await menu.click()
+  const chooser = p.waitForEvent('filechooser')
+  await p.getByRole('button', { name: 'フォルダを開く', exact: true }).click()
+  await (await chooser).setFiles(dir)
+  const select = p.getByLabel('編集するファイル')
+  await expect(select.locator('option')).toHaveCount(2)
+  await p.keyboard.press('Escape')
+  await p.locator('[data-id="same"]').click()
+  await p.getByText(/別のCanvasを参照/).click()
+  await p.getByLabel('参照ノードを追加').selectOption('same')
+  await p.getByText('b.canvas / b').click()
+  await expect(p.locator('.react-flow__node.selected')).toContainText('b')
+  await menu.click()
+  await expect(select).toHaveValue('1')
 })
