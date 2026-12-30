@@ -149,7 +149,7 @@ test('WBG shares progress and prerequisites without changing the file', async ({
     return raw
   }
   const before = await json()
-  const toggle = p.getByRole('button', { name: 'WBG', exact: true })
+  const toggle = p.getByRole('button', { name: '作業情報（WBG）', exact: true })
   await toggle.click()
   const work = (s: string) => p.locator('.react-flow__node .work-card').filter({ hasText: s })
   await expect(work('受信トレイ')).toContainText('待ち · 認証')
@@ -175,7 +175,7 @@ for (const width of [320, 390, 1280])
   test('views stay within the viewport at ' + width, async ({ page: p }) => {
     await p.setViewportSize({ width, height: 800 })
     await openDemo(p)
-    await p.getByRole('button', { name: 'WBG', exact: true }).click()
+    await p.getByRole('button', { name: '作業情報（WBG）', exact: true }).click()
     const view = p.getByLabel('ビュー', { exact: true })
     for (const v of [
       'グラフ',
@@ -288,7 +288,7 @@ test('trace work across trees, isolate it, then finish a shared prerequisite', a
   page: p,
 }) => {
   await p.locator('input[type=file]').setInputFiles('examples/grovescope.canvas')
-  await p.getByText('WBG', { exact: true }).click()
+  await p.getByText('作業情報（WBG）', { exact: true }).click()
   const node = (id: string) => p.locator('.react-flow__node[data-id="' + id + '"]')
   await node('md').click()
   await expect(p.locator('aside .paths')).toContainText('影響先 · 2')

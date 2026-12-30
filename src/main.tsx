@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { NewRun } from './NewRun'
 import { Checks } from './Checks'
 import { Links } from './Links'
@@ -25,7 +26,7 @@ import { blank, matches } from './filter'
 import { DisplaySettings, useSettings } from './Settings'
 import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
-import { Views, views as modes } from './Views'
+import { Views, viewGroups, views as modes } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
 import { useMemo, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -68,8 +69,18 @@ import { useDocument } from './history'
 import { cardView, lineView, nodeTypes, type FlowCard } from './graph'
 import { Inspector, names } from './Inspector'
 import { Editor } from './Editor'
-import { ClipboardPaste, Braces } from 'lucide-react'
+import { ClipboardPaste, Braces, ArrowLeft, ArrowRight } from 'lucide-react'
 import './style.css'
+
+const bookmarkContext = z.object({
+  version: z.literal(1),
+  view: z.string(),
+  wbg: z.boolean(),
+  search: z.object({
+    query: z.string(),
+    filter: z.object({ tag: z.string(), owner: z.string(), status: z.string(), ready: z.boolean() }),
+  }).optional(),
+})
 
 const icons = { text: Type, group: Group, file: FileText, link: Link2 }
 const empty: Document = {}
@@ -174,9 +185,27 @@ function App() {
   const [viewName, setViewName] = useState('')
   const moves = useRef<Spot[]>([])
   const cursor = useRef(-1)
+  const [includeSearch, setIncludeSearch] = useState(false)
+  const [navigation, setNavigation] = useState({ back: false, forward: false })
+  function syncNavigation() {
+    setNavigation({ back: cursor.current > 0, forward: cursor.current + 1 < moves.current.length })
+  }
+  function openBookmark(v: Spot) {
+    const result = bookmarkContext.safeParse(v.viewContext)
+    const context = result.data
+    restoreSpot(v)
+    setView(context && modes.includes(context.view) ? context.view : 'グラフ')
+    setWbg(context?.wbg ?? false)
+    setOnly(false)
+    if (context?.search) {
+      setQuery(context.search.query)
+      setFilter(context.search.filter)
+    }
+  }
   function resetMoves() {
     moves.current = []
     cursor.current = -1
+    syncNavigation()
   }
   function spot(name = ''): Spot {
     return { name, viewport: flow.getViewport(), area, folds }
@@ -186,6 +215,7 @@ function App() {
     if (JSON.stringify(current) === JSON.stringify(moves.current[cursor.current])) return
     moves.current = [...moves.current.slice(0, cursor.current + 1), current].slice(-80)
     cursor.current = moves.current.length - 1
+    syncNavigation()
   }
   function restoreSpot(v: Spot) {
     clearFilters()
@@ -199,6 +229,7 @@ function App() {
       v = moves.current[target]
     if (v) {
       cursor.current = target
+      syncNavigation()
       restoreSpot(v)
     }
   }
@@ -816,6 +847,59 @@ function App() {
           <Shelf doc={doc} name={name} open={replace} />
           <DisplaySettings {...display} />
         </header>
+        <dialog ref={dialogViews} aria-label="ブックマーク" onClose={() => setIncludeSearch(false)}>
+          <h3>ブックマーク</h3>
+          {graph && <>
+            <button title="表示履歴を戻る" disabled={!navigation.back} onClick={() => { moveHistory(-1); dialogViews.current?.close() }}>
+              <ArrowLeft /> 表示を戻る
+            </button>
+            <button title="表示履歴を進む" disabled={!navigation.forward} onClick={() => { moveHistory(1); dialogViews.current?.close() }}>
+              表示を進む <ArrowRight />
+            </button>
+          </>}
+          <p>現在のビュー　{view}{graph && wbg && '（作業情報）'}</p>
+          <input
+            aria-label="ブックマーク名"
+            placeholder="ブックマーク名"
+            value={viewName}
+            onChange={(e) => setViewName(e.target.value)}
+          />
+          <p><label>
+            <input type="checkbox" checked={includeSearch}
+              onChange={(e) => setIncludeSearch(e.target.checked)} />
+            検索語・絞り込みも保存（担当者名などがファイルに残ります）
+          </label></p>
+          <button
+            disabled={!viewName.trim() || views.some((v) => v.name === viewName.trim())}
+            onClick={() => {
+              writeViews([...views, {
+                ...spot(viewName.trim()),
+                viewContext: {
+                  version: 1, view, wbg,
+                  ...(includeSearch ? { search: { query, filter } } : {}),
+                },
+              }])
+              setViewName('')
+              dialogViews.current?.close()
+            }}
+          >
+            ブックマークを保存
+          </button>
+          {views.map((v, i) => (
+            <p key={i}>
+              <button
+                onClick={() => {
+                  openBookmark(v)
+                  dialogViews.current?.close()
+                }}
+              >
+                {v.name}
+              </button>
+              <button onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
+            </p>
+          ))}
+          <button onClick={() => dialogViews.current?.close()}>閉じる</button>
+        </dialog>
         <div className="tools">
           <select
             aria-label="ビュー"
@@ -825,10 +909,21 @@ function App() {
               select()
             }}
           >
-            {modes.map((v) => (
-              <option key={v}>{v}</option>
+            {viewGroups.map(({ label, items }) => (
+              <optgroup key={label} label={label}>
+                {items.map((item) => <option key={item}>{item}</option>)}
+              </optgroup>
             ))}
           </select>
+          <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
+            ブックマーク
+          </button>
+          <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
+            <Undo2 />
+          </button>
+          <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
+            <Redo2 />
+          </button>
           {graph && (
             <button
               className="wbg-switch"
@@ -839,7 +934,7 @@ function App() {
                 setWbg(!wbg)
               }}
             >
-              WBG
+              作業情報（WBG）
             </button>
           )}
           <input
@@ -852,7 +947,7 @@ function App() {
               setQuery(e.target.value)
             }}
           />
-          {graph && wbg && (
+          {graph && (wbg || filter.ready) && (
             <button
               aria-pressed={filter.ready}
               onClick={() => {
@@ -903,7 +998,7 @@ function App() {
               ))}
             </select>
           )}
-          {graph ? (
+          {graph && (
             <button
               onClick={() => {
                 try {
@@ -916,15 +1011,6 @@ function App() {
             >
               整列
             </button>
-          ) : (
-            <>
-              <button disabled={!history.canUndo} onClick={() => step()}>
-                戻す
-              </button>
-              <button disabled={!history.canRedo} onClick={() => step(true)}>
-                やり直す
-              </button>
-            </>
           )}
           {graph && card && !!model.children.get(card.id)?.length && (
             <button
@@ -1153,48 +1239,7 @@ function App() {
                 </div>
               )}
               <nav>
-                <button title="表示履歴を戻る" onClick={() => moveHistory(-1)}>
-                  ‹
-                </button>
-                <button title="表示履歴を進む" onClick={() => moveHistory(1)}>
-                  ›
-                </button>
-                <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
-                  ブックマーク
-                </button>
-                <dialog ref={dialogViews}>
-                  <h3>ブックマーク</h3>
-                  <input
-                    aria-label="ブックマーク名"
-                    placeholder="ブックマーク名"
-                    value={viewName}
-                    onChange={(e) => setViewName(e.target.value)}
-                  />
-                  <button
-                    disabled={!viewName.trim() || views.some((v) => v.name === viewName.trim())}
-                    onClick={() => {
-                      writeViews([...views, spot(viewName.trim())])
-                      setViewName('')
-                      dialogViews.current?.close()
-                    }}
-                  >
-                    ブックマークを保存
-                  </button>
-                  {views.map((v, i) => (
-                    <p key={i}>
-                      <button
-                        onClick={() => {
-                          restoreSpot(v)
-                          dialogViews.current?.close()
-                        }}
-                      >
-                        {v.name}
-                      </button>
-                      <button onClick={() => writeViews(views.filter((x) => x !== v))}>削除</button>
-                    </p>
-                  ))}
-                  <button onClick={() => dialogViews.current?.close()}>閉じる</button>
-                </dialog>
+
                 <Pages
                   doc={doc}
                   selected={cards.filter((n) => selection.includes(n.id))}
@@ -1226,12 +1271,7 @@ function App() {
                   <ClipboardPaste />
                   <span>貼り付け</span>
                 </button>
-                <button title="元に戻す" disabled={!history.canUndo} onClick={() => step()}>
-                  <Undo2 />
-                </button>
-                <button title="やり直す" disabled={!history.canRedo} onClick={() => step(true)}>
-                  <Redo2 />
-                </button>
+
               </nav>
               {!cards.length && !refs.nodes.length && (
                 <section>
