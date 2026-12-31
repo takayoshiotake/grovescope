@@ -59,6 +59,12 @@ export function Editor({
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [initial, text])
+  const resume = useRef(false)
+  useLayoutEffect(() => {
+    if (!resume.current) return
+    resume.current = false
+    dialog.current?.querySelector('textarea')?.focus({ preventScroll: true })
+  }, [mode])
   function commit() {
     try {
       if (text !== initial) apply(text)
@@ -84,7 +90,10 @@ export function Editor({
         {!json && (
           <div className="row modes">
             {['編集', '分割', 'プレビュー'].map((m) => (
-              <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
+              <button key={m} aria-pressed={mode === m} onClick={() => {
+                resume.current = mode === 'プレビュー' && m !== mode
+                setMode(m)
+              }}>
                 {m}
               </button>
             ))}
