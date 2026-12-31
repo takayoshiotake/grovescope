@@ -1,15 +1,17 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Files, SourceFolder } from './Assets'
 import { Preview } from './graph'
 import { prefix } from './workspace'
 
-export function MarkdownReader({ path, back, close }: {
-  path: string; back?: () => void; close: () => void
+export function MarkdownReader({ path, depth, back, close }: {
+  depth: number; path: string; back?: () => void; close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { assets } = useContext(Files)
   const file = assets.get(path)
-  const [text, setText] = useState('')
+  const article = useRef<HTMLElement>(null)
+  const positions = useRef(new Map<number, { top: number; index: number }>())
+  const [loaded, setLoaded] = useState<{ file: File; text: string }>()
   useEffect(() => {
     const element = dialog.current!
     element.showModal()
@@ -17,13 +19,22 @@ export function MarkdownReader({ path, back, close }: {
   }, [])
   useEffect(() => {
     let live = true
-    setText('')
-    dialog.current?.querySelector('article')?.scrollTo(0, 0)
+    setLoaded(undefined)
     if (file) void file.text().then(value => {
-      if (live) setText(value)
-    }, () => { if (live) setText('ファイルを読み込めませんでした。フォルダを開き直してください。') })
+      if (live) setLoaded({ file, text: value })
+    }, () => { if (live) setLoaded({ file, text: 'ファイルを読み込めませんでした。フォルダを開き直してください。' }) })
     return () => { live = false }
   }, [file])
+  useLayoutEffect(() => {
+    const body = article.current
+    if (!body || !loaded || loaded.file !== file) return
+    const saved = positions.current.get(depth)
+    positions.current.delete(depth)
+    body.scrollTop = saved?.top ?? 0
+    const link = saved && body.querySelectorAll<HTMLButtonElement>('button.md-link')[saved.index]
+    const target = link ?? body
+    target.focus({ preventScroll: true })
+  }, [loaded, depth, file])
   return (
     <dialog ref={dialog} className="md-reader" aria-label={path} onCancel={close}>
       <div className="row">
@@ -31,9 +42,16 @@ export function MarkdownReader({ path, back, close }: {
         <b>{path}</b>
         <button onClick={close}>閉じる</button>
       </div>
-      <article tabIndex={0}>
+      <article ref={article} tabIndex={0} onClickCapture={event => {
+        if (!(event.target instanceof Element)) return
+        const link = event.target.closest('button.md-link')
+        if (!link) return
+        const body = event.currentTarget
+        const index = [...body.querySelectorAll('button.md-link')].indexOf(link)
+        positions.current.set(depth, { top: body.scrollTop, index })
+      }}>
         <SourceFolder.Provider value={prefix(path)}>
-          <Preview text={text} />
+          <Preview text={loaded && loaded.file === file ? loaded.text : ''} />
         </SourceFolder.Provider>
       </article>
     </dialog>

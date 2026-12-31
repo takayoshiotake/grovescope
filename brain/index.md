@@ -26,6 +26,12 @@ npm run --silent brain -- lesson
 
 引数なしで ID・タイトル・タグの一覧を返す。完全一致する ID があれば優先し、それ以外は本文やタグを部分一致で探す。結果の `matches` は該当ノード、`context` は線を一本たどった隣接ノード、`edges` は関係の向きとラベルを含む。検索は読み取り専用で、外部リンクを取得しない。
 
+## 図をまたいで根拠を調べる
+
+リポジトリのルートで `npm run --silent brain -- --workspace layout-reading-order` を実行する。設定フォルダ直下の Canvas が対象。ID 完全一致を優先し、該当 ID がなければ文字列の部分一致で検索する。各結果にファイル名、隣接ノード、線、直接の参照元と参照先（references）が含まれる。参照先の状態は resolved、missing-node、unloaded-canvas で区別する。Markdown 本文や外部サイトは自動取得しない。
+
+[読解手順](../.agents/skills/grovescope-read/SKILL.md) ・ [設問と反例](../docs/testing.md#canvas-reading)
+
 ## 育てる
 
 1. [reflect](../.agents/skills/grovescope-reflect/SKILL.md) で一つの判断を一つのノードにまとめる。タイトル、理由、次の行動、根拠を Markdown で書く。既存の記録は ID を保って編集する。

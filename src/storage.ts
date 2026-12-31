@@ -12,18 +12,40 @@ export function backup(storage: Storage, name: string, doc: Document) {
 }
 
 export const prefix = 'grovescope.snapshot.'
-export function compareDocs(a: Document, b: Document) {
-  const index = (d: Document) =>
-    new Map([
-      ...(d.nodes ?? []).map((n) => ['n' + n.id, JSON.stringify(n)] as const),
-      ...(d.edges ?? []).map((e) => ['e' + e.id, JSON.stringify(e)] as const),
-    ])
-  const before = index(a),
-    after = index(b)
-  return {
-    added: [...after.keys()].filter((k) => !before.has(k)).length,
-    removed: [...before.keys()].filter((k) => !after.has(k)).length,
-    modified: [...after.keys()].filter((k) => before.has(k) && before.get(k) !== after.get(k))
-      .length,
+// Object key order is not a content change. Array order remains significant.
+function signature(value: unknown) {
+  return JSON.stringify(value, (_, item) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]))
+      : item)
+}
+
+export function changes(a: Document, b: Document) {
+  function index(doc: Document) {
+    const result = new Map<string, {type: string; id: string; geometry: string; content: string}>()
+    for (const {id, x, y, width, height, ...content} of doc.nodes ?? [])
+      result.set('n'+id, { type:'node', id, geometry:signature([x,y,width,height]), content:signature(content) })
+    for (const {id, fromSide, toSide, ...content} of doc.edges ?? [])
+      result.set('e'+id, { type:'edge', id, geometry:signature([fromSide,toSide]), content:signature(content) })
+    return result
   }
+  const before = index(a), after = index(b)
+  const rows = []
+  for (const [key, {type, id, geometry, content}] of after) {
+    const old = before.get(key)
+    if (!old) rows.push({ type, id, change: 'added' })
+    else if (old.content !== content || old.geometry !== geometry)
+      rows.push({ type, id, change: old.content === content ? 'layout' :
+        old.geometry === geometry ? 'content' : 'both' })
+  }
+  for (const [key, {type,id}] of before)
+    if (!after.has(key)) rows.push({type, id, change:'removed'})
+  return rows
+}
+
+export function compareDocs(a: Document, b: Document) {
+  const rows = changes(a,b)
+  const added = rows.filter(r => r.change === 'added').length
+  const removed = rows.filter(r => r.change === 'removed').length
+  return { added, removed, modified: rows.length - added - removed }
 }

@@ -30,6 +30,8 @@ UI 変更時は [評価基準と判断記録](docs/ui.md) を参照し、対象�
 
 ## 必要なときに使う手順
 
+- [Canvas の読解](.agents/skills/grovescope-read/SKILL.md) — 図をまたぐ問いではファイル名と ID を組にして前後の根拠を調べ、推測と区別する。
+
 - [Canvas の配置](.agents/skills/grovescope-layout/SKILL.md) — Canvas の新規作成・追記・整理では、読む目的と経路を決め、位置・接続辺と意味の変更を区別して検証する。
 - [変更レビュー](.agents/skills/grovescope-review/SKILL.md) — データ消失、別ビューへの影響、不要な権限を調べる。
 - [動作検証](.agents/skills/grovescope-verify/SKILL.md) — 変更の種類から確認するテストと操作を選ぶ。

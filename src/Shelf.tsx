@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Archive } from 'lucide-react'
-import { decodeBackup, compareDocs, prefix } from './storage'
+import { decodeBackup, changes, prefix } from './storage'
 import type { Document } from './canvas/document'
 export function Shelf({
   name,
@@ -117,14 +117,21 @@ function Snapshot({
     )
   }
   const { doc, name } = item
-  const diff = compareDocs(doc, current)
+  const rows = changes(doc, current)
+  const kinds = [['added','追加'],['content','内容'],['layout','配置のみ'],['both','内容と配置'],['removed','削除']]
   return (
     <section>
       <b>{name}</b>
       <div>{new Date(Number(id.slice(prefix.length).split('-')[0])).toLocaleString()}</div>
-      <small>
-        追加 {diff.added} ・変更 {diff.modified} ・削除 {diff.removed}
-      </small>
+      {rows.length ? <details>
+        <summary>{kinds.map(([key,label]) => {
+          const count = rows.filter(row => row.change === key).length
+          return count ? label + ' ' + count : ''
+        }).filter(Boolean).join(' ・ ')}</summary>
+        <ul>{rows.map(row => <li key={row.type + ':' + row.id}>
+          {kinds.find(([key]) => key === row.change)?.[1]} · {row.type === 'node' ? 'ノード' : '線'} <code>{row.id}</code>
+        </li>)}</ul>
+      </details> : <small>ノード・線の属性変更なし</small>}
       <div className="row">
         <button onClick={() => restore(doc, name)}>この版を開く</button>
         <button className="danger" onClick={remove}>

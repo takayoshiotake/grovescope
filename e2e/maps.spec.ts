@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 for (const path of ['docs/library.canvas','brain/brain.canvas','docs/grovescope-history.canvas']) {
-  test('map geometry: ' + path, async ({page}) => {
+  test('map geometry: ' + path, async ({page}, info) => {
     const map = JSON.parse(readFileSync(path, 'utf8'))
     await page.goto(pathToFileURL('dist/index.html').href)
     await page.locator('input[type=file]').setInputFiles(path)
@@ -28,6 +28,37 @@ for (const path of ['docs/library.canvas','brain/brain.canvas','docs/grovescope-
       }
       return result
     }, map)
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    const graph = page.locator('.react-flow').first()
+    await expect.poll(() => graph.evaluate(el => {
+      const bounds = el.getBoundingClientRect()
+      return [...el.querySelectorAll('.react-flow__node')].every(node => {
+        const r = node.getBoundingClientRect()
+        return r.left >= bounds.left && r.top >= bounds.top && r.right <= bounds.right &&
+          r.bottom <= bounds.bottom && r.width > 0
+      })
+    })).toBe(true)
+    const collisions = await graph.evaluate(el => {
+      const cards = [...el.querySelectorAll('.react-flow__node')]
+      const labels = [...el.querySelectorAll('.react-flow__edge-text')]
+      const pairs: string[][] = []
+      for (const [i, label] of labels.entries()) {
+        const a = label.getBoundingClientRect()
+        for (const other of [...cards, ...labels.slice(i + 1)]) {
+          const b = other.getBoundingClientRect()
+          if (Math.min(a.right,b.right) - Math.max(a.left,b.left) > 1 &&
+              Math.min(a.bottom,b.bottom) - Math.max(a.top,b.top) > 1)
+            pairs.push([label.closest('.react-flow__edge')!.getAttribute('data-id')!,
+              other.closest('[data-id]')?.getAttribute('data-id') ?? '?'])
+        }
+      }
+      return { labels: labels.length, pairs }
+    })
+    const report = { path, problems, ...collisions }
+    console.log('visual review', JSON.stringify(report))
+    writeFileSync(info.outputPath('layout.json'), JSON.stringify(report,null,2))
+    await graph.screenshot({path:info.outputPath('overview.png'), animations:'disabled'})
+    if (map.edges.some(e => e.label)) expect(collisions.labels).toBeGreaterThan(0)
     expect(problems).toEqual([])
   })
 }
