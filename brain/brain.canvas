@@ -27,6 +27,12 @@
         "tags": [
           "principle",
           "外部連携"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-concept"
+          }
         ]
       }
     },
@@ -72,6 +78,12 @@
         "tags": [
           "principle",
           "互換性"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-architecture"
+          }
         ]
       }
     },
@@ -117,6 +129,12 @@
         "tags": [
           "idea",
           "互換性"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-design"
+          }
         ]
       }
     },
@@ -132,6 +150,12 @@
         "tags": [
           "principle",
           "検証"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-testing"
+          }
         ]
       }
     },
@@ -192,6 +216,12 @@
         "tags": [
           "principle",
           "UI"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-ui"
+          }
         ]
       }
     },
@@ -207,6 +237,12 @@
         "tags": [
           "decision",
           "UI"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-ui"
+          }
         ]
       }
     },
@@ -222,6 +258,12 @@
         "tags": [
           "decision",
           "UI"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-ui"
+          }
         ]
       }
     },
@@ -237,6 +279,37 @@
         "tags": [
           "decision",
           "UI"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-ui"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "id": "project-workspace",
+      "x": 450,
+      "y": 1580,
+      "width": 356,
+      "height": 310,
+      "text": "## 文書を複製せずに地図から開く\n\n2026-12-31 · docs と brain の原本を分けたまま読みたい。再帰探索ではデモも混ざるため、対象を任意設定で列挙する。文書は標準の file ノード、判断間の移動は既存の Canvas 間参照を使う。フォルダなしでは原本を参照できない。\n\n[設計と根拠](https://github.com/takayoshiotake/grovescope/blob/main/docs/architecture.md)",
+      "grovescope": {
+        "tags": [
+          "decision",
+          "ワークスペース"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-architecture"
+          },
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-v1"
+          }
         ]
       }
     }
@@ -454,6 +527,18 @@
       "toSide": "top",
       "toEnd": "arrow",
       "label": "表示履歴の位置を再検討",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "link-ui-docs",
+      "fromNode": "ui-toolbar",
+      "toNode": "project-workspace",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "判断記録を文書に結ぶ",
+      "toEnd": "arrow",
       "grovescope": {
         "type": "references"
       }

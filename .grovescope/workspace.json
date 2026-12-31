@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "folders": [
+    "docs",
+    "brain"
+  ],
+  "defaultCanvas": "docs/grovescope-history.canvas"
+}

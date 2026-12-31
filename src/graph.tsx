@@ -1,5 +1,5 @@
 import { lastCheck } from './checks'
-import { Asset } from './Assets'
+import { Asset, SourceFolder } from './Assets'
 import { Styles, Tags } from './Tags'
 import { type workSummary, title, kind, relations, statuses } from './work'
 import {
@@ -11,7 +11,7 @@ import {
   type NodeProps,
   type Edge,
 } from '@xyflow/react'
-import Markdown from 'react-markdown'
+import Markdown, { type Components } from 'react-markdown'
 import { FileText, Link2 } from 'lucide-react'
 import type { Card, Line, Side } from './canvas/document'
 
@@ -28,7 +28,7 @@ export const ink = (c?: string) => (c ? (colors[c] ?? c) : '#85948e')
 
 type Summary = ReturnType<typeof workSummary>
 export type FlowCard = Node<
-  { card: Card; work?: Summary; toggle?: () => void; sourceDoc?: import('./canvas/document').Document },
+  { card: Card; work?: Summary; toggle?: () => void; sourceBase?: string; sourceDoc?: import('./canvas/document').Document },
   'card'
 >
 export function WorkCard({ n, info, toggle }: { n: Card; info: NonNullable<Summary>; toggle?: () => void }) {
@@ -100,7 +100,7 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
             <>
               <FileText size={18} />
               <div>
-                {n.file || 'ファイル'}
+                <Asset path={n.file}>{n.file || 'ファイル'}</Asset>
                 {n.subpath}
               </div>
             </>
@@ -120,7 +120,7 @@ function LayerCard(props: NodeProps<FlowCard>) {
   const ref = props.data.sourceDoc
   return ref ? (
     <Styles.Provider value={ref.tagStyles}>
-      <CardView {...props} />
+      <SourceFolder.Provider value={props.data.sourceBase}><CardView {...props} /></SourceFolder.Provider>
     </Styles.Provider>
   ) : (
     <CardView {...props} />
@@ -187,24 +187,19 @@ export function lineView(e: Line, byId: Map<string, Card>, selected: boolean): E
   }
 }
 
+// A pointer-up may re-render the graph before click. Keep the same link elements.
+const markdownComponents: Components = {
+  img: ({ alt, src }) => (
+    <Asset image path={typeof src === 'string' ? src : undefined}>
+      {alt || '画像'}
+    </Asset>
+  ),
+  a: ({ children, href }) => (
+    <Asset path={href}>
+      <u>{children}</u>
+    </Asset>
+  ),
+}
 export function Preview({ text }: { text: string }) {
-  return (
-    <Markdown
-      skipHtml
-      components={{
-        img: ({ alt, src }) => (
-          <Asset image path={typeof src === 'string' ? src : undefined}>
-            {alt || '画像'}
-          </Asset>
-        ),
-        a: ({ children, href }) => (
-          <Asset path={href}>
-            <u>{children}</u>
-          </Asset>
-        ),
-      }}
-    >
-      {text}
-    </Markdown>
-  )
+  return <Markdown skipHtml components={markdownComponents}>{text}</Markdown>
 }

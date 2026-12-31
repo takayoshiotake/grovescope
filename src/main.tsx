@@ -1,3 +1,5 @@
+import { MarkdownReader } from './MarkdownReader'
+import { prefix } from './workspace'
 import { Commands } from './Commands'
 import { z } from 'zod'
 import { NewRun } from './NewRun'
@@ -116,6 +118,8 @@ function App() {
   const [auto, setAuto] = useState(false)
   const [saving, setSaving] = useState(false)
   const lock = useRef(false)
+  const [reading, setReading] = useState<string[]>([])
+  const base = prefix(layers[active]?.name ?? '')
   const disk = layers[active]?.disk
   useEffect(() => {
     if (!auto || !disk || !dirty || saving || editor || busy) return
@@ -445,7 +449,7 @@ function App() {
         lock.current = true
         setSaving(true)
         try {
-          await overwrite(disk, name, source)
+          await overwrite(disk, name.slice(base.length), source)
           setSaved(doc)
           setError('')
         } finally {
@@ -456,7 +460,8 @@ function App() {
       }
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([source], { type: 'application/json' }))
-      link.download = name.endsWith('.canvas') ? name : name + '.canvas'
+      const filename = name.slice(base.length)
+      link.download = filename.endsWith('.canvas') ? filename : filename + '.canvas'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       setError('')
@@ -539,7 +544,7 @@ function App() {
   useEffect(() => {
     const key = (e: KeyboardEvent | PointerEvent) => setAlt(e.altKey)
     const end = () => {
-      mark([])
+      mark(previous => previous.length ? [] : previous)
     }
     const blur = () => {
       end()
@@ -777,8 +782,10 @@ function App() {
     <Files.Provider
       value={{
         dir: disk?.dir,
+        base,
+        view: path => setReading(stack => stack.at(-1) === path ? stack : [...stack, path]),
         assets,
-        add: (path, file) => setAssets((a) => new Map(a).set(path, file)),
+        add: (path, file) => setAssets((a) => new Map(a).set(base + path, file)),
       }}
     >
       <div
@@ -1544,6 +1551,11 @@ function App() {
             )}
           </main>
         </Styles.Provider>
+        {reading.length > 0 && <MarkdownReader
+          path={reading[reading.length - 1]}
+          back={reading.length > 1 ? () => setReading(stack => stack.slice(0, -1)) : undefined}
+          close={() => setReading([])}
+        />}
         {editor && (
           <Editor
             json={editor === 'json'}

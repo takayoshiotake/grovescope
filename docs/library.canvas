@@ -1,0 +1,200 @@
+{
+  "nodes": [
+    {
+      "id": "doc-v1",
+      "type": "file",
+      "file": "v1.md",
+      "x": 0,
+      "y": 0,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "使い方"
+      }
+    },
+    {
+      "id": "doc-quickstart.en",
+      "type": "file",
+      "file": "quickstart.en.md",
+      "x": 0,
+      "y": 178,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "Quick start"
+      }
+    },
+    {
+      "id": "doc-editor",
+      "type": "file",
+      "file": "editor.md",
+      "x": 0,
+      "y": 356,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "エディター"
+      }
+    },
+    {
+      "id": "doc-concept",
+      "type": "file",
+      "file": "concept.md",
+      "x": 0,
+      "y": 534,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "基本方針",
+        "links": [
+          {
+            "file": "brain/brain.canvas",
+            "node": "choice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doc-design",
+      "type": "file",
+      "file": "design.md",
+      "x": 350,
+      "y": 0,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "設計"
+      }
+    },
+    {
+      "id": "doc-architecture",
+      "type": "file",
+      "file": "architecture.md",
+      "x": 350,
+      "y": 178,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "実装の境界"
+      }
+    },
+    {
+      "id": "doc-ui",
+      "type": "file",
+      "file": "ui.md",
+      "x": 350,
+      "y": 356,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "UI の判断基準",
+        "links": [
+          {
+            "file": "brain/brain.canvas",
+            "node": "ui-context"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doc-testing",
+      "type": "file",
+      "file": "testing.md",
+      "x": 350,
+      "y": 534,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "検証手順"
+      }
+    },
+    {
+      "id": "doc-roadmap",
+      "type": "file",
+      "file": "roadmap.md",
+      "x": 700,
+      "y": 0,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "ロードマップ",
+        "links": [
+          {
+            "file": "grovescope-history.canvas",
+            "node": "v2.0.0-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doc-ideas",
+      "type": "file",
+      "file": "ideas.md",
+      "x": 700,
+      "y": 178,
+      "width": 288,
+      "height": 132,
+      "grovescope": {
+        "title": "検討中の案"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ref-0-1",
+      "fromNode": "doc-v1",
+      "toNode": "doc-quickstart.en",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-0-2",
+      "fromNode": "doc-v1",
+      "toNode": "doc-editor",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-4-5",
+      "fromNode": "doc-design",
+      "toNode": "doc-architecture",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-5-7",
+      "fromNode": "doc-architecture",
+      "toNode": "doc-testing",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-8-9",
+      "fromNode": "doc-roadmap",
+      "toNode": "doc-ideas",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-3-4",
+      "fromNode": "doc-concept",
+      "toNode": "doc-design",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "ref-4-6",
+      "fromNode": "doc-design",
+      "toNode": "doc-ui",
+      "grovescope": {
+        "type": "references"
+      }
+    }
+  ]
+}

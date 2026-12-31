@@ -1487,3 +1487,26 @@ dialog.bookmarks {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+button.md-link {
+  display: inline;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: inherit;
+  text-decoration: underline;
+  color: var(--brand);
+  background: transparent;
+}
+dialog.md-reader {
+  width: min(860px, 96vw);
+  background: var(--surface);
+}
+.md-reader b { overflow-wrap: anywhere; }
+.md-reader article {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  padding: 0 1em;
+}
+.md-reader pre { overflow: auto; }

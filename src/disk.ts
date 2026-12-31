@@ -1,3 +1,4 @@
+import { workspace, order, type Workspace } from './workspace.ts'
 import { read, write } from './canvas/document.ts'
 import type { Layer } from './Layers'
 export type Dir = FileSystemDirectoryHandle & {
@@ -12,31 +13,52 @@ export const getPicker = () =>
       showDirectoryPicker?: (options: { mode: 'readwrite' }) => Promise<Dir>
     }
   ).showDirectoryPicker
-export async function loadDisk(dir: Dir) {
+export async function loadDisk(root: Dir) {
+  let config: Workspace | undefined
+  for await (const item of root.values()) {
+    if (item.name !== '.grovescope' || item.kind !== 'directory') continue
+    for await (const file of (item as Dir).values()) {
+      if (file.name === 'workspace.json' && file.kind === 'file')
+        config = workspace(await (await (file as FileSystemFileHandle).getFile()).text())
+    }
+  }
   const layers: Layer[] = [],
     errors: string[] = [],
     assets: Assets = new Map()
-  for await (const entry of dir.values()) {
-    if (entry.kind === 'directory' && entry.name === 'assets') {
-      for await (const item of (entry as Dir).values())
-        if (item.kind === 'file') {
-          try {
-            assets.set('assets/' + item.name, await (item as FileSystemFileHandle).getFile())
-          } catch {
-            errors.push(item.name)
-          }
+  for (const folder of config?.folders ?? ['']) {
+    let dir = root
+    if (folder) for (const part of folder.split('/')) dir = await dir.getDirectoryHandle(part) as Dir
+    const base = folder ? folder + '/' : ''
+    for await (const entry of dir.values()) {
+      if (entry.kind === 'file' && /\.md$/i.test(entry.name)) {
+        try {
+          assets.set(base + entry.name, await (entry as FileSystemFileHandle).getFile())
+        } catch {
+          errors.push(base + entry.name)
         }
-    }
-    if (entry.kind !== 'file' || !/[.]canvas$/i.test(entry.name)) continue
-    try {
-      const source = await (await (entry as FileSystemFileHandle).getFile()).text()
-      const doc = read(source)
-      layers.push({ doc, saved: doc, name: entry.name, opacity: 0, disk: { dir, source } })
-    } catch {
-      errors.push(entry.name)
+      }
+      if (entry.kind === 'directory' && entry.name === 'assets') {
+        for await (const item of (entry as Dir).values())
+          if (item.kind === 'file') {
+            try {
+              assets.set(base + 'assets/' + item.name, await (item as FileSystemFileHandle).getFile())
+            } catch {
+              errors.push(item.name)
+            }
+          }
+      }
+      if (entry.kind !== 'file' || !/[.]canvas$/i.test(entry.name)) continue
+      try {
+        const source = await (await (entry as FileSystemFileHandle).getFile()).text()
+        const doc = read(source)
+        layers.push({ doc, saved: doc, name: base + entry.name, opacity: 0, disk: { dir, source } })
+      } catch {
+        errors.push(base + entry.name)
+      }
     }
   }
-  layers.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }))
+  order(layers, config)
+  if (config && !layers.length) throw Error('指定フォルダに開ける Canvas がありません')
   return { layers, errors, assets }
 }
 async function permit(dir: Dir) {

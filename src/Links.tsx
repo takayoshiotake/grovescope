@@ -1,3 +1,4 @@
+import { resolveLink } from './workspace'
 import { useState } from 'react'
 import type { Card } from './canvas/document'
 import type { Layer } from './Layers'
@@ -29,7 +30,7 @@ export function Links({
     <details>
       <summary>別のCanvasを参照（{links.length}）</summary>
       {links.map((link, i) => {
-        const layer = options.find((l) => l.name === link.file)
+        const layer = options.find((l) => l.name === resolveLink(layers[active].name, link.file))
         const n = layer?.doc.nodes?.find((x) => x.id === link.node)
         return (
           <p key={i}>
@@ -65,7 +66,8 @@ export function Links({
           <select
             aria-label="参照ノードを追加"
             value=""
-            onChange={(e) => save([...links, { file: target.name, node: e.target.value }])}
+            onChange={(e) => save([...links, { file: resolveLink(layers[active].name, target.name.split('/').pop()!) === target.name
+                ? target.name.split('/').pop()! : target.name, node: e.target.value }])}
           >
             <option disabled value="">
               参照ノードを追加
@@ -74,7 +76,7 @@ export function Links({
               <option
                 key={n.id}
                 value={n.id}
-                disabled={links.some((l) => l.file === target.name && l.node === n.id)}
+                disabled={links.some((l) => resolveLink(layers[active].name, l.file) === target.name && l.node === n.id)}
               >
                 {label(n)} ({n.id})
               </option>
