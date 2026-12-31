@@ -17,7 +17,7 @@
       "type": "file",
       "file": "quickstart.en.md",
       "x": 0,
-      "y": 178,
+      "y": 222,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -28,8 +28,8 @@
       "id": "doc-editor",
       "type": "file",
       "file": "editor.md",
-      "x": 0,
-      "y": 356,
+      "x": 430,
+      "y": 0,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -41,7 +41,7 @@
       "type": "file",
       "file": "concept.md",
       "x": 0,
-      "y": 534,
+      "y": 500,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -58,8 +58,8 @@
       "id": "doc-design",
       "type": "file",
       "file": "design.md",
-      "x": 350,
-      "y": 0,
+      "x": 430,
+      "y": 500,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -70,8 +70,8 @@
       "id": "doc-architecture",
       "type": "file",
       "file": "architecture.md",
-      "x": 350,
-      "y": 178,
+      "x": 860,
+      "y": 500,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -82,8 +82,8 @@
       "id": "doc-ui",
       "type": "file",
       "file": "ui.md",
-      "x": 350,
-      "y": 356,
+      "x": 430,
+      "y": 722,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -100,8 +100,8 @@
       "id": "doc-testing",
       "type": "file",
       "file": "testing.md",
-      "x": 350,
-      "y": 534,
+      "x": 1290,
+      "y": 500,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -112,7 +112,7 @@
       "id": "doc-roadmap",
       "type": "file",
       "file": "roadmap.md",
-      "x": 700,
+      "x": 860,
       "y": 0,
       "width": 288,
       "height": 132,
@@ -130,8 +130,8 @@
       "id": "doc-ideas",
       "type": "file",
       "file": "ideas.md",
-      "x": 700,
-      "y": 178,
+      "x": 1290,
+      "y": 0,
       "width": 288,
       "height": 132,
       "grovescope": {
@@ -146,7 +146,9 @@
       "toNode": "doc-quickstart.en",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "ref-0-2",
@@ -154,7 +156,9 @@
       "toNode": "doc-editor",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "ref-4-5",
@@ -162,7 +166,9 @@
       "toNode": "doc-architecture",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "ref-5-7",
@@ -170,7 +176,9 @@
       "toNode": "doc-testing",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "ref-8-9",
@@ -178,7 +186,9 @@
       "toNode": "doc-ideas",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "ref-3-4",
@@ -186,7 +196,9 @@
       "toNode": "doc-design",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "ref-4-6",
@@ -194,7 +206,9 @@
       "toNode": "doc-ui",
       "grovescope": {
         "type": "references"
-      }
+      },
+      "fromSide": "bottom",
+      "toSide": "top"
     }
   ]
 }
