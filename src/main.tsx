@@ -1572,6 +1572,7 @@ function App() {
                   <Explorer doc={doc} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
+                    reveal={id => { setFilter(blank); setQuery(''); select([id]) }}
                     jump={(id, i) => {
                       if (i !== undefined && i !== active) { switchTo(i); setView('文書') }
                       else if (!resultIds.has(id)) clearFilters()

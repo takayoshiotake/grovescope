@@ -149,6 +149,10 @@ test('1000 nodes: bounded initial list and full search', async ({page}) => {
   await page.getByRole('searchbox').fill('item-999')
   await expect(page.locator('.reader')).toContainText('item-999')
   await expect(nav.locator('[aria-current]')).toHaveCount(1)
+  await page.getByText('絞り込みを解除して階層で表示').press('Enter')
+  await expect(nav.getByText('item-999',{exact:true})).toBeFocused()
+  expect(await nav.locator('[aria-current]').count()).toBeLessThanOrEqual(80)
+  await expect(page.getByRole('searchbox')).toHaveValue('')
 })
 
 test('handoff uses task dependencies and never includes blocked tasks as ready', async ({page}) => {
@@ -177,7 +181,7 @@ test('restore the reading position when returning to a long note', async ({page}
   await pane.evaluate(el => {el.scrollTop = 300})
   await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
   await page.getByLabel('探索',{exact:true}).getByText('next',{exact:true}).click()
-  await expect(pane.getByText('next',{exact:true})).toBeVisible()
+  await expect(pane.getByRole('button',{name:'next',exact:true})).toBeVisible()
   await pane.getByText('戻る',{exact:true}).click()
   await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
 })
