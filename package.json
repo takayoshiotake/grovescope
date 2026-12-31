@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "review:maps": "playwright test e2e/maps.spec.ts --reporter=list",
     "brain": "node scripts/brain.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
