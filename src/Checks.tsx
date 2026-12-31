@@ -1,24 +1,14 @@
 import { useRef } from 'react'
 import type { Card } from './canvas/document'
 import { title, type Task } from './work'
-import { checkCsv, outcomes, record, type Result } from './checks'
-
-function download(cards: Card[]) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([checkCsv(cards)], { type: 'text/csv;charset=utf-8' }))
-  link.download = 'checks.csv'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-}
+import { outcomes, record, type Result } from './checks'
 
 export function Checks({
   card,
-  cards,
   enabled,
   save,
 }: {
   card: Card
-  cards: Card[]
   enabled: boolean
   save: (task: Task) => void
 }) {
@@ -81,12 +71,6 @@ export function Checks({
               <div>{c.note}</div>
             </article>
           ))}
-        <button
-          disabled={!cards.some((n) => n.grovescope?.task?.checks?.length)}
-          onClick={() => download(cards)}
-        >
-          このCanvasの全実施履歴をCSV保存
-        </button>
       </dialog>
     </>
   )

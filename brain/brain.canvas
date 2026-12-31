@@ -69,7 +69,7 @@
     {
       "id": "portable",
       "type": "text",
-      "text": "## 編集していない情報を守る\n\nテキスト、ファイル、リンク、グループを往復できるようにする。ノードの種類と作業上の役割を分ける。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/architecture.md)",
+      "text": "## 編集していない情報を守る\n\nテキスト、ファイル、リンク、グループを往復できるようにする。ノードの種類と作業上の役割を分ける。外部の列定義や競合処理を持ち込まないため、CSV 変換は本体の対象外とした。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/architecture.md)",
       "x": 0,
       "y": 380,
       "width": 356,

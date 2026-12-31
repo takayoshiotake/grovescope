@@ -821,10 +821,9 @@ td input[type='number'] {
   text-align: center;
   padding: 24px;
 }
-.doc-head .name {
-  padding: 0;
-  font-size: 18px;
-}
+.doc-head { flex-wrap:wrap }
+.doc-head h3 { flex:1 1 160px; min-width:0; font-size:18px; line-height:1.45; margin:0 }
+.doc-head button { color:var(--brand); background:var(--soft) }
 .doc-head {
   margin-bottom: 8px;
 }
@@ -1525,5 +1524,65 @@ dialog.md-reader {
 .explorer img { max-width:100% }
 @media(max-width:850px) {
   .explorer { display:block; height:auto }
-  .explorer > section:first-child { max-height:30vh; margin-bottom:10px }
+  .explorer > section:first-child { max-height:clamp(100px,17dvh,160px); margin-bottom:6px }
+}
+
+.explorer > div { scroll-padding-top:108px }
+.explorer .reading-tools, .explorer .ancestors {
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px;
+}
+.explorer .reading-tools {
+  background:var(--paper); padding:4px 0 8px;
+  position:sticky; top:0; z-index:1; border-bottom:1px solid var(--line);
+}
+.explorer .reading-tools button { white-space:normal; padding:6px 9px }
+.explorer .reading-tools [aria-expanded=true],
+.explorer .reading-tools [aria-pressed=true],
+.explorer section [aria-current=true] { background:var(--soft); color:var(--brand); font-weight:650 }
+.explorer .ancestors button {
+  text-align:start; max-width:100%; white-space:normal;
+  color:var(--brand); background:none; text-decoration:underline;
+}
+.explorer .ancestors button::after { content:' ›'; padding-left:6px }
+.explorer section button { margin-block:2px }
+.explorer section button[aria-expanded] { min-width:32px }
+.explorer section > div > button[aria-current] { flex:1 }
+.explorer section small { margin:4px 0 }
+.explorer section [aria-current] small { margin:0; font-size:12px }
+.explorer section button:hover, .explorer .ancestors button:hover, .doc-head button:hover {
+  background:var(--hover);
+}
+.explorer :is(button,select):focus-visible { outline:2px solid var(--brand); outline-offset:-2px }
+.explorer :is(button,select,summary) { min-height:36px }
+.explorer .reader article { padding:clamp(12px,2vw,26px) }
+.explorer .back-to-body { display:none }
+@media(max-width:850px) {
+  .explorer .back-to-body { display:block }
+  .explorer > div { overflow:visible }
+  .explorer .reading-tools { position:static }
+  .explorer :is(button,select,summary) { min-height:44px }
+  .explorer .reading-tools button { flex:1 0 auto; padding:5px 7px }
+  .explorer .reading-tools button:disabled { display:none }
+  .explorer .doc-head h3 { flex-basis:100% }
+  .explorer .doc-head button { flex:1 }
+  .tools > select[aria-label="ビュー"] { max-width:100%; width:11em }
+}
+
+.canvas > .welcome {
+  top:calc(50% + 24px); max-height:calc(100% - 108px); overflow:auto;
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:16px; padding:18px 12px;
+}
+.canvas > .welcome p { margin-bottom:10px }
+.welcome .sample-options { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
+.welcome .sample-options small { display:block; margin-bottom:4px }
+.canvas > .welcome .sample-options button { font-size:12px; padding-inline:6px; margin:2px }
+.save-receipt { color:var(--brand); font-weight:600 }
+.save-receipt:empty { position:absolute; width:1px; height:1px; overflow:hidden }
+@media(max-width:600px) {
+  .canvas > .welcome { padding:12px 8px }
+  .canvas > .welcome > svg { display:none }
+  .canvas > .welcome button { min-height:44px }
+  .welcome .sample-options { margin-top:8px; padding-top:8px }
+  footer { padding-inline:6px; font-size:11px; gap:4px }
 }

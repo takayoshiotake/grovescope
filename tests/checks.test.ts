@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { read, write } from '../src/canvas/document.ts'
 import { analyze } from '../src/work.ts'
-import { checkCsv, record } from '../src/checks.ts'
+import { record } from '../src/checks.ts'
 
 const fixture = () => read(readFileSync('examples/release-check.canvas', 'utf8'))
 test('failed attempt blocks join until retry, skipped counts and records survive reload', () => {
@@ -28,12 +28,4 @@ test('failed attempt blocks join until retry, skipped counts and records survive
     ['ng', 'ok'],
   )
   assert.equal(task.checks?.[1].note, '再確認')
-})
-test('CSV quotes multiline fields and neutralizes formula prefixes', () => {
-  const n = fixture().nodes![0]
-  n.grovescope = { title: ' =1+1', task: record({}, 'ok', 'a,"b"\nc') }
-  const csv = checkCsv([n])
-  assert.ok(csv.startsWith('\ufeff'))
-  assert.ok(csv.includes("' =1+1"))
-  assert.ok(csv.endsWith('"a,""b""\nc"\r\n'))
 })

@@ -9,6 +9,12 @@ export const Files = createContext<{
   dir?: Dir
   add: (path: string, file: File) => void
 }>({ assets: new Map(), add: () => {} })
+export function assetKey(folder: string, path = '') {
+  try {
+    return folder + decodeURIComponent(path.split(/[?#]/)[0]).replace(/^\.\//, '')
+  } catch { return '' }
+}
+
 export function Asset({
   path,
   children,
@@ -20,13 +26,8 @@ export function Asset({
 }) {
   const { assets, base, view } = useContext(Files)
   const folder = useContext(SourceFolder) ?? base ?? ''
-  let key = ''
-  let file: File | undefined
-  try {
-    const relative = decodeURIComponent((path ?? '').split(/[?#]/)[0]).replace(/^\.\//, '')
-    key = folder + relative
-    file = assets.get(key)
-  } catch {}
+  const key = assetKey(folder, path)
+  const file = assets.get(key)
   const [url, set] = useState('')
   useEffect(() => {
     if (!file) {

@@ -181,7 +181,64 @@ test('restore the reading position when returning to a long note', async ({page}
   await pane.evaluate(el => {el.scrollTop = 300})
   await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
   await page.getByLabel('探索',{exact:true}).getByText('next',{exact:true}).click()
-  await expect(pane.getByRole('button',{name:'next',exact:true})).toBeVisible()
+  await expect(pane.getByRole('heading',{name:'next',exact:true})).toBeVisible()
   await pane.getByText('戻る',{exact:true}).click()
   await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
 })
+
+for (const width of [320,390,1280,1363]) {
+  test('reading and navigation audit '+width,async ({page}) => {
+    await page.setViewportSize({width,height:800})
+    const nodes = ['親','同名','同名','見直し'].map((text,i) => ({
+      type:'text', id:'item-'+i, text:'# '+text+'\n\n本文', x:i*250, y:0, width:220,height:140,
+      grovescope:{tags:i === 3 ? ['要再検討'] : ['設計']},
+    }))
+    await open(page,{nodes,edges:[
+      {id:'e',fromNode:'item-0',toNode:'item-1',grovescope:{type:'contains'}},
+      {id:'r',fromNode:'item-1',toNode:'item-2',label:'採用理由',grovescope:{type:'references'}},
+    ]})
+    const nav = page.getByLabel('探索',{exact:true})
+    const bar = page.locator('.reading-tools')
+    const read = page.locator('.reader')
+    const metrics = await page.locator('.explorer').evaluate(root => {
+      const controls = [...root.querySelectorAll('button,select')].map(el => el.getBoundingClientRect()).filter(r => r.width)
+      return {
+        width:innerWidth,
+        minHeight:Math.min(...controls.map(r => r.height)),
+        overflow:Math.max(...[document.body,root,...root.children].map(el => el.scrollWidth-el.clientWidth)),
+        headingTop:root.querySelector('h3')!.getBoundingClientRect().top
+      }
+    })
+    console.log('ui audit',JSON.stringify(metrics))
+    expect(metrics.overflow).toBeLessThanOrEqual(1)
+    expect(metrics.minHeight).toBeGreaterThanOrEqual(width < 850 ? 44 : 36)
+    expect(metrics.headingTop).toBeLessThan(width < 850 ? 425 : 280)
+    await nav.getByText('すべて折りたたむ').click()
+    await expect(nav.getByText('item-1')).toHaveCount(0)
+    await nav.getByText('すべて展開').click()
+    await nav.getByRole('button',{name:/同名.*item-1/}).press('Enter')
+    await expect(read.getByRole('heading')).toHaveText('同名')
+    await expect(page.getByRole('navigation',{name:'親階層'})).toContainText('親')
+    await bar.getByText('探索',{exact:true}).click()
+    await expect(nav).toBeHidden()
+    if (width < 850) {
+      await bar.getByText('詳細').click()
+      await expect(page.getByLabel('ノード詳細')).toBeFocused()
+      await page.getByText('本文に戻る').click()
+      await expect(bar.getByText('詳細')).toBeFocused()
+    }
+    await expect(page.getByLabel('ノード詳細')).toContainText('参照・採用理由')
+    await bar.getByText('探索',{exact:true}).click()
+    const mode = page.getByLabel('探し方')
+    await expect(mode).toBeFocused()
+    await mode.selectOption('タグ')
+    await expect(page.getByLabel('タグで探す')).toContainText('設計（3）')
+    await mode.selectOption('点検')
+    await page.getByLabel('点検項目').selectOption('要再検討')
+    await expect(nav.locator('[aria-current]')).toHaveCount(1)
+    await page.getByLabel('点検項目').selectOption('未解決')
+    await expect(nav).toContainText('該当する指摘はありません')
+    await read.getByText('グラフで表示').click()
+    await expect(page.locator('.react-flow__node.selected')).toHaveAttribute('data-id','item-1')
+  })
+}

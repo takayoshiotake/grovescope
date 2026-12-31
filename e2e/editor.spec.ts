@@ -344,6 +344,13 @@ for (const width of [320, 390, 1280, 1363]) {
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
       }
     }
+    const start = page.locator('.welcome .save')
+    await expect(start).toBeInViewport({ratio:0.99})
+    await expect(page.getByRole('group',{name:'サンプル'})).toBeVisible()
+    expect(await start.evaluate(el => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })).toBe(true)
     const buttons = page.locator('header button:visible, .tools button:visible, nav button:visible')
     const count = await buttons.count()
     console.log('initial commands', width, count)

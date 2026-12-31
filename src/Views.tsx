@@ -1,3 +1,4 @@
+import { Asset } from './Assets'
 import { TaskFields } from './TaskFields'
 import { Gantt } from './Gantt'
 import { Issues } from './Issues'
@@ -155,10 +156,14 @@ export function Views({
             return (
               <article key={n.id}>
                 <div className="doc-head">
-                  {button(n)}
+                  <h3>{title(n)}</h3>
+                  <button onClick={() => open(n)}>グラフで表示</button>
                   <button onClick={() => editBody(n)}>編集</button>
                 </div>
-                {shown.trim() ? <Preview text={shown} /> : <small>本文なし</small>}
+                {n.type === 'file' && <Asset path={n.file}>{n.file}</Asset>}
+                {n.type === 'link' && <Asset path={n.url}>{n.url}</Asset>}
+                {shown.trim() ? <Preview text={shown} /> :
+                  n.type === 'text' && <small>「編集」から本文を追加できます</small>}
               </article>
             )
           })}

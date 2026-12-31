@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
-import { Files, Asset } from './Assets'
+import { Files, assetKey } from './Assets'
 import type { Card, Document } from './canvas/document'
 import { kind, relations, title, type Model } from './work'
 import { resolveLink } from './workspace'
@@ -17,7 +17,7 @@ function indexLinks(doc: Document, layers: Layer[], active: number, name: string
   }
   for (const edge of doc.edges ?? []) {
     const type = kind(edge)
-    const label = type ? relations[type] : edge.label || '接続'
+    const label = [type && relations[type], edge.label].filter(Boolean).join('・') || '接続'
     add(outgoing, edge.fromNode, { label, id: edge.toNode })
     add(incoming, edge.toNode, { label, id: edge.fromNode })
   }
@@ -84,8 +84,17 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const files = useContext(Files)
   const [mode, setMode] = useState('階層')
   const [all, readAll] = useState(false)
-  const [info, show] = useState(true)
+  const [info, show] = useState(() => !window.matchMedia('(max-width:850px)').matches)
+  const details = useRef<HTMLElement>(null)
+  const detailToggle = useRef<HTMLButtonElement>(null)
+  function toggleDetails() {
+    show(!info)
+    if (!info && window.matchMedia('(max-width:850px)').matches)
+      requestAnimationFrame(() => details.current?.focus())
+  }
   const [history, expand] = useState(false)
+  const [category, classify] = useState('')
+  const [navigation, toggleNavigation] = useState(true)
   const [tag, tagBy] = useState('')
   const [limit, more] = useState(80)
   const [anchor, center] = useState<string>()
@@ -111,7 +120,14 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       place && place.file === name && place.id === current?.id ? place.top : 0
     restore.current = null
   }, [current?.id, all, name])
-  const tags = [...new Set(visible.flatMap(({n}) => n.grovescope?.tags ?? []))].sort()
+  const tagCounts = new Map<string,number>()
+  const labels = new Map<string,number>()
+  for (const {n} of visible) {
+    const label = title(n)
+    labels.set(label,(labels.get(label) ?? 0) + 1)
+    for (const t of new Set(n.grovescope?.tags)) tagCounts.set(t,(tagCounts.get(t) ?? 0) + 1)
+  }
+  const tags = [...tagCounts.keys()].sort((a,b) => a.localeCompare(b,'ja',{numeric:true}))
   const selected = tags.includes(tag) ? tag : ''
   function links(refs: Ref[] = []) {
     return refs.length ? refs.map(({label,id,layer,missing},i) => {
@@ -161,19 +177,21 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     return [
       !incoming.has(n.id) && !out && '孤立',
       out?.some(r => r.missing) && '未解決',
-      n.type === 'file' && !files.assets.has((files.base ?? '') + n.file) && 'ファイル未確認',
+      n.type === 'file' && !files.assets.has(assetKey(files.base ?? '', n.file)) && 'ファイル未確認',
       n.grovescope?.tags?.includes('要再検討') && '要再検討',
-    ].filter(Boolean).join('・')
+    ].filter((item): item is string => typeof item === 'string')
   }
+  const issues = new Map(mode === '点検' ? visible.map(({n}) => [n.id,issue(n)] as const) : [])
+  const collapsed = new Set(hidden)
   let skip = Infinity
   const tree = mode === '階層' && !filtering
   const rows = visible.filter(({n,depth}) => {
     if (mode === 'タグ' && selected) return n.grovescope?.tags?.includes(selected)
     if (mode === '着手可能') return model.ready(n)
-    if (mode === '点検') return !!issue(n)
+    if (mode === '点検') return category ? issues.get(n.id)?.includes(category) : !!issues.get(n.id)?.length
     if (tree) {
       if (depth > skip) return false
-      skip = hidden.includes(n.id) ? depth : Infinity
+      skip = collapsed.has(n.id) ? depth : Infinity
     }
     return true
   })
@@ -187,11 +205,20 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       parent = model.parent.get(parent)
     }
     fold(hidden.filter(id => !parents.has(id)))
+    toggleNavigation(true)
     pendingFocus.current = true
     center(n.id)
     setMode('階層')
     more(80)
     reveal(n.id)
+  }
+  const path: Card[] = []
+  let at = current && model.parent.get(current.id)
+  while (at !== undefined && path.length < 3) {
+    const node = model.byId.get(at)
+    if (!node) break
+    path.unshift(node)
+    at = model.parent.get(at)
   }
   const refs = current && <>
     <h4>参照先・接続先</h4>{links(outgoing.get(current.id))}
@@ -202,8 +229,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const similar = current && visible.filter(({n}) => n.id !== current.id &&
     n.grovescope?.tags?.some(t => current.grovescope?.tags?.includes(t)))
   return <div className="explorer">
-    <section ref={nav} aria-label="探索">
-      <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); center(undefined); more(80) }}>
+    <section ref={nav} hidden={!navigation} id="explorer-nav" aria-label="探索">
+      <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); center(undefined); more(80); classify('') }}>
         {['階層','タグ','ファイル','参照','ブックマーク','検索結果','着手可能','点検'].map(m => <option key={m}>{m}</option>)}
       </select>
       {mode === 'ファイル' ? folders(sources,path => {
@@ -216,37 +243,57 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         <button key={i} onClick={() => { readAll(false); bookmark(i) }}>{b}</button>) : '登録なし'
       : mode === '参照' ? refs ?? '選択なし' : <>
         {mode === 'タグ' && <select aria-label="タグで探す" value={selected} onChange={e => { tagBy(e.target.value); more(80) }}>
-          <option value="">すべて</option>{tags.map(t => <option key={t}>{t}</option>)}
+          <option value="">すべて</option>{tags.map(t => <option value={t} key={t}>{t}（{tagCounts.get(t)}）</option>)}
         </select>}
+        {mode === '点検' && <select aria-label="点検項目" value={category}
+          onChange={e => { classify(e.target.value); more(80) }}>
+          <option value="">すべての指摘</option>
+          {['孤立','未解決','ファイル未確認','要再検討'].map(item =>
+            <option key={item} value={item}>{item}（{[...issues.values()].filter(values => values.includes(item)).length}）</option>)}
+        </select>}
+        {tree && model.parent.size > 0 && <button onClick={() => {
+          fold(hidden.length ? [] : [...new Set(model.parent.values())])
+          center(undefined)
+        }}>{hidden.length ? 'すべて展開' : 'すべて折りたたむ'}</button>}
         {mode === '検索結果' && !filtering && <small>上部の検索欄で絞り込めます</small>}
-        <small>{rows.length} 件</small>
+        <small role="status">{rows.length ? rows.length + ' 件' :
+          mode === '点検' ? '該当する指摘はありません' :
+          mode === '着手可能' ? '前提を満たした未着手の作業はありません' : '該当する項目はありません'}</small>
         {offset > 0 && <button onClick={() => center(rows[Math.max(0,offset-60)].n.id)}>前の項目</button>}
         {rows.slice(offset,offset+limit).map(({n,depth}) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
           {tree && !!model.children.get(n.id)?.length &&
-            <button aria-label={title(n)+' の子'} aria-expanded={!hidden.includes(n.id)}
-              onClick={() => fold(hidden.includes(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
-              {hidden.includes(n.id) ? '▸' : '▾'}
+            <button aria-label={title(n)+' の子'} aria-expanded={!collapsed.has(n.id)}
+              onClick={() => fold(collapsed.has(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
+              {collapsed.has(n.id) ? '▸' : '▾'}
             </button>}
           <button aria-current={current === n} onClick={() => go(n.id)}>
-            {mode === '点検' && <small>{issue(n)}</small>}{title(n)}
+            {mode === '点検' && <small>{issues.get(n.id)?.join('・')}</small>}{title(n)}
+            {(labels.get(title(n)) ?? 0) > 1 && <small>{n.id}</small>}
           </button>
         </div>)}
         {rows.length > offset+limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
       </>}
     </section>
     <div ref={reading}>
+      <div className="reading-tools">
+      <button aria-expanded={navigation} aria-controls="explorer-nav" onClick={() => { toggleNavigation(!navigation); if (!navigation) requestAnimationFrame(() => nav.current?.querySelector('select')?.focus()) }}>探索</button>
       <button disabled={!back.length} onClick={() => travel(true)}>戻る</button>
       <button disabled={!forward.length} onClick={() => travel(false)}>進む</button>
       {current && (!tree || !rows.slice(offset,offset+limit).some(row => row.n.id === current.id)) &&
         <button onClick={() => revealCurrent(current)}>{filtering ? '絞り込みを解除して階層で表示' : '階層で表示'}</button>}
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
-      <button aria-expanded={info} onClick={() => show(!info)}>詳細</button>
+      {current && <button ref={detailToggle} aria-expanded={info} onClick={toggleDetails}>詳細</button>}
+      </div>
+      {!all && !!path.length && <div className="ancestors" role="navigation" aria-label="親階層">
+        {at !== undefined && '… / '}
+        {path.map(n => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}
+      </div>}
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
-      {!all && current?.type === 'file' && <Asset path={current.file}>{current.file}</Asset>}
     </div>
-    {info && current && <section aria-label="ノード詳細">
+    {info && current && <section ref={details} tabIndex={-1} aria-label="ノード詳細">
+      <button className="back-to-body" onClick={() => detailToggle.current?.focus()}>本文に戻る</button>
       <b>{title(current)}</b><small>{name} · {current.id} · {current.type}</small>
-      {current.grovescope?.tags?.map(t => <button key={t} onClick={() => { setMode('タグ'); tagBy(t) }}>#{t}</button>)}
+      {current.grovescope?.tags?.map(t => <button key={t} onClick={() => { toggleNavigation(true); setMode('タグ'); tagBy(t); more(80) }}>#{t}</button>)}
       {model.ready(current) && <details>
         <summary>引き継ぎメモ</summary>
         <small>内容と共有先を確認してからコピーしてください。</small>
