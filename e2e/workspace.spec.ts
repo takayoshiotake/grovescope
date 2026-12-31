@@ -1,0 +1,66 @@
+import { test, expect, type Page } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const app = pathToFileURL('dist/index.html').href
+const paths: Record<string, string> = {
+  '.grovescope/workspace.json': JSON.stringify({ version: 1, folders: ['docs', 'brain'], defaultCanvas: 'docs/map.canvas' }),
+  'docs/map.canvas': JSON.stringify({ nodes: [
+    { type: 'file', id: 'read', file: 'intro.md', x: 0, y: 0, width: 240, height: 130 },
+  ], edges: [] }),
+  'docs/intro.md': '# Introduction\n\n[Plan](plan.md)',
+  'docs/plan.md': '# Project plan',
+  'brain/map.canvas': '{"nodes":[],"edges":[]}',
+  'brain/intro.md': '# Other document',
+  'examples/sample.canvas': '{}',
+}
+async function check(page: Page) {
+  await expect(page.getByLabel('ファイル名', {exact:true})).toHaveValue('docs/map.canvas')
+  const file = page.locator('.react-flow__node .md-link')
+  await file.click()
+  const viewer = page.getByRole('dialog', { name: 'docs/intro.md' })
+  await expect(viewer.getByRole('heading')).toHaveText('Introduction')
+  await viewer.getByRole('button', {name:'Plan'}).click()
+  await expect(page.getByRole('heading', { name:'Project plan' })).toBeVisible()
+  await page.getByRole('button', { name: '戻る', exact:true }).click()
+  await expect(viewer.getByRole('heading')).toHaveText('Introduction')
+  await page.keyboard.press('Escape')
+  await page.getByTitle('ワークスペース', {exact:true}).click()
+  await expect(page.getByLabel('編集するファイル').locator('option')).toHaveText(['docs/map.canvas','brain/map.canvas'])
+}
+test('open a configured project from a folder', async ({ page }, info) => {
+  const root = info.outputPath('project')
+  for (const [path, body] of Object.entries(paths)) {
+    mkdirSync(join(root, path.split('/')[0]), { recursive:true })
+    writeFileSync(join(root, path), body)
+  }
+  await page.goto(app)
+  await page.getByTitle('ワークスペース', {exact:true}).click()
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByText('フォルダを開く', {exact:true}).click()
+  await (await chooser).setFiles(root)
+  await expect(page.getByLabel('編集するファイル')).toBeVisible()
+  await page.locator('.layers').getByText('閉じる').click()
+  await check(page)
+})
+test('GitHub project limits imports to configured folders and keeps the branch', async ({page}) => {
+  const keys = Object.keys(paths)
+  const api = 'https://api.github.com/repos/example/project'
+  await page.route('https://api.github.com/**', async route => {
+    const path = route.request().url().slice(api.length)
+    const headers = { 'Access-Control-Allow-Origin':'*' }
+    if (path === '/contents?ref=dev')
+      return route.fulfill({headers, json:['.grovescope','docs','brain','examples'].map(name => ({name,type:'dir'}))})
+    for (const folder of ['.grovescope','docs','brain']) {
+      if (path !== '/contents/' + folder + '?ref=dev') continue
+      return route.fulfill({headers, json: keys.filter(k=>k.startsWith(folder+'/')).map(k=>({
+        name:k.split('/')[1],type:'file',size:paths[k].length,sha:String(keys.indexOf(k)).repeat(40),
+      }))})
+    }
+    if (path.startsWith('/git/blobs/')) return route.fulfill({headers,body:paths[keys[Number(path.at(-1))]]})
+    return route.abort()
+  })
+  await page.goto(app + '?github=' + encodeURIComponent('https://github.com/example/project/tree/dev'))
+  await check(page)
+})
