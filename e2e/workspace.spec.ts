@@ -17,12 +17,19 @@ const paths: Record<string, string> = {
 }
 async function check(page: Page) {
   await expect(page.getByLabel('ファイル名', {exact:true})).toHaveValue('docs/map.canvas')
+  page.on('pageerror', error => console.log('reader error', error.message))
   const file = page.locator('.react-flow__node .md-link')
   await file.click()
   const viewer = page.getByRole('dialog', { name: 'docs/intro.md' })
   await expect(viewer.getByRole('heading')).toHaveText('Introduction')
   await viewer.getByRole('button', {name:'Plan'}).click()
-  await expect(page.getByRole('heading', { name:'Project plan' })).toBeVisible()
+  const plan = page.getByRole('dialog', { name: 'docs/plan.md' })
+  await expect(plan.getByRole('heading')).toHaveText('Project plan')
+    .catch(async error => {
+      console.log('reader state', await page.locator('dialog[open]').allInnerTexts())
+      throw error
+    })
+  await expect(plan.getByRole('heading', { name: 'Project plan' })).toBeVisible()
   await page.getByRole('button', { name: '戻る', exact:true }).click()
   await expect(viewer.getByRole('heading')).toHaveText('Introduction')
   await page.keyboard.press('Escape')
