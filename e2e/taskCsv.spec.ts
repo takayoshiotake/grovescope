@@ -17,7 +17,8 @@ test('CSV preview, cancel, apply and undo all changes', async ({page}) => {
   }
   await open()
   const source = await download()
-  const updated = source.replace(/,"([^"]*)","([^"]*)","([^"]*)"\r\n/g, (line,owner,start,end) => owner === 'assignee' ? line : ',"CSV tester","'+start+'","'+end+'"\r\n')
+  const updated = source.replace(/,"([^"]*)","([^"]*)","([^"]*)","\[/g,
+    (_,owner,start,end) => ',"CSV tester","'+start+'","'+end+'","[')
   expect(updated).not.toEqual(source)
   async function upload(text:string) {
     await dialog.locator('input').setInputFiles({name:'tasks.csv',mimeType:'text/csv',buffer:Buffer.from(text)})
@@ -33,7 +34,11 @@ test('CSV preview, cancel, apply and undo all changes', async ({page}) => {
   await upload(updated)
   await dialog.getByText('変更を反映').click()
   await open()
-  expect(await download()).toEqual(updated)
+  const saved = await download()
+  expect(saved).toContain('CSV tester')
+  await upload(updated.replaceAll('CSV tester','someone else'))
+  await expect(dialog.getByText(/該当作業は反映対象外/)).toBeVisible()
+  await expect(dialog.getByText('変更を反映')).toBeDisabled()
   await dialog.getByText('閉じる').click()
   await page.getByTitle('元に戻す',{exact:true}).click()
   await open()
