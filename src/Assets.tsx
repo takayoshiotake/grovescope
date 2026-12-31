@@ -42,6 +42,9 @@ export function Asset({
       e.stopPropagation()
       view(key)
     }}>{children}</button>
+  if (!image && path && /^https:\/\//i.test(path))
+    return <a className="nodrag" href={path} target="_blank" rel="noopener noreferrer"
+      title={path} onClick={e => e.stopPropagation()}>{children} ↗</a>
   if (!url || !file) return <span>{children}</span>
   if (image && /^image\/(png|jpeg|gif|webp|avif)$/i.test(file.type))
     return <img loading="lazy" style={{ maxWidth: '100%' }} src={url} alt={String(children)} />
