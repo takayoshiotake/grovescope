@@ -7,7 +7,7 @@ import { resolveLink } from './workspace'
 import { decodeBackup, prefix } from './storage'
 
 type Layer = { name: string; doc: Document }
-type Ref = { label: string; id: string; layer?: number; missing?: boolean }
+type Ref = { shortcut?: boolean; label: string; id: string; layer?: number; missing?: boolean }
 
 function indexLinks(doc: Document, layers: Layer[], active: number, name: string) {
   const outgoing = new Map<string, Ref[]>()
@@ -19,7 +19,7 @@ function indexLinks(doc: Document, layers: Layer[], active: number, name: string
   for (const edge of doc.edges ?? []) {
     const type = kind(edge)
     const label = [type && relations[type], edge.label].filter(Boolean).join('・') || '接続'
-    add(outgoing, edge.fromNode, { label, id: edge.toNode })
+    add(outgoing, edge.fromNode, { label, id: edge.toNode, shortcut:type === 'references' })
     add(incoming, edge.toNode, { label, id: edge.fromNode })
   }
   const files = layers.map((l,i) => i === active ? { name, doc } : l)
@@ -32,7 +32,7 @@ function indexLinks(doc: Document, layers: Layer[], active: number, name: string
         const path = resolveLink(l.name, link.file)
         const layer = paths.get(path)
         if (l.doc === doc) add(outgoing,n.id,{
-          label: path, id: link.node, layer, missing: layer === undefined || !ids[layer].has(link.node),
+          shortcut:true, label: path, id: link.node, layer, missing: layer === undefined || !ids[layer].has(link.node),
         })
         if (path === name) add(incoming,link.node,{ label: l.name, id: n.id, layer: i })
       }
@@ -290,6 +290,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     path.unshift(node)
     at = model.parent.get(at)
   }
+  const direct = current ? model.children.get(current.id) ?? [] : []
+  const shortcuts = current ? outgoing.get(current.id)?.filter(ref => ref.shortcut) ?? [] : []
+  const [tiles, setTiles] = useState(false)
   const refs = current && <>
     {!!(incoming.get(current.id)?.length || outgoing.get(current.id)?.length) &&
       <button aria-pressed={preview} onClick={() => setPreview(!preview)}>接続先と接続元の抜粋</button>}
@@ -366,6 +369,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         {path.map(n => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}
       </div>}
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
+      {!all && !filtering && current && (direct.length > 0 || shortcuts.length > 0) &&
+        <Contents key={JSON.stringify([name,current.id])} nodes={direct} tiles={tiles}
+          change={setTiles} go={go} shortcuts={shortcuts.length ? links(shortcuts) : null} />}
     </div>
     {info && current && <section ref={details} tabIndex={-1} aria-label="ノード詳細">
       <button className="back-to-body" onClick={() => detailToggle.current?.focus()}>本文に戻る</button>
@@ -392,5 +398,36 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       <button aria-expanded={history} onClick={() => expand(!history)}>ローカル保存履歴</button>
       {history && <Versions key={current.id} name={name} card={current} />}
     </section>}
+  </div>
+}
+
+function Contents({nodes,tiles,change,go,shortcuts}: {
+  nodes:Card[]; tiles:boolean; change:(value:boolean)=>void; go:(id:string)=>void; shortcuts:ReactNode
+}) {
+  const [limit,more] = useState(80)
+  const counts = new Map<string,number>()
+  for (const node of nodes) counts.set(title(node),(counts.get(title(node)) ?? 0)+1)
+  return <div role="navigation" className="node-contents" aria-label="直下の項目">
+    {nodes.length > 0 && <>
+      <label>子ノード ({nodes.length})
+        <select aria-label="子ノードの表示" value={tiles?'タイル':'一覧'} onChange={e => change(e.target.value==='タイル')}>
+          <option>一覧</option><option>タイル</option>
+        </select>
+      </label>
+      <ul className={tiles?'node-tiles':''}>
+        {nodes.slice(0,limit).map(node => {
+          const label = title(node)
+          const body = node.grovescope?.body || (node.type==='text' ? node.text : node.type==='file' ? node.file : node.type==='link' ? node.url : '')
+          return <li key={node.id}><button onClick={() => go(node.id)}>
+            <strong>{label}</strong>
+            {counts.get(label)! > 1 && <small>{node.id}</small>}
+            {tiles && body && body !== label && <span>{body.slice(0,160)}</span>}
+            {tiles && !!node.grovescope?.tags?.length && <small>{node.grovescope.tags.join(' · ')}</small>}
+          </button></li>
+        })}
+      </ul>
+      {nodes.length>limit && <button onClick={() => more(limit+80)}>子をさらに表示</button>}
+    </>}
+    {shortcuts && <div><strong>↗ ショートカット</strong>{shortcuts}</div>}
   </div>
 }

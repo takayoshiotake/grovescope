@@ -307,3 +307,29 @@ test('hierarchy keys cross a page without changing the open node', async ({page}
   await page.keyboard.press('Enter')
   await expect(page.locator('.reader article')).toContainText('row-1')
 })
+
+test('child list and tiles separate shortcuts and preserve the canvas', async ({page}) => {
+  const nodes = ['設計','認証','参照先','孫'].map((text,i)=>({
+    id:String(i),text,type:'text',x:i*300,y:0,width:240,height:150,
+    grovescope:{tags:['分類'+i]}
+  }))
+  const edges = ['contains','references','contains'].map((type,i)=>({
+    id:'edge'+i,fromNode:i===2?'1':'0',toNode:String(i+1),grovescope:{type}
+  }))
+  await open(page,{nodes,edges})
+  await page.getByLabel('探索',{exact:true}).getByText('設計',{exact:true}).click()
+  const area = page.getByRole('navigation',{name:'直下の項目'})
+  await expect(area.locator('li')).toHaveCount(1)
+  await expect(area).not.toContainText('孫')
+  await area.getByLabel('子ノードの表示').selectOption('タイル')
+  await expect(area).toContainText('分類1')
+  await area.getByRole('button',{name:/参照先/}).press('Enter')
+  await expect(page.locator('.reader article')).toContainText('参照先')
+  await page.locator('.reading-tools').getByText('戻る',{exact:true}).click()
+  await expect(area.getByLabel('子ノードの表示')).toHaveValue('タイル')
+  await area.getByRole('button',{name:/認証/}).click()
+  await expect(area).toContainText('孫')
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存',{exact:true}).click()
+  expect(JSON.parse(readFileSync(await (await pending).path(),'utf8'))).toEqual({nodes,edges})
+})

@@ -1593,3 +1593,12 @@ dialog.md-reader {
   .welcome .sample-options { margin-top:8px; padding-top:8px }
   footer { padding-inline:6px; font-size:11px; gap:4px }
 }
+
+.node-contents { margin:12px; padding-bottom:12px; border-bottom:1px solid currentColor; overflow-wrap:anywhere }
+.node-contents label { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.node-contents ul { list-style:none; padding:0; display:grid; gap:4px; margin:8px 0; grid-template-columns:minmax(0,1fr) }
+.node-contents .node-tiles { grid-template-columns:repeat(auto-fit,minmax(min(100%,192px),1fr)); gap:8px }
+.node-contents button { display:block; width:100%; text-align:left; white-space:normal; overflow-wrap:anywhere; padding:8px }
+.node-contents li button { height:100% }
+.node-contents small,.node-contents span { display:block; margin-top:4px }
+.node-contents span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
