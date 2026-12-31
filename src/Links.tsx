@@ -1,3 +1,4 @@
+import { resolveLink } from './workspace'
 import { useState } from 'react'
 import type { Card } from './canvas/document'
 import type { Layer } from './Layers'
@@ -29,7 +30,7 @@ export function Links({
     <details>
       <summary>別のCanvasを参照（{links.length}）</summary>
       {links.map((link, i) => {
-        const layer = options.find((l) => l.name === link.file)
+        const layer = options.find((l) => l.name === resolveLink(layers[active].name, link.file))
         const n = layer?.doc.nodes?.find((x) => x.id === link.node)
         return (
           <p key={i}>

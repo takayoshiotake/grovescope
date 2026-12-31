@@ -1,6 +1,7 @@
 import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
-import { githubFiles } from './github'
+import { configPath, order, prefix, resolveLink, workspace, type Workspace } from './workspace'
+import { githubWorkspace } from './github'
 import { useEffect, useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
 import { read, type Document } from './canvas/document'
@@ -15,26 +16,30 @@ export type Layer = {
   opacity: number
 }
 export async function loadFolder(files: File[]) {
-  return readLayers(files.filter(f => f.webkitRelativePath.split('/').length === 2))
+  const paths = new Map(files.map(f => [f.webkitRelativePath.split('/').slice(1).join('/'), f]))
+  const manifest = paths.get(configPath)
+  return readLayers(paths, manifest ? workspace(await manifest.text()) : undefined)
 }
 
-async function readLayers(files: File[]) {
-  const roots = files
-    .filter(f => /\.canvas$/i.test(f.name))
-    .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }))
-  if (!roots.length) throw Error('直下に .canvas がありません')
-  const layers: Layer[] = [],
-    errors: string[] = []
-  for (const file of roots) {
+async function readLayers(files: Assets, config?: Workspace) {
+  const layers: Layer[] = [], errors: string[] = [], assets: Assets = new Map()
+  const bases = (config?.folders ?? ['']).map(f => f ? f + '/' : '')
+  for (const [name, file] of files) {
+    const base = prefix(name)
+    if (bases.some(b => base === b + 'assets/')) assets.set(name, file)
+    if (!bases.includes(base)) continue
+    if (/\.md$/i.test(name)) assets.set(name, file)
+    if (!/\.canvas$/i.test(name)) continue
     try {
       const doc = read(await file.text())
-      layers.push({ name: file.name, doc, saved: doc, opacity: 0 })
+      layers.push({ name, doc, saved: doc, opacity: 0 })
     } catch {
-      errors.push(file.name)
+      errors.push(name)
     }
   }
-  if (!layers.length) throw Error('読み込めませんでした：' + errors.join('、'))
-  return { layers, errors }
+  order(layers, config)
+  if (!layers.length) throw Error(errors.length ? '読み込めませんでした：' + errors.join('、') : '直下に .canvas がありません')
+  return { layers, errors, assets }
 }
 export function overlay(layers: Layer[], active: number, doc: Document) {
   const used = new Set([...(doc.nodes ?? []), ...(doc.edges ?? [])].map((n) => n.id))
@@ -62,7 +67,7 @@ export function overlay(layers: Layer[], active: number, doc: Document) {
       const item = cardView(n, (doc.nodes?.length ?? 0) + nodes.length + 1, false)
       nodes.push({
         ...item,
-        data: { ...item.data, sourceDoc: l.doc },
+        data: { ...item.data, sourceDoc: l.doc, sourceBase: prefix(l.name) },
         id: ids.get(n.id)!,
         className: n.type + ' reference-layer',
         draggable: false,
@@ -93,8 +98,8 @@ export function overlay(layers: Layer[], active: number, doc: Document) {
     if (!source) continue
     for (const n of (index === active ? doc : layer.doc).nodes ?? []) {
       for (const link of n.grovescope?.links ?? []) {
-        const target = idsByFile.get(link.file)?.get(link.node)
-        if (!target || link.file === layer.name) continue
+        const target = idsByFile.get(resolveLink(layer.name, link.file))?.get(link.node)
+        if (!target || resolveLink(layer.name, link.file) === layer.name) continue
         const origin = source.get(n.id)!
         edges.push({
           id: unique(),
@@ -148,9 +153,10 @@ export function Layers({
     report('')
     const timer = setTimeout(() => task.abort('timeout'), 60000)
     try {
-      const result = await readLayers(await githubFiles(url, task.signal))
+      const remoteFiles = await githubWorkspace(url, task.signal)
+      const result = await readLayers(remoteFiles.files, remoteFiles.config)
       task.signal.throwIfAborted()
-      if (!load(result.layers, new Map())) return
+      if (!load(result.layers, result.assets)) return
       setRemote(false)
       if (result.errors.length) report('読み込み対象外：' + result.errors.join('、'))
       else dialog.current?.close()
@@ -179,7 +185,10 @@ export function Layers({
       const dir = fresh && disk ? disk.dir : await getPicker()!.call(window, { mode: 'readwrite' })
       if (fresh) {
         const name = prompt('新規 Canvas 名')
-        if (name) change([...layers, await createCanvas(dir, name)])
+        if (name) {
+          const next = await createCanvas(dir, name)
+          change([...layers, { ...next, name: prefix(layers[active].name) + next.name }])
+        }
         return
       }
       const result = await loadDisk(dir)
@@ -208,12 +217,7 @@ export function Layers({
       if (!input.files?.length) return
       setLoading(true)
       try {
-        const { layers, errors } = await loadFolder(Array.from(input.files))
-        const assets = new Map(
-          Array.from(input.files)
-            .filter((f) => /^[^/]+\/assets\/[^/]+$/.test(f.webkitRelativePath))
-            .map((f) => [f.webkitRelativePath.split('/').slice(1).join('/'), f] as const),
-        )
+        const { layers, errors, assets } = await loadFolder(Array.from(input.files))
         if (load(layers, assets))
           report(errors.length ? '読み込み対象外：' + errors.join('、') : '')
       } catch (e) {
@@ -252,8 +256,7 @@ export function Layers({
           </button>
         )}
         <small>
-          直下の .canvas と assets
-          内のファイルを読み込みます。「フォルダを開く」はダウンロード保存です。
+          設定があれば指定フォルダ、なければ直下の Canvas を開きます。「フォルダを開く」はダウンロード保存です。
         </small>
         <button disabled={loading} aria-expanded={remote} onClick={() => setRemote(!remote)}>
           GitHubから開く
@@ -266,7 +269,7 @@ export function Layers({
                 placeholder="https://github.com/owner/repo/tree/main/docs"
                 onChange={e => setUrl(e.target.value)} />
             </label>
-            <small>直下の .canvas を取得します。変更はダウンロードで保存します。</small>
+            <small>設定があれば指定先の Canvas と Markdown、なければ直下の Canvas を取得します。変更はダウンロードで保存します。</small>
             {loading && controller.current ? (
               <button type="button" onClick={() => controller.current?.abort()}>読み込みを中止</button>
             ) : (

@@ -1,3 +1,4 @@
+import { Asset } from './Assets'
 import { MetaFields } from './Views'
 import { type workSummary, relations, type Meta } from './work'
 import { ArrowDownToLine, ArrowUpToLine, Trash2, X } from 'lucide-react'
@@ -105,11 +106,12 @@ export function Inspector({
           {n?.type === 'file' && (
             <>
               {field('file', 'ファイルパス')}
+              {n.file && /\.md$/i.test(n.file) && <Asset path={n.file}>{n.file}</Asset>}
               {field('subpath', '見出し・ブロック（# から）', true)}
             </>
           )}
           {(n?.type === 'file' || n?.type === 'group') && (
-            <small>外部ファイルはパスのみ保持します。</small>
+            <small>Canvas にはパスを保存します。Markdown はフォルダごと開くと参照できます。</small>
           )}
           {n?.type === 'link' && field('url', 'URL')}
           {n && <MetaFields n={n} update={update} />}

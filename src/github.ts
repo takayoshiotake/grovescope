@@ -1,3 +1,4 @@
+import { safePart, workspace, configPath, type Workspace } from './workspace.ts'
 const invalid = 'https://github.com/所有者/リポジトリ/tree/ブランチ/フォルダ の形式で入力してください'
 
 export function githubFolder(input: string) {
@@ -32,21 +33,47 @@ async function request(url: string, signal: AbortSignal, raw = false) {
 
 type Entry = { name: string; type: string; sha: string; size: number }
 
-export async function githubFiles(input: string, signal: AbortSignal) {
+export async function githubWorkspace(input: string, signal: AbortSignal) {
   const { root, listing } = githubFolder(input)
-  const data = await (await request(listing, signal)).json()
-  if (!Array.isArray(data)) throw Error('ファイルではなくフォルダを指定してください')
-  if (data.length >= 1000) throw Error('項目が多いため、より小さなフォルダを選んでください')
-  const entries: Entry[] = data.filter(e => e.type === 'file' && /\.canvas$/i.test(e.name))
+  async function list(folder = ''): Promise<Entry[]> {
+    const url = new URL(listing)
+    if (folder) url.pathname += '/' + folder.split('/').map(encodeURIComponent).join('/')
+    const data = await (await request(url.href, signal)).json()
+    if (!Array.isArray(data)) throw Error('ファイルではなくフォルダを指定してください')
+    if (data.length >= 1000) throw Error('項目が多いため、より小さなフォルダを選んでください')
+    return data
+  }
+  async function blob(entry: Entry) {
+    if (!/^[a-f0-9]{40,64}$/i.test(entry.sha)) throw Error('GitHub の応答が不正です')
+    const response = await request(root + '/git/blobs/' + entry.sha, signal, true)
+    return response.blob()
+  }
+  const top = await list()
+  let config: Workspace | undefined
+  if (top.some(e => e.type === 'dir' && e.name === '.grovescope')) {
+    const manifest = (await list('.grovescope')).find(e => e.type === 'file' && e.name === 'workspace.json')
+    if (manifest) {
+      if (manifest.size > 65536) throw Error(configPath + ' が大きすぎます')
+      config = workspace(await (await blob(manifest)).text())
+    }
+  }
+  const entries: Entry[] = []
+  for (const folder of config?.folders ?? ['']) {
+    for (const e of folder ? await list(folder) : top) {
+      if (e.type === 'file' && safePart(e.name) &&
+          (/\.canvas$/i.test(e.name) || (config && /\.md$/i.test(e.name))))
+        entries.push({ ...e, name: folder ? folder + '/' + e.name : e.name })
+    }
+  }
   if (!entries.length) throw Error('直下に .canvas がありません')
   if (entries.length > 40 || entries.reduce((sum, e) => sum + e.size, 0) > 20 * 1024 * 1024)
     throw Error('一度に読み込めるのは40ファイル、合計20 MiBまでです')
-  // Fetch the exact blobs listed, even if the branch advances during import.
-  const files = []
-  for (const entry of entries) {
-    if (!/^[a-f0-9]{40,64}$/i.test(entry.sha)) throw Error('GitHub の応答が不正です')
-    const response = await request(root + '/git/blobs/' + entry.sha, signal, true)
-    files.push(new File([await response.blob()], entry.name))
-  }
-  return files
+  const files = new Map<string, File>()
+  for (const entry of entries)
+    files.set(entry.name, new File([await blob(entry)], entry.name.split('/').pop()!))
+  return { files, config }
+}
+
+export async function githubFiles(input: string, signal: AbortSignal) {
+  return [...(await githubWorkspace(input, signal)).files.values()]
 }
