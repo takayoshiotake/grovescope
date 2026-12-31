@@ -101,6 +101,14 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const [limit, more] = useState(80)
   const [anchor, center] = useState<string>()
   const nav = useRef<HTMLElement>(null)
+  const focusRow = useRef<string | null>(null)
+  useEffect(() => {
+    const id = focusRow.current
+    if (id === null) return
+    focusRow.current = null
+    Array.from(nav.current?.querySelectorAll<HTMLButtonElement>('[data-row-id]') ?? [])
+      .find(button => button.dataset.rowId === id)?.focus()
+  })
   const pendingFocus = useRef(false)
   useEffect(() => {
     if (!pendingFocus.current) return
@@ -231,6 +239,34 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   })
   const index = tree && anchor ? rows.findIndex(({n}) => n.id === anchor) : -1
   const offset = Math.max(0, index - 20)
+  function moveFocus(key:string, index:number) {
+    const {n,depth} = rows[index]
+    const branch = !!model.children.get(n.id)?.length
+    if (key === 'ArrowRight' && branch && collapsed.has(n.id)) {
+      fold(hidden.filter(id => id !== n.id))
+      return
+    }
+    if (key === 'ArrowLeft' && branch && !collapsed.has(n.id)) {
+      fold([...hidden,n.id])
+      return
+    }
+    let destination = index
+    if (key === 'ArrowDown') destination++
+    if (key === 'ArrowUp') destination--
+    if (key === 'ArrowRight' && rows[index+1]?.depth > depth) destination++
+    if (key === 'ArrowLeft') {
+      const parent = model.parent.get(n.id)
+      if (parent !== undefined) destination = rows.findIndex(row => row.n.id === parent)
+    }
+    const target = rows[destination]?.n
+    if (!target || target === n) return
+    if (destination < offset || destination >= offset+limit) {
+      focusRow.current = target.id
+      center(target.id)
+    } else {
+      nav.current?.querySelectorAll<HTMLButtonElement>('[data-row-id]')[destination-offset]?.focus()
+    }
+  }
   function revealCurrent(n: Card) {
     const parents = new Set<string>()
     let parent = model.parent.get(n.id)
@@ -296,13 +332,18 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
           mode === '点検' ? '該当する指摘はありません' :
           mode === '着手可能' ? '前提を満たした未着手の作業はありません' : '該当する項目はありません'}</small>
         {offset > 0 && <button onClick={() => center(rows[Math.max(0,offset-60)].n.id)}>前の項目</button>}
-        {rows.slice(offset,offset+limit).map(({n,depth}) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
+        {rows.slice(offset,offset+limit).map(({n,depth},i) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
           {tree && !!model.children.get(n.id)?.length &&
             <button aria-label={title(n)+' の子'} aria-expanded={!collapsed.has(n.id)}
               onClick={() => fold(collapsed.has(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
               {collapsed.has(n.id) ? '▸' : '▾'}
             </button>}
-          <button aria-current={current === n} onClick={() => go(n.id)}>
+          <button data-row-id={n.id} onKeyDown={event => {
+            if (!tree || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+              !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return
+            event.preventDefault()
+            moveFocus(event.key,offset+i)
+          }} aria-current={current === n} onClick={() => go(n.id)}>
             {mode === '点検' && <small>{issues.get(n.id)?.join('・')}</small>}{title(n)}
             {(labels.get(title(n)) ?? 0) > 1 && <small>{n.id}</small>}
           </button>
