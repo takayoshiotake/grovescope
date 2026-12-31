@@ -9,7 +9,7 @@ const paths: Record<string, string> = {
   'docs/map.canvas': JSON.stringify({ nodes: [
     { type: 'file', id: 'read', file: 'intro.md', x: 0, y: 0, width: 240, height: 130 },
   ], edges: [] }),
-  'docs/intro.md': '# Introduction\n\n[Plan](plan.md)',
+  'docs/intro.md': '# Introduction\n\n' + 'Paragraph\n\n'.repeat(60) + '[Plan](plan.md)',
   'docs/plan.md': '# Project plan',
   'brain/map.canvas': JSON.stringify({ nodes:[
     { id:'origin', type:'text', text:'Reason', x:0, y:0, width:240, height:130,
@@ -25,7 +25,12 @@ async function check(page: Page) {
   await file.click()
   const viewer = page.getByRole('dialog', { name: 'docs/intro.md' })
   await expect(viewer.getByRole('heading')).toHaveText('Introduction')
-  await viewer.getByRole('button', {name:'Plan'}).click()
+  const jump = viewer.getByRole('button', {name:'Plan'})
+  await jump.focus()
+  const top = () => viewer.getByRole('article').evaluate(el => el.scrollTop)
+  const previous = await top()
+  expect(previous).toBeGreaterThan(0)
+  await jump.press('Enter')
   const plan = page.getByRole('dialog', { name: 'docs/plan.md' })
   await expect(plan.getByRole('heading')).toHaveText('Project plan')
     .catch(async error => {
@@ -35,6 +40,8 @@ async function check(page: Page) {
   await expect(plan.getByRole('heading', { name: 'Project plan' })).toBeVisible()
   await page.getByRole('button', { name: '戻る', exact:true }).click()
   await expect(viewer.getByRole('heading')).toHaveText('Introduction')
+  await expect(jump).toBeFocused()
+  await expect.poll(top).toEqual(previous)
   await page.keyboard.press('Escape')
   await page.getByTitle('ワークスペース', {exact:true}).click()
   await expect(page.getByLabel('編集するファイル').locator('option')).toHaveText(['docs/map.canvas','brain/map.canvas'])

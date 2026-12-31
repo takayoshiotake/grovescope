@@ -1568,6 +1568,7 @@ function App() {
           </main>
         </Styles.Provider>
         {reading.length > 0 && <MarkdownReader
+          depth={reading.length}
           path={reading[reading.length - 1]}
           back={reading.length > 1 ? () => setReading(stack => stack.slice(0, -1)) : undefined}
           close={() => setReading([])}

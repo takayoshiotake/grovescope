@@ -333,6 +333,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "reading-evidence",
+      "type": "text",
+      "x": -1100,
+      "y": 1320,
+      "width": 356,
+      "height": 320,
+      "text": "## 判断の根拠をどこまで読めたか\n\n2026-12-31 · 近いカードが互いを参照するとは限らない。同じ ID が別の図にもある。ファイルと ID を組にして前後の線をたどり、原本で理由を確かめる。未読込と参照先の欠落を区別する。\n\n[設問と反例](https://github.com/takayoshiotake/grovescope/blob/main/docs/testing.md#canvas-reading)",
+      "grovescope": {
+        "tags": [
+          "principle",
+          "検証"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-testing"
+          }
+        ]
+      }
     }
   ],
   "edges": [
@@ -571,6 +592,18 @@
       "fromSide": "bottom",
       "toSide": "top",
       "label": "文書の探し方",
+      "toEnd": "arrow",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "layout-evidence",
+      "fromNode": "layout-reading-order",
+      "toNode": "reading-evidence",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "配置と明示参照を区別",
       "toEnd": "arrow",
       "grovescope": {
         "type": "references"
