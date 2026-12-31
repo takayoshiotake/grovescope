@@ -1581,11 +1581,12 @@ function App() {
                 {view === '文書' ? (
                   <Explorer doc={doc} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
+                    query={query} filter={filter} restoreSearch={(q,f) => { setQuery(q); setFilter(f) }}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
                     reveal={id => { setFilter(blank); setQuery(''); select([id]) }}
                     jump={(id, i) => {
                       if (i !== undefined && i !== active) { switchTo(i); setView('文書') }
-                      else if (!resultIds.has(id)) clearFilters()
+                      else if (!resultIds.has(id)) { setFilter(blank); setQuery('') }
                       select(id ? [id] : [])
                     }}>
                     {id => <Views doc={doc} model={model} view={view} documentId={id}

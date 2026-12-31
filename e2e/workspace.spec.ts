@@ -53,10 +53,12 @@ async function check(page: Page) {
   await expect(page.locator('.react-flow__node.selected[data-id="origin"]')).toBeVisible()
   await page.getByLabel('ビュー',{exact:true}).selectOption('文書')
   const details = page.getByLabel('ノード詳細')
+  await page.getByRole('searchbox').fill('Reason')
   await details.getByText(/docs\/map.canvas · intro/).click()
   await expect(details).toContainText('docs/map.canvas · read')
   await page.locator('.explorer').getByText('戻る',{exact:true}).click()
   await expect(details).toContainText('brain/map.canvas · origin')
+  await expect(page.getByRole('searchbox')).toHaveValue('Reason')
   await page.locator('.explorer').getByText('進む',{exact:true}).click()
   await expect(details).toContainText('docs/map.canvas · read')
 }

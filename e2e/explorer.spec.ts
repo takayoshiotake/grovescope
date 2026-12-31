@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 
@@ -242,3 +243,23 @@ for (const width of [320,390,1280,1363]) {
     await expect(page.locator('.react-flow__node.selected')).toHaveAttribute('data-id','item-1')
   })
 }
+
+test('preview a decision and return to the original search', async ({page}) => {
+  await open(page,JSON.parse(readFileSync('brain/brain.canvas','utf8')))
+  const search = page.getByRole('searchbox')
+  await search.fill('判断と結果を分ける')
+  const nav = page.getByLabel('探索',{exact:true})
+  await page.getByLabel('探し方').selectOption('参照')
+  await expect(nav).toContainText('Canvas 未読込')
+  await nav.getByRole('button',{name:'接続先と接続元の抜粋'}).click()
+  const example = nav.getByRole('button',{name:/適用例 · .*CSV 変換の撤去/})
+  await expect(example).toContainText('移行を想定した')
+  await example.click()
+  await expect(search).toHaveValue('')
+  const bar = page.locator('.reading-tools')
+  await bar.getByText('戻る',{exact:true}).click()
+  await expect(search).toHaveValue('判断と結果を分ける')
+  await expect(example).toBeVisible()
+  await bar.getByText('進む',{exact:true}).click()
+  await expect(search).toHaveValue('')
+})

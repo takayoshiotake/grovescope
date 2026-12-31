@@ -1,7 +1,8 @@
 import { useContext, useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { Files, assetKey } from './Assets'
 import type { Card, Document } from './canvas/document'
-import { kind, relations, title, type Model } from './work'
+import { matches, blank, type Filter } from './filter'
+import { analyze, kind, relations, title, type Model } from './work'
 import { resolveLink } from './workspace'
 import { decodeBackup, prefix } from './storage'
 
@@ -75,9 +76,10 @@ function folders(paths: string[], render: (path: string) => ReactNode, base = ''
   </details>)}{leaves}</>
 }
 
-export function Explorer({ doc, model, layers, active, name, card, results, filtering,
+export function Explorer({ doc, model, layers, active, name, card, results, filtering, query, filter, restoreSearch,
   bookmarks, bookmark, jump, reveal, children }: {
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
+  query: string; filter: Filter; restoreSearch: (q:string, f:Filter) => void
   results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
   reveal: (id:string) => void; jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
 }) {
@@ -109,7 +111,10 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
-  type Place = { id: string; file: string; top: number; continuous: boolean }
+  type Place = { id: string; file: string; top: number; continuous: boolean
+    query: string; filter: Filter; mode: string; tag: string; category: string
+    limit: number; anchor?: string; hidden: string[]; navTop: number }
+  const [preview, setPreview] = useState(false)
   const [back, setBack] = useState<Place[]>([])
   const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
@@ -118,6 +123,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     const place = restore.current
     if (reading.current) reading.current.scrollTop =
       place && place.file === name && place.id === current?.id ? place.top : 0
+    if (place && nav.current) nav.current.scrollTop = place.navTop
     restore.current = null
   }, [current?.id, all, name])
   const tagCounts = new Map<string,number>()
@@ -132,8 +138,13 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   function links(refs: Ref[] = []) {
     return refs.length ? refs.map(({label,id,layer,missing},i) => {
       const target = layer === undefined ? model.byId.get(id) : ids[layer]?.get(id)
-      return missing || !target ? <small key={i}>未解決 · {label} / {id}</small> :
-        <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}</button>
+      return missing || !target ? <small key={i}>未解決 · {label} / {id}
+        （{missing && layer === undefined ? 'Canvas 未読込' : '対象 ID なし'}）</small> :
+        <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}
+          {preview && <small style={{display:'block',overflowWrap:'anywhere'}}>
+            {id} · {(target.grovescope?.body || (target.type === 'text' ? target.text : target.type === 'file' ? target.file : target.type === 'link' ? target.url : title(target))).slice(0,200)}
+          </small>}
+        </button>
     }) : <small>なし</small>
   }
   function visit(id: string, layer?: number) {
@@ -147,7 +158,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     jump(id,layer)
   }
   function append(stack: Place[]) {
-    return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all}] : stack
+    return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all,
+      query, filter, mode, tag, category, limit, anchor, hidden, navTop:nav.current?.scrollTop ?? 0}] : stack
   }
   function go(id: string, layer?: number) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
@@ -166,6 +178,16 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       else setBack(append(back))
       restore.current = spot
       visit(spot.id,layer)
+      const targetModel = layer === active ? model : analyze(layers[layer].doc)
+      const target = targetModel.byId.get(spot.id)!
+      if (matches(target,spot.query,spot.filter,targetModel)) restoreSearch(spot.query,spot.filter)
+      else restoreSearch('',blank)
+      setMode(spot.mode)
+      tagBy(spot.tag)
+      classify(spot.category)
+      more(spot.limit)
+      center(spot.anchor)
+      fold(spot.hidden)
       readAll(spot.continuous)
       break
     }
@@ -221,6 +243,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     at = model.parent.get(at)
   }
   const refs = current && <>
+    {!!(incoming.get(current.id)?.length || outgoing.get(current.id)?.length) &&
+      <button aria-pressed={preview} onClick={() => setPreview(!preview)}>接続先と接続元の抜粋</button>}
     <h4>参照先・接続先</h4>{links(outgoing.get(current.id))}
     <h4>参照元・接続元</h4>{links(incoming.get(current.id))}
   </>
