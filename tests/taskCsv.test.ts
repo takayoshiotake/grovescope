@@ -36,3 +36,27 @@ test('milestones keep a single date', () => {
   task.end = task.start
   assert.throws(() => previewTasks(doc,taskCsv(doc).replace('2026-01-01','2025-12-31')), /節目/)
 })
+
+test('three-way import preserves local edits and skips the whole conflicting task', () => {
+  const current = read(JSON.stringify(base))
+  current.nodes![0].grovescope!.task!.assignee = 'local'
+  const unchanged = previewTasks(current,csv)
+  assert.deepEqual(unchanged.next,current)
+  const incoming = csv.replace("'=1+1",'incoming').replace('2026-01-01','2026-01-02')
+    .replace('next','next edited')
+  const preview = previewTasks(current,incoming)
+  assert.equal(preview.conflicts.length,1)
+  assert.equal(preview.changes.length,1)
+  assert.deepEqual(preview.next.nodes?.[0],current.nodes?.[0])
+  assert.match(preview.next.nodes![1].grovescope!.task!.assignee!,/next edited/)
+  const disjoint = previewTasks(current,csv.replace('2026-01-01','2026-01-02'))
+  assert.equal(disjoint.next.nodes![0].grovescope!.task!.assignee,'local')
+  assert.equal(disjoint.next.nodes![0].grovescope!.task!.start,'2026-01-02')
+  assert.throws(() => previewTasks(current,csv.replace('[""=1+1""','bad')),/元の値|引用符/)
+})
+
+test('old six-column files are explicitly marked', () => {
+  const doc = read(JSON.stringify({nodes:[base.nodes![0]]}))
+  const input = 'id,title,depends_on,assignee,start,end\nA,Task A,[],owner,2026-01-01,'
+  assert.equal(previewTasks(doc,input).legacy,true)
+})

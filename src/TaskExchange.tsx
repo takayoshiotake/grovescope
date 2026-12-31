@@ -7,11 +7,13 @@ export function TaskExchange({ doc, name, apply }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const version = useRef(0)
+  const [confirmed, confirmLegacy] = useState(false)
   const [mounted, mount] = useState(false)
   const [error, report] = useState('')
   const [preview, show] = useState<(ReturnType<typeof previewTasks> & {base: Document})>()
   function reset() {
     version.current++
+    confirmLegacy(false)
     report('')
     show(undefined)
   }
@@ -43,7 +45,7 @@ export function TaskExchange({ doc, name, apply }: {
       <h3>作業 CSV · {count} 件</h3>
       <p>{name} の全作業が対象です。CSV は表計算ソフトですべての列を文字列として開いてください。</p>
       <button disabled={!count} onClick={download}>CSV を保存</button>
-      <p>担当（assignee）、開始日（start）、終了日（end）のみ変更できます。日付は YYYY-MM-DD、空欄は削除です。</p>
+      <p>担当（assignee）、開始日（start）、終了日（end）のみ変更できます。日付は YYYY-MM-DD、空欄は削除です。original は競合確認用の元の値です。変更しないでください。</p>
       {mounted && <label>変更した CSV を選択
         <input type="file" disabled={!count} accept=".csv,text/csv" onChange={e => {
           void inspect(e.target.files?.[0])
@@ -52,6 +54,15 @@ export function TaskExchange({ doc, name, apply }: {
       </label>}
       {error && <p role="alert">{error}</p>}
       {preview && (preview.base !== doc ? <p role="alert">作業が更新されました。再度 CSV を選択してください。</p> : <>
+        {preview.legacy && <label>
+          <input type="checkbox" checked={confirmed} onChange={e => confirmLegacy(e.target.checked)} />
+          旧 CSV は別編集を検出できません。上書きする差分を確認しました
+        </label>}
+        {preview.conflicts.length > 0 && <details open>
+          <summary>競合 {preview.conflicts.length} 項目 · 該当作業は反映対象外</summary>
+          {preview.conflicts.map(({id,name,field,current,incoming},i) =>
+            <p key={i} style={{overflowWrap:'anywhere'}}>{name}（{id}） · {field}　現在 {current || '空欄'} / CSV {incoming || '空欄'}</p>)}
+        </details>}
         <p role="status">変更 {preview.changes.length} 件</p>
         <div style={{maxHeight:'32vh',overflow:'auto'}}>
           {preview.changes.map(({id,name,field,before,after},i) =>
@@ -59,7 +70,7 @@ export function TaskExchange({ doc, name, apply }: {
               {name}（{id}） · {field}　{before || '空欄'} → {after || '削除'}
             </p>)}
         </div>
-        <button className="save" disabled={!preview.changes.length} onClick={() => {
+        <button className="save" disabled={!preview.changes.length || (preview.legacy && !confirmed)} onClick={() => {
           apply(preview.next)
           dialog.current?.close()
         }}>変更を反映</button>
