@@ -1,3 +1,4 @@
+import { selectView } from './selectView'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { readFileSync } from 'node:fs'
@@ -29,7 +30,7 @@ test('release history opens as 32 trees and a feature inventory', async ({ page 
         .getByText('v' + v)
         .first(),
     ).toBeVisible()
-  await view.selectOption('一覧')
+  await selectView(page,'一覧')
   await expect(page.getByText('impact コマンド').filter({ visible: true }).first()).toBeVisible()
 })
 

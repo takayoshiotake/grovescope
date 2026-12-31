@@ -1,3 +1,4 @@
+import { selectView } from './selectView'
 import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
@@ -51,10 +52,10 @@ test('bookmarks restore the view and only include search on request', async ({ p
   const view = page.getByLabel('ビュー', { exact: true })
   const query = page.getByRole('searchbox', { name: '検索' })
   const open = page.getByTitle('ブックマークを管理')
-  await expect(view.locator('optgroup[label="表"] option')).toHaveText(['アウトライン', 'WBS', '一覧'])
+  await expect(view.locator(':scope > option')).toHaveText(['グラフ','エクスプローラー','テーブル','カンバン','ガント'])
   for (const save of [true, false]) {
     const name = save ? '検索あり' : '検索なし'
-    await view.selectOption('WBS')
+    await selectView(page,'WBS')
     await query.fill('変更履歴')
     await open.click()
     await page.getByLabel('ブックマーク名').fill(name)
@@ -66,7 +67,8 @@ test('bookmarks restore the view and only include search on request', async ({ p
     await view.selectOption('文書')
     await open.click()
     await page.getByRole('button', { name, exact: true }).click()
-    await expect(view).toHaveValue('WBS')
+    await expect(view).toHaveValue('テーブル')
+    await expect(page.getByLabel('表の形式')).toHaveValue('WBS')
     await expect(query).toHaveValue(save ? '変更履歴' : '')
   }
   const download = page.waitForEvent('download')
@@ -81,7 +83,8 @@ test('bookmarks restore the view and only include search on request', async ({ p
   })
   await open.click()
   await page.getByRole('button', { name: '検索あり', exact: true }).click()
-  await expect(view).toHaveValue('WBS')
+  await expect(view).toHaveValue('テーブル')
+    await expect(page.getByLabel('表の形式')).toHaveValue('WBS')
   await expect(query).toHaveValue('変更履歴')
 })
 

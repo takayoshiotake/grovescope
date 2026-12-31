@@ -1510,3 +1510,20 @@ dialog.md-reader {
   padding: 0 1em;
 }
 .md-reader pre { overflow: auto; }
+
+.explorer { display:flex; gap:16px; height:100%; overflow-wrap:anywhere }
+.explorer > * { min-width:0; overflow:auto; flex:1 }
+.explorer > section { flex:0 0 23%; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--surface) }
+.explorer section > div { display:flex; align-items:start }
+.explorer section button { display:block; text-align:left; white-space:normal; overflow-wrap:anywhere; min-width:0; height:auto; max-width:100%; justify-content:start }
+.explorer section button:last-child, .explorer select { width:100% }
+.explorer select { margin-bottom:8px }
+.explorer [aria-current=true], .explorer [aria-pressed=true] { box-shadow:inset 3px 0 var(--brand); color:var(--brand); font-weight:700 }
+.explorer h4 { margin:16px 0 5px }
+.explorer summary { cursor:pointer; padding:6px 0 }
+.explorer details { padding-inline-start:8px }
+.explorer img { max-width:100% }
+@media(max-width:850px) {
+  .explorer { display:block; height:auto }
+  .explorer > section:first-child { max-height:30vh; margin-bottom:10px }
+}
