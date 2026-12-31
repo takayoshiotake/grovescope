@@ -368,10 +368,10 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         {at !== undefined && '… / '}
         {path.map(n => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}
       </div>}
+      <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
       {!all && !filtering && current && (direct.length > 0 || shortcuts.length > 0) &&
         <Contents key={JSON.stringify([name,current.id])} nodes={direct} tiles={tiles}
           change={setTiles} go={go} shortcuts={shortcuts.length ? links(shortcuts) : null} />}
-      <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
     </div>
     {info && current && <section ref={details} tabIndex={-1} aria-label="ノード詳細">
       <button className="back-to-body" onClick={() => detailToggle.current?.focus()}>本文に戻る</button>
