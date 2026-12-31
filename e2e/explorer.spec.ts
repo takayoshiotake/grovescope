@@ -212,7 +212,7 @@ for (const width of [320,390,1280,1363]) {
     console.log('ui audit',JSON.stringify(metrics))
     expect(metrics.overflow).toBeLessThanOrEqual(1)
     expect(metrics.minHeight).toBeGreaterThanOrEqual(width < 850 ? 44 : 36)
-    expect(metrics.headingTop).toBeLessThan(800)
+    expect(metrics.headingTop).toBeLessThan(width < 850 ? 425 : 280)
     await nav.getByText('すべて折りたたむ').click()
     await expect(nav.getByText('item-1')).toHaveCount(0)
     await nav.getByText('すべて展開').click()

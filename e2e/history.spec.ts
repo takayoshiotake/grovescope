@@ -124,6 +124,7 @@ test('record a failure and retry on the graph, then reopen both attempts from Ca
   await p.getByTitle('保存',{exact:true}).click()
   const saved = await download
   expect(saved.suggestedFilename()).toMatch(/\.canvas$/)
+  await expect(p.locator('footer')).toContainText('ダウンロードを開始しました')
   await p.reload()
   await p.locator('input[type=file]').setInputFiles({
     name:'retry.canvas',mimeType:'application/json',buffer:readFileSync(await saved.path())

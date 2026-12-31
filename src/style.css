@@ -1524,7 +1524,7 @@ dialog.md-reader {
 .explorer img { max-width:100% }
 @media(max-width:850px) {
   .explorer { display:block; height:auto }
-  .explorer > section:first-child { max-height:30vh; margin-bottom:10px }
+  .explorer > section:first-child { max-height:clamp(100px,17dvh,160px); margin-bottom:6px }
 }
 
 .explorer > div { scroll-padding-top:108px }
@@ -1562,7 +1562,27 @@ dialog.md-reader {
   .explorer .reading-tools { position:static }
   .explorer :is(button,select,summary) { min-height:44px }
   .explorer .reading-tools button { flex:1 0 auto; padding:5px 7px }
+  .explorer .reading-tools button:disabled { display:none }
   .explorer .doc-head h3 { flex-basis:100% }
   .explorer .doc-head button { flex:1 }
   .tools > select[aria-label="ビュー"] { max-width:100%; width:11em }
+}
+
+.canvas > .welcome {
+  top:calc(50% + 24px); max-height:calc(100% - 108px); overflow:auto;
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:16px; padding:18px 12px;
+}
+.canvas > .welcome p { margin-bottom:10px }
+.welcome .sample-options { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
+.welcome .sample-options small { display:block; margin-bottom:4px }
+.canvas > .welcome .sample-options button { font-size:12px; padding-inline:6px; margin:2px }
+.save-receipt { color:var(--brand); font-weight:600 }
+.save-receipt:empty { position:absolute; width:1px; height:1px; overflow:hidden }
+@media(max-width:600px) {
+  .canvas > .welcome { padding:12px 8px }
+  .canvas > .welcome > svg { display:none }
+  .canvas > .welcome button { min-height:44px }
+  .welcome .sample-options { margin-top:8px; padding-top:8px }
+  footer { padding-inline:6px; font-size:11px; gap:4px }
 }

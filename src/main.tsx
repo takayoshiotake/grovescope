@@ -120,6 +120,13 @@ function App() {
   const [assets, setAssets] = useState<Assets>(new Map())
   const [auto, setAuto] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [receipt, setReceipt] = useState<{doc: Document; name:string; message:string}>()
+  useEffect(() => {
+    if (!receipt) return
+    if (receipt.doc !== doc || receipt.name !== name) { setReceipt(undefined); return }
+    const timer = setTimeout(() => setReceipt(undefined), 4000)
+    return () => clearTimeout(timer)
+  }, [receipt,doc,name])
   const lock = useRef(false)
   const [reading, setReading] = useState<string[]>([])
   const base = prefix(layers[active]?.name ?? '')
@@ -459,6 +466,7 @@ function App() {
         setSaving(true)
         try {
           await overwrite(disk, name.slice(base.length), source)
+          setReceipt({doc,name,message:'上書き保存しました'})
           setSaved(doc)
           setError('')
         } finally {
@@ -474,9 +482,11 @@ function App() {
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       setError('')
+      setReceipt({doc,name,message:'ダウンロードを開始しました'})
       if (!disk) setSaved(doc)
     } catch (err) {
       setAuto(false)
+      setReceipt(undefined)
       setError('保存できません。' + String(err))
     }
   }
@@ -1319,7 +1329,7 @@ function App() {
                   </div>
                 </div>
               )}
-              <nav>
+              <nav aria-label="ノードの作成">
                 {area && (
                   <button
                     onClick={() => {
@@ -1347,13 +1357,15 @@ function App() {
                 </button>
               </nav>
               {!cards.length && !refs.nodes.length && (
-                <section>
-                  <Trees size={42} />
+                <section className="welcome">
+                  <Trees size={32} />
                   <h1>最初のメモを置く</h1>
-                  <p>余白をダブルクリックして自由に書き始められます。</p>
+                  <p>テキストを追加するか、余白をダブルクリックして書き始めます。</p>
                   <button className="save" onClick={() => add('text')}>
                     テキストを追加
                   </button>
+                  <div className="sample-options" role="group" aria-label="サンプル">
+                  <small>サンプルで試す</small>
                   <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
                     開発マップを開く
                   </button>
@@ -1371,6 +1383,7 @@ function App() {
                   >
                     ガントを試す
                   </button>
+                  </div>
                 </section>
               )}
               {(selection.length > 0 || line) && (
@@ -1636,7 +1649,8 @@ function App() {
         )}
         <footer>
           {cards.length} ノード　{edges.length} 接続線
-          <span>
+          <div aria-live="polite" className="save-receipt">{receipt?.message}</div>
+          <span hidden={!!receipt}>
             {graph
               ? wbg
                 ? 'WBG · 作業を選択して詳細と前提を確認'
