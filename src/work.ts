@@ -108,18 +108,23 @@ export function analyze(doc: Document) {
     string,
     { estimate: number; actual: number; progress: number; weight: number; complete: boolean }
   >()
-  function walk(
-    n: Card,
-    no: string,
-    depth: number,
-    root: string,
-  ): { estimate: number; actual: number; progress: number; weight: number; complete: boolean } {
-    rows.push({ n, no, depth, root })
+  // Preorder preserves display order. Reverse preorder computes children
+  // before their parents without a recursive call for every nesting level.
+  const pending = nodes.filter(n => !parent.has(n.id))
+    .map((n,i) => ({ n, no:String(i+1), depth:0, root:n.id })).reverse()
+  while (pending.length) {
+    const row = pending.pop()!
+    rows.push(row)
+    const kids = children.get(row.n.id)!
+    for (let i = kids.length - 1; i >= 0; i--) {
+      pending.push({n:kids[i], no:row.no+'.'+(i+1), depth:row.depth+1, root:row.root})
+    }
+  }
+  for (let i = rows.length-1; i >= 0; i--) {
+    const n = rows[i].n
     const t = n.grovescope?.task,
       estimate = t?.estimatedHours ?? 0
-    const parts = children
-      .get(n.id)!
-      .map((child, i) => walk(child, no + '.' + (i + 1), depth + 1, root))
+    const parts = children.get(n.id)!.map(child => totals.get(child.id)!)
     const sum = (key: 'estimate' | 'actual' | 'weight'): number =>
       parts.reduce((a, x) => a + x[key], 0)
     const weight = parts.length ? sum('weight') : t ? estimate || 1 : 0
@@ -136,9 +141,7 @@ export function analyze(doc: Document) {
       complete: active.length ? active.every((x) => x.complete) : t?.status === 'completed',
     }
     totals.set(n.id, result)
-    return result
   }
-  nodes.filter((n) => !parent.has(n.id)).forEach((n, i) => walk(n, String(i + 1), 0, n.id))
   const waiting = (n: Card) =>
     deps.get(n.id)!.filter((p) => !totals.get(p.id)!.complete || cycles.has(p.id))
   const ready = (n: Card) =>

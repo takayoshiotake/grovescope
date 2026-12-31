@@ -95,7 +95,11 @@ export function Gantt({ doc, model, ids, filtering, modify, open }: Props) {
   const start = Math.max(day('0001-01-01'), Math.min(first, day('9999-12-31') - count + 1))
   const unit = width / count
   const x = (d: number) => (d - start) * unit
+  const working = new Set(doc.grovescope?.workingDates ?? [])
   const cells = calendar(start, count, scale, width)
+  for (const [i,cell] of cells.entries()) {
+    if (cell.weekend && working.has(iso(start+i))) cell.weekend = false
+  }
   const clip = (r: Span) => ({ x: x(r.start), width: Math.max(3, (r.end - r.start + 1) * unit) })
   const visible = (r?: Span) => r && r.start < start + count && r.end >= start
   const index = new Map(rows.map(({ n }, i) => [n.id, i]))
@@ -310,7 +314,10 @@ export function Gantt({ doc, model, ids, filtering, modify, open }: Props) {
         )}
         <Holidays
           days={[...daysOff]}
-          save={(holidays) => modify({ ...doc, grovescope: { ...doc.grovescope, holidays } })}
+          exceptions={[...working]}
+          save={(holidays, workingDates) => modify({ ...doc, grovescope: {
+            ...doc.grovescope, holidays, workingDates:workingDates.length ? workingDates : undefined
+          } })}
         />
         <button aria-pressed={wide} onClick={() => expand(!wide)}>
           {wide ? '通常表示' : '拡大表示'}
@@ -463,7 +470,7 @@ export function Gantt({ doc, model, ids, filtering, modify, open }: Props) {
                   <path d={'M ' + c.x + ' 0 v ' + height} stroke="#879e99" opacity=".2" />
                 </g>
               ))}
-              {[...daysOff].map(
+              {[...daysOff].filter(d => !working.has(d)).map(
                 (date) =>
                   day(date) >= start &&
                   day(date) < start + count && (

@@ -109,3 +109,38 @@ test('GitHub project limits imports to configured folders and keeps the branch',
   await menu()
   await expect(page.getByText('example/project/tree/dev',{exact:true})).toHaveCount(0)
 })
+
+test('select public folders without login and keep URL fallback after throttling', async ({page}) => {
+  const paths: string[] = []
+  await page.route('https://api.github.com/**', async route => {
+    const url = new URL(route.request().url())
+    paths.push(url.pathname + url.search)
+    const headers = {'Access-Control-Allow-Origin':'*'}
+    if (url.pathname.includes('limited')) return route.fulfill({status:429,headers})
+    const json = url.pathname.startsWith('/users/') ? [{name:'project'}]
+      : url.pathname.endsWith('/branches') ? [{name:'fix/one'}]
+      : url.pathname.endsWith('/contents') ? [{name:'notes 1',type:'dir'},{name:'README',type:'file'}] : []
+    await route.fulfill({headers,json})
+  })
+  await page.goto(app)
+  await page.getByTitle('ワークスペース',{exact:true}).click()
+  await page.getByText('GitHubから開く',{exact:true}).click()
+  await page.getByText('所有者名から探す').click()
+  const owner = page.getByLabel('ユーザー名または組織名')
+  await owner.fill('example')
+  expect(paths).toHaveLength(0)
+  await owner.press('Enter')
+  await page.getByLabel('公開リポジトリ',{exact:true}).selectOption('project')
+  await page.getByLabel('ブランチ',{exact:true}).selectOption('fix/one')
+  await page.getByLabel('子フォルダ',{exact:true}).selectOption('notes 1')
+  await expect(page.getByText('子フォルダなし')).toBeVisible()
+  await page.getByText('この場所を指定').click()
+  const url = page.getByLabel('公開フォルダのURL')
+  await expect(url).toHaveValue('https://github.com/example/project/tree/fix%2Fone/notes%201')
+  expect(paths).toHaveLength(4)
+  expect(paths.at(-1)).toBe('/repos/example/project/contents/notes%201?ref=fix%2Fone')
+  await owner.fill('limited')
+  await page.getByText('公開一覧を取得').click()
+  await expect(page.getByText(/アクセス制限/)).toBeVisible()
+  await expect(url).toBeEditable()
+})

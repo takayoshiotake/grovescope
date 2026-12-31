@@ -48,6 +48,7 @@ const schema = z.looseObject({
   grovescope: z
     .looseObject({
       holidays: z.array(z.iso.date()).optional(),
+      workingDates: z.array(z.iso.date()).optional(),
       views: z
         .array(
           z.looseObject({

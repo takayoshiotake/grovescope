@@ -92,13 +92,17 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
-  type Place = { id: string; file: string }
+  type Place = { id: string; file: string; top: number; continuous: boolean }
   const [back, setBack] = useState<Place[]>([])
   const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
+  const restore = useRef<Place | null>(null)
   useEffect(() => {
-    if (reading.current) reading.current.scrollTop = 0
-  }, [current?.id, all])
+    const place = restore.current
+    if (reading.current) reading.current.scrollTop =
+      place && place.file === name && place.id === current?.id ? place.top : 0
+    restore.current = null
+  }, [current?.id, all, name])
   const tags = [...new Set(visible.flatMap(({n}) => n.grovescope?.tags ?? []))].sort()
   const selected = tags.includes(tag) ? tag : ''
   function links(refs: Ref[] = []) {
@@ -118,7 +122,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     jump(id,layer)
   }
   function append(stack: Place[]) {
-    return current ? [...stack.slice(-99), {id:current.id, file:name}] : stack
+    return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all}] : stack
   }
   function go(id: string, layer?: number) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
@@ -135,7 +139,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       if (layer < 0 || !(layer === active ? model.byId : ids[layer])?.has(spot.id)) continue
       if (previous) setForward(append(forward))
       else setBack(append(back))
+      restore.current = spot
       visit(spot.id,layer)
+      readAll(spot.continuous)
       break
     }
     if (previous) setBack(stack)

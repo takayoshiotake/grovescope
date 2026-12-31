@@ -167,3 +167,17 @@ test('handoff uses task dependencies and never includes blocked tasks as ready',
   await page.getByText('引き継ぎメモ').click()
   await expect(page.getByLabel('引き継ぎ内容')).toHaveValue(/main.canvas \/ ship[\s\S]*依存 \/ prepare/)
 })
+
+test('restore the reading position when returning to a long note', async ({page}) => {
+  await page.setViewportSize({width:1280,height:720})
+  await open(page,{nodes:['first','next'].map((id,i) => ({
+    id,type:'text',text:id+'\n\n'+(i ? '' : 'paragraph\n\n'.repeat(100)),x:i*300,y:0,width:240,height:150
+  })),edges:[]})
+  const pane = page.locator('.explorer > div').first()
+  await pane.evaluate(el => {el.scrollTop = 300})
+  await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
+  await page.getByLabel('探索',{exact:true}).getByText('next',{exact:true}).click()
+  await expect(pane.getByText('next',{exact:true})).toBeVisible()
+  await pane.getByText('戻る',{exact:true}).click()
+  await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
+})

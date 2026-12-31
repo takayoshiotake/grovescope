@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
-export function Holidays({ days, save }: { days: string[]; save: (days: string[]) => void }) {
+export function Holidays({ days, exceptions, save }: { days: string[]; exceptions: string[]; save: (days: string[], working: string[]) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [selected, set] = useState<string[]>([])
+  const [working, change] = useState<string[]>([])
   return (
     <>
       <button
         onClick={() => {
+          change(exceptions)
           set(days)
           dialog.current?.showModal()
         }}
@@ -15,7 +17,7 @@ export function Holidays({ days, save }: { days: string[]; save: (days: string[]
       <dialog ref={dialog} className="settings" aria-label="休日の設定">
         <b>追加の休日</b>
         <small>
-          日単位では土日を網掛けします。追加日はこの Canvas に保存し、予定期間には含めます。
+          土日と追加休日を休みとし、例外稼働日を優先します。予定の移動は暦日のままです。
         </small>
         <form
           className="row"
@@ -37,12 +39,26 @@ export function Holidays({ days, save }: { days: string[]; save: (days: string[]
             </button>
           </div>
         ))}
+        <b>例外稼働日</b>
+        <form className="row" onSubmit={e => {
+          e.preventDefault()
+          const date = String(new FormData(e.currentTarget).get('working'))
+          if (date && !working.includes(date)) change([...working,date].sort())
+          e.currentTarget.reset()
+        }}>
+          <input type="date" name="working" aria-label="追加する稼働日" required />
+          <button>稼働日に追加</button>
+        </form>
+        {working.map(date => <div className="row" key={date}>
+          {date}
+          <button aria-label={date + 'の稼働指定を解除'} onClick={() => change(working.filter(d => d !== date))}>解除</button>
+        </div>)}
         <div className="row">
           <button onClick={() => dialog.current?.close()}>キャンセル</button>
           <button
             className="save"
             onClick={() => {
-              save(selected)
+              save(selected, working)
               dialog.current?.close()
             }}
           >

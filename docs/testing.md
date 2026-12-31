@@ -74,3 +74,7 @@ npm run e2e
 ### 作業の一括更新
 
 [RFC 4180](https://datatracker.ietf.org/doc/rfc4180/) の引用符・改行と [OWASP CSV Injection](https://community.owasp.org/attacks/CSV_Injection) を参考にした。[単体](../tests/taskCsv.test.ts)で引用符・セル内改行・数式に似た値・節目・未知属性・欠損を、[ブラウザー](../e2e/taskCsv.spec.ts)で再選択時の古い差分破棄、反映、取消を確認する。表計算ソフトの再保存後まで安全性や同一性を保証しない。
+
+### 探索・集計・予定
+
+[GitHub REST API](https://docs.github.com/en/rest/repos/repos) の一覧取得はユーザー入力確定時だけ行う。[ブラウザー試験](../e2e/workspace.spec.ts)でブランチのスラッシュとフォルダの空白、429、URL 直接指定を確認する。[深い包含](../tests/deepTree.test.ts)は1,000段・10,000段の集計と順序を確認し、計算時間をログに出す。表示は別途測定する。[稼働日](../tests/workdays.test.ts)は両端、重複指定、うるう日、例外の優先順位を確認し、ガントの保存テストで他作業の日付が勝手に動かないことを確認する。
