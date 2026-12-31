@@ -51,6 +51,14 @@ async function check(page: Page) {
   await page.getByRole('button',{name:'brain/map.canvas / Reason'}).click()
   await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue('brain/map.canvas')
   await expect(page.locator('.react-flow__node.selected[data-id="origin"]')).toBeVisible()
+  await page.getByLabel('ビュー',{exact:true}).selectOption('文書')
+  const details = page.getByLabel('ノード詳細')
+  await details.getByText(/docs\/map.canvas · intro/).click()
+  await expect(details).toContainText('docs/map.canvas · read')
+  await page.locator('.explorer').getByText('戻る',{exact:true}).click()
+  await expect(details).toContainText('brain/map.canvas · origin')
+  await page.locator('.explorer').getByText('進む',{exact:true}).click()
+  await expect(details).toContainText('docs/map.canvas · read')
 }
 test('open a configured project from a folder', async ({ page }, info) => {
   const root = info.outputPath('project')
@@ -86,4 +94,18 @@ test('GitHub project limits imports to configured folders and keeps the branch',
   })
   await page.goto(app + '?github=' + encodeURIComponent('https://github.com/example/project/tree/dev'))
   await check(page)
+  async function menu() {
+    await page.getByTitle('ワークスペース',{exact:true}).click()
+    await page.getByText('GitHubから開く',{exact:true}).click()
+  }
+  await menu()
+  await page.getByText('お気に入りに追加').click()
+  await page.goto(app)
+  await menu()
+  await page.getByRole('button',{name:'example/project/tree/dev',exact:true}).click()
+  await expect(page.getByLabel('公開フォルダのURL')).toHaveValue('https://github.com/example/project/tree/dev')
+  await page.getByRole('button',{name:/tree\/dev を削除/}).click()
+  await page.reload()
+  await menu()
+  await expect(page.getByText('example/project/tree/dev',{exact:true})).toHaveCount(0)
 })

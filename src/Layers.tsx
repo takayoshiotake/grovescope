@@ -1,7 +1,7 @@
 import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
 import { configPath, order, prefix, resolveLink, workspace, type Workspace } from './workspace'
-import { githubWorkspace } from './github'
+import { githubFolder, githubWorkspace } from './github'
 import { useEffect, useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
 import { read, type Document } from './canvas/document'
@@ -143,6 +143,30 @@ export function Layers({
   const [error, report] = useState(''),
     [loading, setLoading] = useState(false)
   const [url, setUrl] = useState(() => new URLSearchParams(location.search).get('github') ?? '')
+  const storageKey = 'grovescope.publicFolders'
+  function cleanUrl(input: string) {
+    githubFolder(input)
+    const parsed = new URL(input)
+    return parsed.origin + parsed.pathname.replace(/\/+$/, '')
+  }
+  const [favorites, pin] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+      if (Array.isArray(saved)) return saved.filter(item => {
+        try { return typeof item === 'string' && item === cleanUrl(item) } catch { return false }
+      })
+    } catch { /* browser storage may be disabled */ }
+    return []
+  })
+  const [recent, remember] = useState<string[]>([])
+  const [keep, setKeep] = useState(false)
+  function saveFavorites(next: string[]) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next))
+      pin(next)
+      return true
+    } catch { report('お気に入りを保存できません。ブラウザの保存設定を確認してください。') }
+  }
   const [remote, setRemote] = useState(Boolean(url))
   const controller = useRef<AbortController | null>(null)
   async function openGithub() {
@@ -157,9 +181,15 @@ export function Layers({
       const result = await readLayers(remoteFiles.files, remoteFiles.config)
       task.signal.throwIfAborted()
       if (!load(result.layers, result.assets)) return
+      const path = cleanUrl(url)
+      remember(previous => [path,...previous.filter(x => x !== path)].slice(0,8))
       setRemote(false)
       if (result.errors.length) report('読み込み対象外：' + result.errors.join('、'))
-      else dialog.current?.close()
+      if (keep) {
+        setKeep(false)
+        if (!saveFavorites([path,...favorites.filter(x => x !== path)])) return
+      }
+      if (!result.errors.length) dialog.current?.close()
     } catch (err) {
       if (task.signal.reason === 'timeout') report('読み込みがタイムアウトしました')
       else if (!task.signal.aborted)
@@ -267,14 +297,33 @@ export function Layers({
               公開フォルダのURL
               <input type="url" required value={url} disabled={loading}
                 placeholder="https://github.com/owner/repo/tree/main/docs"
-                onChange={e => setUrl(e.target.value)} />
+                onChange={e => { setUrl(e.target.value); setKeep(false) }} />
             </label>
             <small>設定があれば指定先の Canvas と Markdown、なければ直下の Canvas を取得します。変更はダウンロードで保存します。</small>
+            <label><input type="checkbox" checked={keep} disabled={loading}
+              onChange={e => setKeep(e.target.checked)} />開いたらこのブラウザのお気に入りに保存</label>
             {loading && controller.current ? (
               <button type="button" onClick={() => controller.current?.abort()}>読み込みを中止</button>
             ) : (
               <button className="save" disabled={loading || !url.trim()}>フォルダを読み込む</button>
             )}
+            {['お気に入り','最近開いた場所（この画面を再読み込みするまで）'].map((label,i) => {
+              const items = i ? recent.filter(path => !favorites.includes(path)) : favorites
+              return items.length > 0 && <div key={label}>
+                <b>{label}</b>
+                {items.map(path => <div key={path}>
+                  <button type="button" disabled={loading} style={{whiteSpace:'normal',overflowWrap:'anywhere'}}
+                    onClick={() => { setUrl(path); setKeep(false) }}>{path.slice(19)}</button>
+                  {i === 1 && <button type="button" disabled={loading}
+                    onClick={() => saveFavorites([...favorites,path])}>お気に入りに追加</button>}
+                  <button type="button" aria-label={path + ' を削除'} disabled={loading} onClick={() => {
+                    if (!i) saveFavorites(favorites.filter(x => x !== path))
+                    remember(recent.filter(x => x !== path))
+                    if (url && url.split(/[?#]/)[0].replace(/\/+$/, '') === path) setUrl('')
+                  }}>削除</button>
+                </div>)}
+              </div>
+            })}
           </form>
         )}
         {disk && (
