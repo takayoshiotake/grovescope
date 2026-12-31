@@ -22,3 +22,29 @@ test('return from preview with original selection, undo and offline editing inta
     await expect(source).toHaveValue(text)
   }
 })
+
+test('Escape and cancel protect an uncommitted draft without prompting on unchanged text', async ({page}) => {
+  await page.goto(pathToFileURL('dist/index.html').href)
+  await page.locator('nav [title="テキスト"]').click()
+  const open = page.getByText('拡大編集',{exact:true}).last()
+  await open.click()
+  const dialog = page.locator('dialog[open]')
+  const source = dialog.locator('textarea')
+  const original = await source.inputValue()
+  const prompts:string[] = []
+  page.on('dialog', async d => {
+    prompts.push(d.message())
+    if (prompts.length === 2) await d.accept()
+    else await d.dismiss()
+  })
+  await source.fill('編集中の内容')
+  await source.press('Escape')
+  await expect(source).toHaveValue('編集中の内容')
+  await dialog.getByRole('button',{name:'キャンセル'}).click()
+  await expect(dialog).toHaveCount(0)
+  await open.click()
+  await expect(source).toHaveValue(original)
+  await source.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  expect(prompts).toEqual(Array(2).fill('反映していない変更を破棄しますか？'))
+})
