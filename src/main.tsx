@@ -1,3 +1,4 @@
+import { canLayerReferences, layerReferences } from './canvas/references'
 import { MarkdownReader } from './MarkdownReader'
 import { prefix } from './workspace'
 import { Commands } from './Commands'
@@ -288,6 +289,7 @@ function App() {
   }
 
   const [compact, setCompact] = useState(false)
+  const referenceLayout = useMemo(() => canLayerReferences(doc), [doc])
   const graph = view === 'グラフ'
   const [filter, setFilter] = useState(blank)
   const filtering = Object.values(filter).some(Boolean) || !!query.trim()
@@ -1046,6 +1048,20 @@ function App() {
                 >
                   整列
                 </button>
+                {referenceLayout && (
+                  <button onClick={() => {
+                    try {
+                      const next = layerReferences(doc)
+                      if (!confirm('図全体の位置と線の接続辺を変更します。参照を左から右に並べますか？')) return
+                      modify(next)
+                      requestAnimationFrame(() => void flow.fitView({ padding: 0.15 }))
+                    } catch (err) {
+                      setError(String(err))
+                    }
+                  }}>
+                    参照を左から右へ
+                  </button>
+                )}
               </Commands>
             )}
             {graph && card && !!model.children.get(card.id)?.length && (
