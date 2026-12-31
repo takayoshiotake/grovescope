@@ -700,7 +700,7 @@
       "fromSide": "right",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "満たせない点",
+      "label": "残課題",
       "grovescope": {
         "type": "references"
       }
@@ -712,7 +712,7 @@
       "fromSide": "left",
       "toSide": "right",
       "toEnd": "arrow",
-      "label": "引き受けた制約",
+      "label": "制約",
       "grovescope": {
         "type": "references"
       }

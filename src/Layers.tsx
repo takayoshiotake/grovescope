@@ -164,6 +164,7 @@ export function Layers({
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
       pin(next)
+      return true
     } catch { report('お気に入りを保存できません。ブラウザの保存設定を確認してください。') }
   }
   const [remote, setRemote] = useState(Boolean(url))
@@ -184,8 +185,11 @@ export function Layers({
       remember(previous => [path,...previous.filter(x => x !== path)].slice(0,8))
       setRemote(false)
       if (result.errors.length) report('読み込み対象外：' + result.errors.join('、'))
-      else dialog.current?.close()
-      if (keep) { saveFavorites([path,...favorites.filter(x => x !== path)]); setKeep(false) }
+      if (keep) {
+        setKeep(false)
+        if (!saveFavorites([path,...favorites.filter(x => x !== path)])) return
+      }
+      if (!result.errors.length) dialog.current?.close()
     } catch (err) {
       if (task.signal.reason === 'timeout') report('読み込みがタイムアウトしました')
       else if (!task.signal.aborted)
@@ -293,7 +297,7 @@ export function Layers({
               公開フォルダのURL
               <input type="url" required value={url} disabled={loading}
                 placeholder="https://github.com/owner/repo/tree/main/docs"
-                onChange={e => setUrl(e.target.value)} />
+                onChange={e => { setUrl(e.target.value); setKeep(false) }} />
             </label>
             <small>設定があれば指定先の Canvas と Markdown、なければ直下の Canvas を取得します。変更はダウンロードで保存します。</small>
             <label><input type="checkbox" checked={keep} disabled={loading}
