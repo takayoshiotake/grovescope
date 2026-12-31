@@ -1,3 +1,4 @@
+import { Explorer } from './Explorer'
 import { canLayerReferences, layerReferences } from './canvas/references'
 import { MarkdownReader } from './MarkdownReader'
 import { prefix } from './workspace'
@@ -79,6 +80,7 @@ import './style.css'
 const bookmarkContext = z.object({
   version: z.literal(1),
   view: z.string(),
+  selectedId: z.string().optional(),
   wbg: z.boolean(),
   search: z.object({
     query: z.string(),
@@ -164,6 +166,8 @@ function App() {
   const line =
     lines.length === 1 && !selection.length ? edges.find((e) => e.id === lines[0]) : undefined
 
+  const tables = viewGroups[1].items
+  const [table, setTable] = useState('アウトライン')
   const [view, setView] = useState('グラフ')
   const [query, setQuery] = useState('')
   const hasBackup = useRef(false)
@@ -212,6 +216,9 @@ function App() {
     const context = result.data
     restoreSpot(v)
     setView(context && modes.includes(context.view) ? context.view : 'グラフ')
+    if (context && tables.includes(context.view)) setTable(context.view)
+    if (context?.view === '文書' && context.selectedId && byId.has(context.selectedId))
+      select([context.selectedId])
     setWbg(context?.wbg ?? false)
     setOnly(false)
     if (context?.search) {
@@ -879,7 +886,7 @@ function App() {
         </header>
         <dialog className="bookmarks" ref={dialogViews} aria-label="ブックマーク" onClose={() => { setIncludeSearch(false); setViewName('') }}>
           <h3>ブックマーク</h3>
-          <p>現在のビュー　{view}{graph && wbg && '（作業情報）'}</p>
+          <p>現在のビュー　{view === '文書' ? 'エクスプローラー' : view}{graph && wbg && '（作業情報）'}</p>
           <label htmlFor="bookmark-name">ブックマーク名</label>
           <input
             id="bookmark-name"
@@ -903,6 +910,7 @@ function App() {
                 ...spot(viewName.trim()),
                 viewContext: {
                   version: 1, view, wbg,
+                  ...(view === '文書' && card ? { selectedId: card.id } : {}),
                   ...(includeSearch ? { search: { query, filter } } : {}),
                 },
               }])
@@ -931,18 +939,32 @@ function App() {
           <div className="tools">
             <select
               aria-label="ビュー"
-              value={view}
+              value={tables.includes(view) ? 'テーブル' : view}
               onChange={(e) => {
-                setView(e.target.value)
-                select()
+                const next = e.target.value
+                if (next === 'グラフ' && view === '文書' && card && resultIds.has(card.id)) {
+                  setFolds([])
+                  requestAnimationFrame(() => void flow.setCenter(card.x + card.width / 2, card.y + card.height / 2, { zoom: 1 }))
+                }
+                if (next !== '文書' && next !== 'グラフ') select()
+                setView(next === 'テーブル' ? table : next)
               }}
             >
-              {viewGroups.map(({ label, items }) => (
-                <optgroup key={label} label={label}>
-                  {items.map((item) => <option key={item}>{item}</option>)}
-                </optgroup>
-              ))}
+              <option>グラフ</option>
+              <option value="文書">エクスプローラー</option>
+              <option>テーブル</option>
+              <option>カンバン</option>
+              <option>ガント</option>
+              <optgroup label="確認"><option>要確認</option><option>俯瞰</option></optgroup>
             </select>
+            {tables.includes(view) && (
+              <select aria-label="表の形式" value={view} onChange={e => {
+                setTable(e.target.value)
+                setView(e.target.value)
+              }}>
+                {tables.map(t => <option key={t}>{t}</option>)}
+              </select>
+            )}
             <button title="ブックマークを管理" onClick={() => dialogViews.current?.showModal()}>
               ブックマーク
             </button>
@@ -1544,7 +1566,21 @@ function App() {
             </div>
             {!graph && (
               <div className="workspace">
-                <Views
+                {view === '文書' ? (
+                  <Explorer key={name} doc={doc} model={model} layers={layers} active={active}
+                    name={name} card={card} results={resultIds} filtering={filtering}
+                    bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
+                    jump={(id, i) => {
+                      if (i !== undefined && i !== active) { switchTo(i); setView('文書') }
+                      else if (!resultIds.has(id)) clearFilters()
+                      select(id ? [id] : [])
+                    }}>
+                    {id => <Views doc={doc} model={model} view={view} documentId={id}
+                      resultIds={resultIds} filtering={filtering} open={locate}
+                      update={update} modify={modify}
+                      editBody={n => { select([n.id]); setEditor('markdown') }} />}
+                  </Explorer>
+                ) : <Views
                   doc={doc}
                   model={model}
                   view={view}
@@ -1557,7 +1593,7 @@ function App() {
                     select([n.id])
                     setEditor('markdown')
                   }}
-                />
+                />}
               </div>
             )}
             {error && (
@@ -1607,6 +1643,7 @@ function App() {
                 : '四辺の点をドラッグして接続　·　Shift + クリックで複数選択'
               : view === 'カンバン'
                 ? 'カードを移動して状態を変更'
+                : view === '文書' ? '本文の見出しからグラフへ移動'
                 : '項目名を押すとグラフで表示'}
           </span>
         </footer>

@@ -1,0 +1,189 @@
+import { useContext, useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
+import { Files, Asset } from './Assets'
+import type { Card, Document } from './canvas/document'
+import { kind, relations, title, type Model } from './work'
+import { resolveLink } from './workspace'
+import { decodeBackup, prefix } from './storage'
+
+type Layer = { name: string; doc: Document }
+type Ref = { label: string; id: string; layer?: number; missing?: boolean }
+
+function indexLinks(doc: Document, layers: Layer[], active: number, name: string) {
+  const outgoing = new Map<string, Ref[]>()
+  const incoming = new Map<string, Ref[]>()
+  function add(map: Map<string, Ref[]>, id: string, ref: Ref) {
+    if (!map.has(id)) map.set(id, [])
+    map.get(id)!.push(ref)
+  }
+  for (const edge of doc.edges ?? []) {
+    const type = kind(edge)
+    const label = type ? relations[type] : edge.label || '接続'
+    add(outgoing, edge.fromNode, { label, id: edge.toNode })
+    add(incoming, edge.toNode, { label, id: edge.fromNode })
+  }
+  const files = layers.map((l,i) => i === active ? { name, doc } : l)
+  if (!files.length) files.push({ name, doc })
+  const paths = new Map(files.map((l,i) => [l.name,i]))
+  const ids = files.map(l => new Map(l.doc.nodes?.map(n => [n.id,n])))
+  files.forEach((l,i) => {
+    for (const n of l.doc.nodes ?? []) {
+      for (const link of n.grovescope?.links ?? []) {
+        const path = resolveLink(l.name, link.file)
+        const layer = paths.get(path)
+        if (l.doc === doc) add(outgoing,n.id,{
+          label: path, id: link.node, layer, missing: layer === undefined || !ids[layer].has(link.node),
+        })
+        if (path === name) add(incoming,link.node,{ label: l.name, id: n.id, layer: i })
+      }
+    }
+  })
+  return { incoming, outgoing, ids }
+}
+
+function Versions({ name, card }: { name: string; card: Card }) {
+  const [items] = useState(() => {
+    const rows: string[] = []
+    try {
+      for (const key of Object.keys(localStorage).filter(k => k.startsWith(prefix)).sort().reverse()) {
+        try {
+          const saved = decodeBackup(localStorage.getItem(key)!)
+          if (saved.name !== name) continue
+          const old = saved.doc.nodes?.find(n => n.id === card.id)
+          if (old) rows.push(new Date(Number(key.slice(prefix.length).split('-')[0])).toLocaleString() + ' · ' + title(old))
+        } catch { rows.push('読み込めない保存履歴があります') }
+      }
+    } catch { rows.push('履歴を取得できません') }
+    return rows
+  })
+  return <>{items.length ? items.map((v,i) => <p key={i}>{v}</p>) : '同名 Canvas・同一 ID の保存なし'}</>
+}
+
+function folders(paths: string[], render: (path: string) => ReactNode, base = ''): ReactNode {
+  const groups = new Map<string,string[]>()
+  const leaves = []
+  for (const path of paths) {
+    const end = path.indexOf('/',base.length)
+    if (end < 0) leaves.push(render(path))
+    else {
+      const folder = path.slice(0,end+1)
+      if (!groups.has(folder)) groups.set(folder,[])
+      groups.get(folder)!.push(path)
+    }
+  }
+  return <>{Array.from(groups,([folder,list]) => <details key={folder}>
+    <summary>{folder.slice(base.length)}</summary>{folders(list,render,folder)}
+  </details>)}{leaves}</>
+}
+
+export function Explorer({ doc, model, layers, active, name, card, results, filtering,
+  bookmarks, bookmark, jump, children }: {
+  doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
+  results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
+  jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
+}) {
+  const files = useContext(Files)
+  const [mode, setMode] = useState('階層')
+  const [all, readAll] = useState(false)
+  const [info, show] = useState(true)
+  const [history, expand] = useState(false)
+  const [tag, tagBy] = useState('')
+  const [limit, more] = useState(80)
+  const [hidden, fold] = useState<string[]>([])
+  const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
+  const visible = model.rows.filter(({n}) => results.has(n.id))
+  const current = card && results.has(card.id) ? card : visible[0]?.n
+  const reading = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (reading.current) reading.current.scrollTop = 0
+  }, [current?.id, all])
+  const tags = [...new Set(visible.flatMap(({n}) => n.grovescope?.tags ?? []))].sort()
+  const selected = tags.includes(tag) ? tag : ''
+  function links(refs: Ref[] = []) {
+    return refs.length ? refs.map(({label,id,layer,missing},i) => {
+      const target = layer === undefined ? model.byId.get(id) : ids[layer]?.get(id)
+      return missing || !target ? <small key={i}>未解決 · {label} / {id}</small> :
+        <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}</button>
+    }) : <small>なし</small>
+  }
+  function go(id: string, layer?: number) {
+    readAll(false)
+    jump(id,layer)
+  }
+  function issue(n: Card) {
+    const out = outgoing.get(n.id)
+    return [
+      !incoming.has(n.id) && !out && '孤立',
+      out?.some(r => r.missing) && '未解決',
+      n.type === 'file' && !files.assets.has((files.base ?? '') + n.file) && 'ファイル未確認',
+      n.grovescope?.tags?.includes('要再検討') && '要再検討',
+    ].filter(Boolean).join('・')
+  }
+  let skip = Infinity
+  const tree = mode === '階層' && !filtering
+  const rows = visible.filter(({n,depth}) => {
+    if (mode === 'タグ' && selected) return n.grovescope?.tags?.includes(selected)
+    if (mode === '点検') return !!issue(n)
+    if (tree) {
+      if (depth > skip) return false
+      skip = hidden.includes(n.id) ? depth : Infinity
+    }
+    return true
+  })
+  const refs = current && <>
+    <h4>参照先・接続先</h4>{links(outgoing.get(current.id))}
+    <h4>参照元・接続元</h4>{links(incoming.get(current.id))}
+  </>
+  const paths = new Map(layers.map((l,i) => [l.name,i]))
+  const sources = [...new Set([name,...paths.keys(),...files.assets.keys()])].sort()
+  const similar = current && visible.filter(({n}) => n.id !== current.id &&
+    n.grovescope?.tags?.some(t => current.grovescope?.tags?.includes(t)))
+  return <div className="explorer">
+    <section aria-label="探索">
+      <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); more(80) }}>
+        {['階層','タグ','ファイル','参照','ブックマーク','検索結果','点検'].map(m => <option key={m}>{m}</option>)}
+      </select>
+      {mode === 'ファイル' ? folders(sources,path => {
+        const i = paths.get(path)
+        const label = path.split('/').pop()
+        if (path === name) return <strong key={path}>{label}</strong>
+        if (i !== undefined) return <button key={path} onClick={() => go(layers[i].doc.nodes?.[0]?.id ?? '',i)}>{label}</button>
+        return /\.md$/i.test(path) ? <button key={path} onClick={() => files.view?.(path)}>{label}</button> : <small key={path}>{label}</small>
+      }) : mode === 'ブックマーク' ? bookmarks.length ? bookmarks.map((b,i) =>
+        <button key={i} onClick={() => { readAll(false); bookmark(i) }}>{b}</button>) : '登録なし'
+      : mode === '参照' ? refs ?? '選択なし' : <>
+        {mode === 'タグ' && <select aria-label="タグで探す" value={selected} onChange={e => { tagBy(e.target.value); more(80) }}>
+          <option value="">すべて</option>{tags.map(t => <option key={t}>{t}</option>)}
+        </select>}
+        {mode === '検索結果' && !filtering && <small>上部の検索欄で絞り込めます</small>}
+        <small>{rows.length} 件</small>
+        {rows.slice(0,limit).map(({n,depth}) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
+          {tree && !!model.children.get(n.id)?.length &&
+            <button aria-label={title(n)+' の子'} aria-expanded={!hidden.includes(n.id)}
+              onClick={() => fold(hidden.includes(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
+              {hidden.includes(n.id) ? '▸' : '▾'}
+            </button>}
+          <button aria-current={current === n} onClick={() => go(n.id)}>
+            {mode === '点検' && <small>{issue(n)}</small>}{title(n)}
+          </button>
+        </div>)}
+        {rows.length > limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
+      </>}
+    </section>
+    <div ref={reading}>
+      <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
+      <button aria-expanded={info} onClick={() => show(!info)}>詳細</button>
+      <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
+      {!all && current?.type === 'file' && <Asset path={current.file}>{current.file}</Asset>}
+    </div>
+    {info && current && <section aria-label="ノード詳細">
+      <b>{title(current)}</b><small>{name} · {current.id} · {current.type}</small>
+      {current.grovescope?.tags?.map(t => <button key={t} onClick={() => { setMode('タグ'); tagBy(t) }}>#{t}</button>)}
+      {mode !== '参照' && refs}
+      <h4>共通タグ</h4>
+      {similar?.slice(0,12).map(({n}) => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}
+      {!similar?.length && <small>なし</small>}
+      <button aria-expanded={history} onClick={() => expand(!history)}>ローカル保存履歴</button>
+      {history && <Versions key={current.id} name={name} card={current} />}
+    </section>}
+  </div>
+}

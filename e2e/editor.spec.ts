@@ -1,3 +1,4 @@
+import { selectView } from './selectView'
 import { openDemo } from './openDemo'
 import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
@@ -36,7 +37,7 @@ for (const width of [1280, 320])
     expect(await p.locator('header').evaluate((e) => e.scrollWidth)).toBeLessThanOrEqual(width)
   })
 test('real project: views, dependency, export, reload and recovery', async ({ page: p }) => {
-  const view = (s: string) => p.getByLabel('ビュー', { exact: true }).selectOption({ label: s })
+  const view = (s: string) => selectView(p,s)
   await p.locator('input[type=file]').setInputFiles('examples/grovescope.canvas')
   await expect(p.locator('footer')).toContainText('8 ノード')
   await view('WBS')
@@ -81,12 +82,12 @@ test('add child, search tags, validate outline and switch views', async ({ page:
   await p.getByLabel('タグ（カンマ区切り）').fill('security, client')
   await p.getByLabel('タグ（カンマ区切り）').press('Enter')
   await p.getByLabel('作業として管理').check()
-  await p.getByLabel('ビュー', { exact: true }).selectOption('アウトライン')
+  await selectView(p,'アウトライン')
   await expect(p.locator('tbody tr').nth(1)).toContainText('1.1')
   await p.locator('tbody select').first().selectOption({ label: 'ログイン' })
   await expect(p.getByRole('alert')).toContainText('循環')
   await p.getByRole('alert').click()
-  await p.getByLabel('ビュー', { exact: true }).selectOption('一覧')
+  await selectView(p,'一覧')
   await p.getByRole('searchbox').fill('security')
   await expect(p.locator('tbody tr')).toHaveCount(1)
   await p.getByLabel('ビュー', { exact: true }).selectOption('文書')
@@ -191,7 +192,6 @@ for (const width of [320, 390, 1280])
     await p.setViewportSize({ width, height: 800 })
     await openDemo(p)
     await p.getByRole('button', { name: '作業情報（WBG）', exact: true }).click()
-    const view = p.getByLabel('ビュー', { exact: true })
     for (const v of [
       'グラフ',
       '文書',
@@ -203,15 +203,17 @@ for (const width of [320, 390, 1280])
       'アウトライン',
       '俯瞰',
     ]) {
-      await view.selectOption(v)
+      await selectView(p,v)
       expect(await p.locator('body').evaluate((e) => e.scrollWidth), v).toBeLessThanOrEqual(width)
       if (v !== 'グラフ')
         expect(
           await p.locator('.workspace').evaluate((e) => e.scrollWidth - e.clientWidth),
           v,
         ).toBeLessThanOrEqual(1)
-      if (v === '文書')
+      if (v === '文書') {
+        await p.getByRole('button', { name: '連続表示' }).click()
         await expect(p.locator('.reader').getByText('認証', { exact: true })).toHaveCount(1)
+      }
     }
     await p.getByRole('searchbox').fill('not-in-demo')
     await expect(p.getByText(/検索条件に一致/)).toBeVisible()
@@ -272,7 +274,7 @@ test('settings persist separately and dialog ignores canvas shortcuts', async ({
     'ガント',
     '俯瞰',
   ]) {
-    await p.getByLabel('ビュー', { exact: true }).selectOption(view)
+    await selectView(p,view)
     await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark')
   }
 })
@@ -284,7 +286,7 @@ test('combined filters persist across views and tag changes undo', async ({ page
   await dialog.getByRole('combobox', { name: 'タグ', exact: true }).selectOption('security')
   await dialog.getByRole('combobox', { name: '担当者', exact: true }).selectOption('Codex')
   await dialog.getByText('完了', { exact: true }).filter({ visible: true }).first().click()
-  await p.getByLabel('ビュー', { exact: true }).selectOption('WBS')
+  await selectView(p,'WBS')
   await expect(p.locator('tbody tr')).toHaveCount(1)
   await p.getByLabel('ビュー', { exact: true }).selectOption('カンバン')
   await expect(p.locator('article')).toHaveCount(1)
