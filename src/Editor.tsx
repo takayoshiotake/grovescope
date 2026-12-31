@@ -65,6 +65,11 @@ export function Editor({
     resume.current = false
     dialog.current?.querySelector('textarea')?.focus({ preventScroll: true })
   }, [mode])
+  function cancel() {
+    if (writing) return
+    if (text !== initial && !confirm('反映していない変更を破棄しますか？')) return
+    close()
+  }
   function commit() {
     try {
       if (text !== initial) apply(text)
@@ -77,7 +82,10 @@ export function Editor({
     <dialog
       ref={dialog}
       aria-label={title}
-      onCancel={(e) => (writing ? e.preventDefault() : close())}
+      onCancel={(e) => {
+        e.preventDefault()
+        cancel()
+      }}
       onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
           e.preventDefault()
@@ -148,7 +156,7 @@ export function Editor({
             添付
           </button>
         )}
-        <button disabled={writing} onClick={close}>
+        <button disabled={writing} onClick={cancel}>
           キャンセル
         </button>
         <button className="save" disabled={writing} onClick={commit}>
