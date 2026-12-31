@@ -7,7 +7,7 @@ const columns = ['id', 'title', 'depends_on', ...fields]
 // Preserve apostrophes through a direct round trip. Spreadsheet apps may
 // rewrite text, so identity and dependency cells are checked on import.
 function protect(value: string) {
-  return /^[\s\p{Cf}]*[=+\-@＝＋－＠']|^[\t\r\n]/u.test(value) ? "'" + value : value
+  return /^[\s\p{Cf}\p{Cc}]*[=+\-@＝＋－＠']|^[\t\r\n]/u.test(value) ? "'" + value : value
 }
 
 export function taskCsv(doc: Document) {
@@ -83,6 +83,10 @@ export function previewTasks(doc: Document, source: string) {
       if (after) task[field] = after
       else delete task[field]
     })
+    const previous = n.grovescope.task
+    if (task.isMilestone && (previous.start !== task.start || previous.end !== task.end)
+        && (!task.start || task.start !== task.end))
+      throw Error('節目の開始日と終了日には同じ日付を指定してください：' + id)
     updates.set(id,task)
   }
   for (const n of doc.nodes ?? []) {

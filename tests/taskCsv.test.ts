@@ -28,3 +28,11 @@ test('reject stale or malformed CSV without a partial update', () => {
     csv.trimEnd().slice(0,-1),csv.replace('id','wrong')]) assert.throws(() => previewTasks(base,value))
   assert.equal(taskCsv(base),csv)
 })
+
+test('milestones keep a single date', () => {
+  const doc = read(JSON.stringify(base))
+  const task = doc.nodes![0].grovescope!.task!
+  task.isMilestone = true
+  task.end = task.start
+  assert.throws(() => previewTasks(doc,taskCsv(doc).replace('2026-01-01','2025-12-31')), /節目/)
+})
