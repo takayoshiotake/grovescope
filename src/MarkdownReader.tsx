@@ -1,14 +1,13 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Files, SourceFolder } from './Assets'
-import Markdown from 'react-markdown'
-import { Asset } from './Assets'
+import { Preview } from './graph'
 import { prefix } from './workspace'
 
 export function MarkdownReader({ path, back, close }: {
   path: string; back?: () => void; close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const { assets, view } = useContext(Files)
+  const { assets } = useContext(Files)
   const file = assets.get(path)
   const [text, setText] = useState('')
   useEffect(() => {
@@ -34,18 +33,7 @@ export function MarkdownReader({ path, back, close }: {
       </div>
       <article tabIndex={0}>
         <SourceFolder.Provider value={prefix(path)}>
-          <Markdown skipHtml components={{
-            img: ({ alt, src }) => <Asset image path={typeof src === 'string' ? src : undefined}>{alt}</Asset>,
-            a: ({ href, children }) => {
-              let target = ''
-              try {
-                target = prefix(path) + decodeURIComponent((href ?? '').split(/[?#]/)[0]).replace(/^\.\//, '')
-              } catch {}
-              if (view && /\.md$/i.test(target) && assets.has(target))
-                return <button type="button" className="md-link" onClick={() => view(target)}>{children}</button>
-              return <Asset path={href}>{children}</Asset>
-            },
-          }}>{text}</Markdown>
+          <Preview text={text} />
         </SourceFolder.Provider>
       </article>
     </dialog>

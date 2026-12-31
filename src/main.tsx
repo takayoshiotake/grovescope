@@ -544,7 +544,7 @@ function App() {
   useEffect(() => {
     const key = (e: KeyboardEvent | PointerEvent) => setAlt(e.altKey)
     const end = () => {
-      mark([])
+      mark(previous => previous.length ? [] : previous)
     }
     const blur = () => {
       end()

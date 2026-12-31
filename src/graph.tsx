@@ -11,7 +11,7 @@ import {
   type NodeProps,
   type Edge,
 } from '@xyflow/react'
-import Markdown from 'react-markdown'
+import Markdown, { type Components } from 'react-markdown'
 import { FileText, Link2 } from 'lucide-react'
 import type { Card, Line, Side } from './canvas/document'
 
@@ -187,24 +187,19 @@ export function lineView(e: Line, byId: Map<string, Card>, selected: boolean): E
   }
 }
 
+// A pointer-up may re-render the graph before click. Keep the same link elements.
+const markdownComponents: Components = {
+  img: ({ alt, src }) => (
+    <Asset image path={typeof src === 'string' ? src : undefined}>
+      {alt || '画像'}
+    </Asset>
+  ),
+  a: ({ children, href }) => (
+    <Asset path={href}>
+      <u>{children}</u>
+    </Asset>
+  ),
+}
 export function Preview({ text }: { text: string }) {
-  return (
-    <Markdown
-      skipHtml
-      components={{
-        img: ({ alt, src }) => (
-          <Asset image path={typeof src === 'string' ? src : undefined}>
-            {alt || '画像'}
-          </Asset>
-        ),
-        a: ({ children, href }) => (
-          <Asset path={href}>
-            <u>{children}</u>
-          </Asset>
-        ),
-      }}
-    >
-      {text}
-    </Markdown>
-  )
+  return <Markdown skipHtml components={markdownComponents}>{text}</Markdown>
 }
