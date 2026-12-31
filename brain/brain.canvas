@@ -414,6 +414,42 @@
           "判断の背景"
         ]
       }
+    },
+    {
+      "id": "reconsider",
+      "type": "text",
+      "text": "## 判断と結果を分ける\n\n当時の事実と解釈、異論、予測の幅を残す。結果を知った後は当時の選択を検討し、次に考えを変える条件を記す。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/concept.md#判断を問い直すための六つの問い)",
+      "x": -580,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "判断の背景"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-concept"
+          }
+        ]
+      }
+    },
+    {
+      "id": "csv-scope",
+      "type": "text",
+      "text": "## CSV 変換の撤去\n\n移行を想定した機能はテストを通過した。本体が担う範囲を見直し、作業と判定履歴を Canvas に残して変換を外した。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/pull/87)",
+      "x": -1100,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "decision",
+          "判断の背景"
+        ]
+      }
     }
   ],
   "edges": [
@@ -737,6 +773,30 @@
       "toSide": "top",
       "toEnd": "arrow",
       "label": "再検討条件",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-context-reconsider",
+      "fromNode": "context",
+      "toNode": "reconsider",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "振り返る",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-reconsider-csv-scope",
+      "fromNode": "reconsider",
+      "toNode": "csv-scope",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "適用例",
       "grovescope": {
         "type": "references"
       }
