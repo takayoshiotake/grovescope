@@ -46,4 +46,4 @@ npm run --silent brain -- lesson
 - [未知属性の保持](lessons/canvas.md)
 - [テストの完了条件と期待値](lessons/verification.md)
 
-資料は当時の経緯を残す。今後の更新は Canvas に集約し、詳細が必要な場合だけ資料を追加する。手順は [Brainmaxxing](https://github.com/poteto/brainmaxxing) を参考にした。会話の自動収集や起動フックは使わない。
+重要な判断の経緯は残す。役目を終えた記録は [forget](../.agents/skills/grovescope-forget/SKILL.md) で整理する。今後の更新は Canvas に集約し、詳細が必要な場合だけ資料を追加する。手順は [Brainmaxxing](https://github.com/poteto/brainmaxxing) を参考にした。会話の自動収集や起動フックは使わない。
