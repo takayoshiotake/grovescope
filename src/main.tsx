@@ -725,8 +725,9 @@ function App() {
       if (
         graph &&
         card &&
+        !mod && !e.altKey && !e.shiftKey &&
         (k === 'tab' || k === 'enter') &&
-        !(e.target instanceof HTMLElement && e.target.closest('button,aside'))
+        !(e.target instanceof HTMLElement && e.target.closest('button,aside,a,summary,[contenteditable]'))
       ) {
         e.preventDefault()
         branch(k === 'enter')

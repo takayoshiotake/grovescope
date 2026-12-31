@@ -168,6 +168,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     }
     visit(id,layer)
   }
+  const backButton = useRef<HTMLButtonElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
   function travel(previous: boolean) {
     const stack = [...(previous ? back : forward)]
     while (stack.length) {
@@ -190,6 +192,16 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       fold(spot.hidden)
       readAll(spot.continuous)
       break
+    }
+    const source = previous ? backButton : nextButton
+    const target = previous ? nextButton : backButton
+    if (!stack.length && document.activeElement === source.current) {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body || document.activeElement === source.current) {
+          if (target.current && !target.current.disabled) target.current.focus({preventScroll:true})
+          else detailToggle.current?.focus({preventScroll:true})
+        }
+      })
     }
     if (previous) setBack(stack)
     else setForward(stack)
@@ -301,8 +313,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     <div ref={reading}>
       <div className="reading-tools">
       <button aria-expanded={navigation} aria-controls="explorer-nav" onClick={() => { toggleNavigation(!navigation); if (!navigation) requestAnimationFrame(() => nav.current?.querySelector('select')?.focus()) }}>探索</button>
-      <button disabled={!back.length} onClick={() => travel(true)}>戻る</button>
-      <button disabled={!forward.length} onClick={() => travel(false)}>進む</button>
+      <button ref={backButton} disabled={!back.length} onClick={() => travel(true)}>戻る</button>
+      <button ref={nextButton} disabled={!forward.length} onClick={() => travel(false)}>進む</button>
       {current && (!tree || !rows.slice(offset,offset+limit).some(row => row.n.id === current.id)) &&
         <button onClick={() => revealCurrent(current)}>{filtering ? '絞り込みを解除して階層で表示' : '階層で表示'}</button>}
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
