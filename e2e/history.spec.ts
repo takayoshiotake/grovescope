@@ -97,7 +97,7 @@ test('check off parallel tasks in WBG and reopen a prerequisite', async ({ page:
   await expect(p.getByLabel('02 変更履歴を照合 状態')).toHaveValue('completed')
 })
 
-test('record a failure and retry on the graph, then export both attempts', async ({ page: p }) => {
+test('record a failure and retry on the graph, then reopen both attempts from Canvas', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
   await p.getByText('リリース点検を試す').click()
   await p.locator('[data-id="check"] .task-check').check()
@@ -115,11 +115,24 @@ test('record a failure and retry on the graph, then export both attempts', async
   }
   await open.click()
   await expect(dialog.locator('article')).toHaveCount(2)
+  await expect(dialog.getByText(/CSV/i)).toHaveCount(0)
+  await dialog.getByText('閉じる').click()
+  await p.getByTitle('ファイル操作').click()
+  await expect(p.getByRole('button',{name:/CSV/i})).toHaveCount(0)
+  await p.keyboard.press('Escape')
   const download = p.waitForEvent('download')
-  await dialog.getByText(/CSV保存/).click()
-  const csv = readFileSync(await (await download).path(), 'utf8')
-  expect(csv).toContain('確認 ng')
-  expect(csv).toContain('確認 ok')
+  await p.getByTitle('保存',{exact:true}).click()
+  const saved = await download
+  expect(saved.suggestedFilename()).toMatch(/\.canvas$/)
+  await p.reload()
+  await p.locator('input[type=file]').setInputFiles({
+    name:'retry.canvas',mimeType:'application/json',buffer:readFileSync(await saved.path())
+  })
+  await p.locator('[data-id="docs"]').click()
+  await open.click()
+  await expect(dialog.locator('article')).toHaveCount(2)
+  await expect(dialog.locator('article').first()).toContainText('確認 ok')
+  await expect(dialog.locator('article').last()).toContainText('確認 ng')
 })
 
 test('download a fresh run and keep the source open', async ({ page: p }) => {
