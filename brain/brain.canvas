@@ -450,6 +450,156 @@
           "判断の背景"
         ]
       }
+    },
+    {
+      "id": "feature-publish",
+      "type": "text",
+      "text": "## 文書出力\n\n同じ原稿を仕様書と説明資料に使うとき、組版をどこに任せるか。",
+      "x": -1620,
+      "y": -380,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "機能別",
+          "文書出力"
+        ]
+      }
+    },
+    {
+      "id": "ref-publish",
+      "type": "text",
+      "text": "## Quarkdown\n\n[文書形式の切替](https://github.com/iamgio/quarkdown)を比較する。本文に専用の指定がなくても階層を再利用できるか。外部変換で足りるなら本体に持ち込まない。",
+      "x": -2140,
+      "y": -380,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "参考資料",
+          "文書出力"
+        ]
+      }
+    },
+    {
+      "id": "feature-write",
+      "type": "text",
+      "text": "## Markdown 集中編集\n\n一行を書き換える間だけ記法を見せ、元の位置に戻れるか。",
+      "x": -1620,
+      "y": 0,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "機能別",
+          "Markdown 集中編集"
+        ]
+      }
+    },
+    {
+      "id": "ref-write",
+      "type": "text",
+      "text": "## Obsidian・CodeMirror 6\n\n[表示モード](https://obsidian.md/help/edit-and-read)と[装飾の仕組み](https://github.com/codemirror/view/blob/main/src/decoration.ts)を比較。日本語変換と原文保持を既存の分割編集と比べる。",
+      "x": -2140,
+      "y": 0,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "参考資料",
+          "Markdown 集中編集"
+        ]
+      }
+    },
+    {
+      "id": "feature-browse",
+      "type": "text",
+      "text": "## エクスプローラー\n\n本文を開き直さずに階層を移動できるか。",
+      "x": -1620,
+      "y": 440,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "機能別",
+          "エクスプローラー"
+        ]
+      }
+    },
+    {
+      "id": "ref-browse",
+      "type": "text",
+      "text": "## WAI-ARIA APG\n\n[ツリーのキー操作](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)でフォーカスと選択を比較する。矢印操作だけで読み上げ対応済みとは判断しない。",
+      "x": -2140,
+      "y": 440,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "参考資料",
+          "エクスプローラー"
+        ]
+      }
+    },
+    {
+      "id": "feature-slides",
+      "type": "text",
+      "text": "## スライド表示\n\n一つの枝を説明に使うとき、どこでページを区切るか。",
+      "x": -1620,
+      "y": 880,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "機能別",
+          "スライド表示"
+        ]
+      }
+    },
+    {
+      "id": "ref-slides",
+      "type": "text",
+      "text": "## Marp\n\n[Markdown スライド](https://marp.app/)を参考にする。通常の水平線とコード内の区切りを含む原稿で試す。閲覧時の区切りを原文に書き戻さない。",
+      "x": -2140,
+      "y": 880,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "参考資料",
+          "スライド表示"
+        ]
+      }
+    },
+    {
+      "id": "feature-exchange",
+      "type": "text",
+      "text": "## 保存と再読込\n\n別のエディタで開き直したときに元の意味をたどれるか。",
+      "x": -1620,
+      "y": 1320,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "機能別",
+          "保存と再読込"
+        ]
+      }
+    },
+    {
+      "id": "ref-exchange",
+      "type": "text",
+      "text": "## JSON Canvas 1.0\n\n[公開仕様](https://jsoncanvas.org/spec/1.0/)のノードと線を確認する。独自属性の保持は追加の検査項目。標準形式と拡張を区別して差分を見る。",
+      "x": -2140,
+      "y": 1320,
+      "width": 356,
+      "height": 300,
+      "grovescope": {
+        "tags": [
+          "参考資料",
+          "保存と再読込"
+        ]
+      }
     }
   ],
   "edges": [
@@ -797,6 +947,126 @@
       "toSide": "right",
       "toEnd": "arrow",
       "label": "適用例",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-feature-publish",
+      "fromNode": "csv-scope",
+      "toNode": "feature-publish",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "検討対象",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ref-publish",
+      "fromNode": "feature-publish",
+      "toNode": "ref-publish",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "参考",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-feature-write",
+      "fromNode": "ui-toolbar",
+      "toNode": "feature-write",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "検討対象",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ref-write",
+      "fromNode": "feature-write",
+      "toNode": "ref-write",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "参考",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-feature-browse",
+      "fromNode": "project-workspace",
+      "toNode": "feature-browse",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "検討対象",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ref-browse",
+      "fromNode": "feature-browse",
+      "toNode": "ref-browse",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "参考",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-feature-slides",
+      "fromNode": "layout-reading-order",
+      "toNode": "feature-slides",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "検討対象",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ref-slides",
+      "fromNode": "feature-slides",
+      "toNode": "ref-slides",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "参考",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-feature-exchange",
+      "fromNode": "reading-evidence",
+      "toNode": "feature-exchange",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "検討対象",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-ref-exchange",
+      "fromNode": "feature-exchange",
+      "toNode": "ref-exchange",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "参考",
       "grovescope": {
         "type": "references"
       }
