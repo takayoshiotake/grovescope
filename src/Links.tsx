@@ -1,5 +1,5 @@
 import { resolveLink } from './workspace'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Card } from './canvas/document'
 import type { Layer } from './Layers'
 type Link = { file: string; node: string }
@@ -25,8 +25,24 @@ export function Links({
   const options = layers.filter((_, i) => i !== active)
   const [file, setFile] = useState('')
   const target = options.find((l) => l.name === file) ?? options[0]
+  const sources = useMemo(() => layers.flatMap((layer, i) =>
+    i === active ? [] : (layer.doc.nodes ?? []).filter(n =>
+      n.grovescope?.links?.some(link =>
+        link.node === card.id && resolveLink(layer.name, link.file) === layers[active]?.name
+      )
+    ).map(node => ({ layer, i, node }))
+  ), [layers, active, card.id])
   if (!target && !links.length) return null
   return (
+    <>
+    {sources.length > 0 && <details>
+      <summary>参照元のCanvas（{sources.length}件）</summary>
+      {sources.map(({layer, i, node}) =>
+        <button key={i + ':' + node.id} onClick={() => jump(i, node)}>
+          {layer.name} / {label(node)}
+        </button>
+      )}
+    </details>}
     <details>
       <summary>別のCanvasを参照（{links.length}）</summary>
       {links.map((link, i) => {
@@ -85,5 +101,6 @@ export function Links({
         </>
       )}
     </details>
+    </>
   )
 }

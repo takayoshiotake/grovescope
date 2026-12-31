@@ -11,7 +11,10 @@ const paths: Record<string, string> = {
   ], edges: [] }),
   'docs/intro.md': '# Introduction\n\n[Plan](plan.md)',
   'docs/plan.md': '# Project plan',
-  'brain/map.canvas': '{"nodes":[],"edges":[]}',
+  'brain/map.canvas': JSON.stringify({ nodes:[
+    { id:'origin', type:'text', text:'Reason', x:0, y:0, width:240, height:130,
+      grovescope:{links:[{file:'docs/map.canvas',node:'read'}]} },
+  ], edges:[] }),
   'brain/intro.md': '# Other document',
   'examples/sample.canvas': '{}',
 }
@@ -35,6 +38,12 @@ async function check(page: Page) {
   await page.keyboard.press('Escape')
   await page.getByTitle('ワークスペース', {exact:true}).click()
   await expect(page.getByLabel('編集するファイル').locator('option')).toHaveText(['docs/map.canvas','brain/map.canvas'])
+  await page.locator('.layers').getByText('閉じる').click()
+  await page.locator('.react-flow__node[data-id="read"]').click()
+  await page.getByText('参照元のCanvas（1件）').click()
+  await page.getByRole('button',{name:'brain/map.canvas / Reason'}).click()
+  await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue('brain/map.canvas')
+  await expect(page.locator('.react-flow__node.selected[data-id="origin"]')).toBeVisible()
 }
 test('open a configured project from a folder', async ({ page }, info) => {
   const root = info.outputPath('project')
