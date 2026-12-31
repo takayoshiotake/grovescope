@@ -150,3 +150,20 @@ test('1000 nodes: bounded initial list and full search', async ({page}) => {
   await expect(page.locator('.reader')).toContainText('item-999')
   await expect(nav.locator('[aria-current]')).toHaveCount(1)
 })
+
+test('handoff uses task dependencies and never includes blocked tasks as ready', async ({page}) => {
+  const nodes = ['prepare','ship','hold'].map((id,i) => ({
+    id, type:'text', text:id, x:i*300, y:0, width:200, height:100,
+    grovescope:{ task:{status:i === 0 ? 'completed' : 'todo'} }
+  }))
+  const edges = ['ship','hold'].map((id,i) => ({
+    id:'edge'+i, fromNode:id, toNode:nodes[i].id, grovescope:{type:'depends_on'}
+  }))
+  await open(page,{nodes,edges})
+  await page.getByLabel('探し方').selectOption('着手可能')
+  const nav = page.getByLabel('探索',{exact:true})
+  await expect(nav.locator('[aria-current]')).toHaveCount(1)
+  await nav.getByText('ship',{exact:true}).click()
+  await page.getByText('引き継ぎメモ').click()
+  await expect(page.getByLabel('引き継ぎ内容')).toHaveValue(/main.canvas \/ ship[\s\S]*依存 \/ prepare/)
+})

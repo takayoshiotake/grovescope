@@ -92,6 +92,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
+  type Place = { id: string; file: string }
+  const [back, setBack] = useState<Place[]>([])
+  const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (reading.current) reading.current.scrollTop = 0
@@ -105,9 +108,38 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}</button>
     }) : <small>なし</small>
   }
-  function go(id: string, layer?: number) {
+  function visit(id: string, layer?: number) {
+    if (layer !== undefined && layer !== active) {
+      fold([])
+      tagBy('')
+      more(80)
+    }
     readAll(false)
     jump(id,layer)
+  }
+  function append(stack: Place[]) {
+    return current ? [...stack.slice(-99), {id:current.id, file:name}] : stack
+  }
+  function go(id: string, layer?: number) {
+    if (current?.id !== id || (layer !== undefined && layer !== active)) {
+      setBack(append(back))
+      setForward([])
+    }
+    visit(id,layer)
+  }
+  function travel(previous: boolean) {
+    const stack = [...(previous ? back : forward)]
+    while (stack.length) {
+      const spot = stack.pop()!
+      const layer = spot.file === name ? active : layers.findIndex(l => l.name === spot.file)
+      if (layer < 0 || !(layer === active ? model.byId : ids[layer])?.has(spot.id)) continue
+      if (previous) setForward(append(forward))
+      else setBack(append(back))
+      visit(spot.id,layer)
+      break
+    }
+    if (previous) setBack(stack)
+    else setForward(stack)
   }
   function issue(n: Card) {
     const out = outgoing.get(n.id)
@@ -122,6 +154,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const tree = mode === '階層' && !filtering
   const rows = visible.filter(({n,depth}) => {
     if (mode === 'タグ' && selected) return n.grovescope?.tags?.includes(selected)
+    if (mode === '着手可能') return model.ready(n)
     if (mode === '点検') return !!issue(n)
     if (tree) {
       if (depth > skip) return false
@@ -140,7 +173,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   return <div className="explorer">
     <section aria-label="探索">
       <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); more(80) }}>
-        {['階層','タグ','ファイル','参照','ブックマーク','検索結果','点検'].map(m => <option key={m}>{m}</option>)}
+        {['階層','タグ','ファイル','参照','ブックマーク','検索結果','着手可能','点検'].map(m => <option key={m}>{m}</option>)}
       </select>
       {mode === 'ファイル' ? folders(sources,path => {
         const i = paths.get(path)
@@ -170,6 +203,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       </>}
     </section>
     <div ref={reading}>
+      <button disabled={!back.length} onClick={() => travel(true)}>戻る</button>
+      <button disabled={!forward.length} onClick={() => travel(false)}>進む</button>
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
       <button aria-expanded={info} onClick={() => show(!info)}>詳細</button>
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
@@ -178,6 +213,20 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     {info && current && <section aria-label="ノード詳細">
       <b>{title(current)}</b><small>{name} · {current.id} · {current.type}</small>
       {current.grovescope?.tags?.map(t => <button key={t} onClick={() => { setMode('タグ'); tagBy(t) }}>#{t}</button>)}
+      {model.ready(current) && <details>
+        <summary>引き継ぎメモ</summary>
+        <small>内容と共有先を確認してからコピーしてください。</small>
+        <textarea readOnly rows={10} style={{width:'100%', boxSizing:'border-box'}}
+          aria-label="引き継ぎ内容" onFocus={e => e.currentTarget.select()}
+          value={[
+            '# ' + title(current), name + ' / ' + current.id,
+            current.grovescope?.body ?? (current.type === 'text' ? current.text : current.type === 'file' ? current.file : current.type === 'link' ? current.url : ''),
+            ...(outgoing.get(current.id) ?? []).map(ref => {
+              const target = ref.layer === undefined ? model.byId.get(ref.id) : ids[ref.layer]?.get(ref.id)
+              return '- ' + ref.label + ' / ' + ref.id + ' · ' + (ref.missing || !target ? '未解決' : title(target))
+            }),
+          ].join('\n')} />
+      </details>}
       {mode !== '参照' && refs}
       <h4>共通タグ</h4>
       {similar?.slice(0,12).map(({n}) => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}

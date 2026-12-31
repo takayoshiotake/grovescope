@@ -1567,7 +1567,7 @@ function App() {
             {!graph && (
               <div className="workspace">
                 {view === '文書' ? (
-                  <Explorer key={name} doc={doc} model={model} layers={layers} active={active}
+                  <Explorer doc={doc} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
                     jump={(id, i) => {

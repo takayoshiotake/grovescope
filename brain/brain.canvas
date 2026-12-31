@@ -354,6 +354,66 @@
           }
         ]
       }
+    },
+    {
+      "id": "context",
+      "type": "text",
+      "text": "## 判断は当時の前提と結び付ける\n\n誰のどんな目的に対して選んだのかを残す。前提が変わったら新しい判断を結び、以前の選択と比較できるようにする。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/docs/concept.md)",
+      "x": 0,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "principle",
+          "判断の背景"
+        ]
+      }
+    },
+    {
+      "id": "access",
+      "type": "text",
+      "text": "## 使う人から見た連携\n\n手元にない資料をすぐ開きたい。公開資料なら、フォルダの URL から必要な Canvas をまとめて読み込める。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/pull/69)",
+      "x": 450,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "constraint",
+          "判断の背景"
+        ]
+      }
+    },
+    {
+      "id": "tradeoff",
+      "type": "text",
+      "text": "## 採用後にも残った手間\n\n2026-12-30 時点では、非公開資料は手元に取得してから開く。公開資料を開けるようになっても、当初の要望のすべては満たしていない。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/blob/main/brain/decisions/github.md)",
+      "x": 900,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "lesson",
+          "判断の背景"
+        ]
+      }
+    },
+    {
+      "id": "maintain",
+      "type": "text",
+      "text": "## 提供する人から見た連携\n\n認証を伴う案では、秘密情報とセッションの管理が続く。導入後に誰が維持できるかも選択の条件になる。\n\n[根拠・詳細](https://github.com/takayoshiotake/grovescope/pull/70#issuecomment-8218259065)",
+      "x": 1350,
+      "y": -380,
+      "width": 356,
+      "height": 280,
+      "grovescope": {
+        "tags": [
+          "constraint",
+          "判断の背景"
+        ]
+      }
     }
   ],
   "edges": [
@@ -605,6 +665,78 @@
       "toSide": "top",
       "label": "配置と明示参照を区別",
       "toEnd": "arrow",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-context-choice",
+      "fromNode": "context",
+      "toNode": "choice",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "目的",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-context-access",
+      "fromNode": "context",
+      "toNode": "access",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "視点",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-access-tradeoff",
+      "fromNode": "access",
+      "toNode": "tradeoff",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "満たせない点",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-maintain-tradeoff",
+      "fromNode": "maintain",
+      "toNode": "tradeoff",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "引き受けた制約",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-github-tradeoff",
+      "fromNode": "github",
+      "toNode": "tradeoff",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "結果",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "edge-maintain-service",
+      "fromNode": "maintain",
+      "toNode": "service",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "再検討条件",
       "grovescope": {
         "type": "references"
       }

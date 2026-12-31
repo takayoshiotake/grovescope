@@ -1,5 +1,7 @@
 # Grovescope quick start
 
+Grovescope is a local-first graph editor. Start with a note, turn it into a plan when needed, and connect each decision to the options and constraints that shaped it. If the circumstances change, link a new decision to the earlier one so others can see what changed. Your work stays in a JSON Canvas file.
+
 [Open Grovescope](https://takayoshiotake.github.io/grovescope/) and select **リリース点検を試す** (try the release checklist). The interface is currently in Japanese. This sample does not publish anything.
 
 1. In WBG, check task 03. Task 04 still needs task 02. Dependency arrows point from a task to its prerequisite.
