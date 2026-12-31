@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { Files, Asset } from './Assets'
 import type { Card, Document } from './canvas/document'
 import { kind, relations, title, type Model } from './work'
@@ -92,6 +92,10 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
+  const reading = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (reading.current) reading.current.scrollTop = 0
+  }, [current?.id, all])
   const tags = [...new Set(visible.flatMap(({n}) => n.grovescope?.tags ?? []))].sort()
   const selected = tags.includes(tag) ? tag : ''
   function links(refs: Ref[] = []) {
@@ -131,7 +135,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   </>
   const paths = new Map(layers.map((l,i) => [l.name,i]))
   const sources = [...new Set([name,...paths.keys(),...files.assets.keys()])].sort()
-  const similar = current && visible.filter(({n}) => n !== current &&
+  const similar = current && visible.filter(({n}) => n.id !== current.id &&
     n.grovescope?.tags?.some(t => current.grovescope?.tags?.includes(t)))
   return <div className="explorer">
     <section aria-label="探索">
@@ -145,7 +149,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         if (i !== undefined) return <button key={path} onClick={() => go(layers[i].doc.nodes?.[0]?.id ?? '',i)}>{label}</button>
         return /\.md$/i.test(path) ? <button key={path} onClick={() => files.view?.(path)}>{label}</button> : <small key={path}>{label}</small>
       }) : mode === 'ブックマーク' ? bookmarks.length ? bookmarks.map((b,i) =>
-        <button key={i} onClick={() => bookmark(i)}>{b}</button>) : '登録なし'
+        <button key={i} onClick={() => { readAll(false); bookmark(i) }}>{b}</button>) : '登録なし'
       : mode === '参照' ? refs ?? '選択なし' : <>
         {mode === 'タグ' && <select aria-label="タグで探す" value={selected} onChange={e => { tagBy(e.target.value); more(80) }}>
           <option value="">すべて</option>{tags.map(t => <option key={t}>{t}</option>)}
@@ -165,7 +169,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         {rows.length > limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
       </>}
     </section>
-    <div>
+    <div ref={reading}>
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
       <button aria-expanded={info} onClick={() => show(!info)}>詳細</button>
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>

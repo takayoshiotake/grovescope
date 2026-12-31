@@ -228,7 +228,7 @@
     {
       "id": "ui-views",
       "type": "text",
-      "text": "## 配置と読み方を分ける\n\n表の三用途は列や並びに違いがあるので入口を維持。WBG は位置と接続を保って進捗を重ねる。独自の配置や操作手順が必要になったら独立ビューを再検討する。\n\n2026-12-30 · [設計判断と資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md) · [実装案 #77](https://github.com/takayoshiotake/grovescope/pull/77)",
+      "text": "## 配置と読み方を分ける\n\n表の入口を分けた後、形式保持を導入し[テーブルに統合 #82](https://github.com/takayoshiotake/grovescope/pull/82)。文書は探索と連続表示を兼ねる。WBG は位置と接続を保って進捗を重ねる。独自の配置や操作手順が必要になったら独立ビューを再検討する。\n\n2026-12-30 · [設計判断と資料](https://github.com/takayoshiotake/grovescope/blob/main/docs/ui.md) · [実装案 #77](https://github.com/takayoshiotake/grovescope/pull/77)",
       "x": -580,
       "y": 440,
       "width": 356,

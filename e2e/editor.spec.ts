@@ -192,7 +192,6 @@ for (const width of [320, 390, 1280])
     await p.setViewportSize({ width, height: 800 })
     await openDemo(p)
     await p.getByRole('button', { name: '作業情報（WBG）', exact: true }).click()
-    const view = p.getByLabel('ビュー', { exact: true })
     for (const v of [
       'グラフ',
       '文書',
@@ -211,8 +210,10 @@ for (const width of [320, 390, 1280])
           await p.locator('.workspace').evaluate((e) => e.scrollWidth - e.clientWidth),
           v,
         ).toBeLessThanOrEqual(1)
-      if (v === '文書')
+      if (v === '文書') {
+        await p.getByRole('button', { name: '連続表示' }).click()
         await expect(p.locator('.reader').getByText('認証', { exact: true })).toHaveCount(1)
+      }
     }
     await p.getByRole('searchbox').fill('not-in-demo')
     await expect(p.getByText(/検索条件に一致/)).toBeVisible()

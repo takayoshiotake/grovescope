@@ -942,7 +942,10 @@ function App() {
               value={tables.includes(view) ? 'テーブル' : view}
               onChange={(e) => {
                 const next = e.target.value
-                if (next === 'グラフ' && view === '文書' && card && !filtering) return locate(card)
+                if (next === 'グラフ' && view === '文書' && card && resultIds.has(card.id)) {
+                  setFolds([])
+                  requestAnimationFrame(() => void flow.setCenter(card.x + card.width / 2, card.y + card.height / 2, { zoom: 1 }))
+                }
                 if (next !== '文書' && next !== 'グラフ') select()
                 setView(next === 'テーブル' ? table : next)
               }}
@@ -1570,7 +1573,7 @@ function App() {
                     jump={(id, i) => {
                       if (i !== undefined && i !== active) { switchTo(i); setView('文書') }
                       else if (!resultIds.has(id)) clearFilters()
-                      select([id])
+                      select(id ? [id] : [])
                     }}>
                     {id => <Views doc={doc} model={model} view={view} documentId={id}
                       resultIds={resultIds} filtering={filtering} open={locate}
@@ -1640,6 +1643,7 @@ function App() {
                 : '四辺の点をドラッグして接続　·　Shift + クリックで複数選択'
               : view === 'カンバン'
                 ? 'カードを移動して状態を変更'
+                : view === '文書' ? '本文の見出しからグラフへ移動'
                 : '項目名を押すとグラフで表示'}
           </span>
         </footer>
