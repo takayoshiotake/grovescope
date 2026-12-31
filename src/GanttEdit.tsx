@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from 'react'
 import type { Card, Document } from './canvas/document'
 import { title, type Task, type Model, metadata } from './work'
-import { checkLinks, period, day } from './ganttModel'
+import { checkLinks, period, day, workdays } from './ganttModel'
 import { TaskFields } from './TaskFields'
 import { issues, localDate } from './issues'
 
@@ -138,6 +138,11 @@ export function GanttEdit({
           節目として表示（◆）
         </label>
         <TaskFields task={task} change={(v) => set({ ...task, ...v })} />
+        {task.start && task.end && day(task.end) >= day(task.start) && (
+          <small>暦日 {day(task.end) - day(task.start) + 1} 日 · 稼働日 {workdays(
+            day(task.start), day(task.end), doc.grovescope?.holidays ?? [], doc.grovescope?.workingDates ?? []
+          )} 日（両端を含む）</small>
+        )}
         {conflicts.length > 0 && (
           <div className="g-conflict" role="status">
             {conflicts.map(({ n, end }) => (

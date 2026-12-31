@@ -193,3 +193,22 @@ export function calendar(start: number, count: number, scale: Scale, width: numb
   }
   return cells
 }
+
+// Inclusive UTC day numbers. Whole weeks keep the cost independent of span length.
+export function workdays(start: number, end: number, holidays: string[], exceptions: string[]) {
+  if (!Number.isInteger(start) || !Number.isInteger(end) || end < start) return 0
+  const weekday = (date:number) => ((date + 3) % 7 + 7) % 7 < 5
+  const length = end - start + 1
+  let days = Math.floor(length / 7) * 5
+  for (let i = 0; i < length % 7; i++) if (weekday(start+i)) days++
+  const off = new Set(holidays)
+  for (const date of off) {
+    const d = day(date)
+    if (d >= start && d <= end && weekday(d)) days--
+  }
+  for (const date of new Set(exceptions)) {
+    const d = day(date)
+    if (d >= start && d <= end && (!weekday(d) || off.has(date))) days++
+  }
+  return days
+}

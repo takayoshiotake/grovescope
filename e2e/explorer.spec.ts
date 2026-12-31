@@ -149,6 +149,10 @@ test('1000 nodes: bounded initial list and full search', async ({page}) => {
   await page.getByRole('searchbox').fill('item-999')
   await expect(page.locator('.reader')).toContainText('item-999')
   await expect(nav.locator('[aria-current]')).toHaveCount(1)
+  await page.getByText('絞り込みを解除して階層で表示').press('Enter')
+  await expect(nav.getByText('item-999',{exact:true})).toBeFocused()
+  expect(await nav.locator('[aria-current]').count()).toBeLessThanOrEqual(80)
+  await expect(page.getByRole('searchbox')).toHaveValue('')
 })
 
 test('handoff uses task dependencies and never includes blocked tasks as ready', async ({page}) => {
@@ -166,4 +170,18 @@ test('handoff uses task dependencies and never includes blocked tasks as ready',
   await nav.getByText('ship',{exact:true}).click()
   await page.getByText('引き継ぎメモ').click()
   await expect(page.getByLabel('引き継ぎ内容')).toHaveValue(/main.canvas \/ ship[\s\S]*依存 \/ prepare/)
+})
+
+test('restore the reading position when returning to a long note', async ({page}) => {
+  await page.setViewportSize({width:1280,height:720})
+  await open(page,{nodes:['first','next'].map((id,i) => ({
+    id,type:'text',text:id+'\n\n'+(i ? '' : 'paragraph\n\n'.repeat(100)),x:i*300,y:0,width:240,height:150
+  })),edges:[]})
+  const pane = page.locator('.explorer > div').first()
+  await pane.evaluate(el => {el.scrollTop = 300})
+  await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
+  await page.getByLabel('探索',{exact:true}).getByText('next',{exact:true}).click()
+  await expect(pane.getByRole('button',{name:'next',exact:true})).toBeVisible()
+  await pane.getByText('戻る',{exact:true}).click()
+  await expect.poll(() => pane.evaluate(el => el.scrollTop)).toBe(300)
 })

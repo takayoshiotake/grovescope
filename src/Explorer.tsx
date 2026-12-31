@@ -76,10 +76,10 @@ function folders(paths: string[], render: (path: string) => ReactNode, base = ''
 }
 
 export function Explorer({ doc, model, layers, active, name, card, results, filtering,
-  bookmarks, bookmark, jump, children }: {
+  bookmarks, bookmark, jump, reveal, children }: {
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
   results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
-  jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
+  reveal: (id:string) => void; jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
 }) {
   const files = useContext(Files)
   const [mode, setMode] = useState('階層')
@@ -88,17 +88,29 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const [history, expand] = useState(false)
   const [tag, tagBy] = useState('')
   const [limit, more] = useState(80)
+  const [anchor, center] = useState<string>()
+  const nav = useRef<HTMLElement>(null)
+  const pendingFocus = useRef(false)
+  useEffect(() => {
+    if (!pendingFocus.current) return
+    pendingFocus.current = false
+    nav.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus()
+  })
   const [hidden, fold] = useState<string[]>([])
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
-  type Place = { id: string; file: string }
+  type Place = { id: string; file: string; top: number; continuous: boolean }
   const [back, setBack] = useState<Place[]>([])
   const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
+  const restore = useRef<Place | null>(null)
   useEffect(() => {
-    if (reading.current) reading.current.scrollTop = 0
-  }, [current?.id, all])
+    const place = restore.current
+    if (reading.current) reading.current.scrollTop =
+      place && place.file === name && place.id === current?.id ? place.top : 0
+    restore.current = null
+  }, [current?.id, all, name])
   const tags = [...new Set(visible.flatMap(({n}) => n.grovescope?.tags ?? []))].sort()
   const selected = tags.includes(tag) ? tag : ''
   function links(refs: Ref[] = []) {
@@ -110,6 +122,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   }
   function visit(id: string, layer?: number) {
     if (layer !== undefined && layer !== active) {
+      center(undefined)
       fold([])
       tagBy('')
       more(80)
@@ -118,7 +131,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     jump(id,layer)
   }
   function append(stack: Place[]) {
-    return current ? [...stack.slice(-99), {id:current.id, file:name}] : stack
+    return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all}] : stack
   }
   function go(id: string, layer?: number) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
@@ -135,7 +148,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       if (layer < 0 || !(layer === active ? model.byId : ids[layer])?.has(spot.id)) continue
       if (previous) setForward(append(forward))
       else setBack(append(back))
+      restore.current = spot
       visit(spot.id,layer)
+      readAll(spot.continuous)
       break
     }
     if (previous) setBack(stack)
@@ -162,6 +177,22 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     }
     return true
   })
+  const index = tree && anchor ? rows.findIndex(({n}) => n.id === anchor) : -1
+  const offset = Math.max(0, index - 20)
+  function revealCurrent(n: Card) {
+    const parents = new Set<string>()
+    let parent = model.parent.get(n.id)
+    while (parent !== undefined) {
+      parents.add(parent)
+      parent = model.parent.get(parent)
+    }
+    fold(hidden.filter(id => !parents.has(id)))
+    pendingFocus.current = true
+    center(n.id)
+    setMode('階層')
+    more(80)
+    reveal(n.id)
+  }
   const refs = current && <>
     <h4>参照先・接続先</h4>{links(outgoing.get(current.id))}
     <h4>参照元・接続元</h4>{links(incoming.get(current.id))}
@@ -171,8 +202,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const similar = current && visible.filter(({n}) => n.id !== current.id &&
     n.grovescope?.tags?.some(t => current.grovescope?.tags?.includes(t)))
   return <div className="explorer">
-    <section aria-label="探索">
-      <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); more(80) }}>
+    <section ref={nav} aria-label="探索">
+      <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); center(undefined); more(80) }}>
         {['階層','タグ','ファイル','参照','ブックマーク','検索結果','着手可能','点検'].map(m => <option key={m}>{m}</option>)}
       </select>
       {mode === 'ファイル' ? folders(sources,path => {
@@ -189,7 +220,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         </select>}
         {mode === '検索結果' && !filtering && <small>上部の検索欄で絞り込めます</small>}
         <small>{rows.length} 件</small>
-        {rows.slice(0,limit).map(({n,depth}) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
+        {offset > 0 && <button onClick={() => center(rows[Math.max(0,offset-60)].n.id)}>前の項目</button>}
+        {rows.slice(offset,offset+limit).map(({n,depth}) => <div key={n.id} style={{paddingInlineStart: tree ? Math.min(depth,6)*12 : 0}}>
           {tree && !!model.children.get(n.id)?.length &&
             <button aria-label={title(n)+' の子'} aria-expanded={!hidden.includes(n.id)}
               onClick={() => fold(hidden.includes(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
@@ -199,12 +231,14 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
             {mode === '点検' && <small>{issue(n)}</small>}{title(n)}
           </button>
         </div>)}
-        {rows.length > limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
+        {rows.length > offset+limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
       </>}
     </section>
     <div ref={reading}>
       <button disabled={!back.length} onClick={() => travel(true)}>戻る</button>
       <button disabled={!forward.length} onClick={() => travel(false)}>進む</button>
+      {current && (!tree || !rows.slice(offset,offset+limit).some(row => row.n.id === current.id)) &&
+        <button onClick={() => revealCurrent(current)}>{filtering ? '絞り込みを解除して階層で表示' : '階層で表示'}</button>}
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
       <button aria-expanded={info} onClick={() => show(!info)}>詳細</button>
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>

@@ -1,3 +1,4 @@
+import { PublicPicker } from './PublicPicker'
 import { MarkerType } from '@xyflow/react'
 import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
 import { configPath, order, prefix, resolveLink, workspace, type Workspace } from './workspace'
@@ -266,6 +267,7 @@ export function Layers({
       </button>
       <dialog
         className="settings layers"
+        onClose={() => { setRemote(false); setKeep(false) }}
         ref={dialog}
         onCancel={(e) => {
           if (loading) e.preventDefault()
@@ -293,6 +295,7 @@ export function Layers({
         </button>
         {remote && (
           <form className="stack-form" onSubmit={e => { e.preventDefault(); void openGithub() }}>
+            {!loading && <PublicPicker choose={path => { setUrl(path); setKeep(false) }} />}
             <label>
               公開フォルダのURL
               <input type="url" required value={url} disabled={loading}

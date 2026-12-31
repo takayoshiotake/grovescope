@@ -77,3 +77,31 @@ export async function githubWorkspace(input: string, signal: AbortSignal) {
 export async function githubFiles(input: string, signal: AbortSignal) {
   return [...(await githubWorkspace(input, signal)).files.values()]
 }
+
+export async function publicChoices(owner: string, repo: string, branch: string,
+  folders: string[], page: number, signal: AbortSignal) {
+  const valid = (s:string) => /^[\w.-]+$/.test(s) && s !== '.' && s !== '..'
+  if (!valid(owner) || (repo && !valid(repo)) || !folders.every(safePart))
+    throw Error('所有者名・リポジトリ名・フォルダを確認してください')
+  const root = 'https://api.github.com'
+  const query = '?per_page=100&page=' + page
+  const target = !repo ? root + '/users/' + owner + '/repos' + query
+    : !branch ? root + '/repos/' + owner + '/' + repo + '/branches' + query
+    : githubFolder(publicUrl(owner,repo,branch,folders)).listing
+  const response = await request(target,signal)
+  const data: unknown = await response.json()
+  if (!Array.isArray(data)) throw Error('一覧を取得できません')
+  if (branch && data.length >= 1000) throw Error('項目が多いためフォルダの URL を直接指定してください')
+  const choices: string[] = []
+  for (const entry of data) {
+    if (typeof entry?.name !== 'string' || !entry.name) continue
+    if (branch && (entry.type !== 'dir' || !safePart(entry.name))) continue
+    if (!repo && !valid(entry.name)) continue
+    choices.push(entry.name)
+  }
+  return { choices, next: !branch && (response.headers.get('link')?.includes('rel="next"') ?? data.length === 100) }
+}
+
+export function publicUrl(owner:string, repo:string, branch:string, folders:string[]) {
+  return 'https://github.com/' + [owner,repo,'tree',branch,...folders].map(encodeURIComponent).join('/')
+}
