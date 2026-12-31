@@ -142,7 +142,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         （{missing && layer === undefined ? 'Canvas 未読込' : '対象 ID なし'}）</small> :
         <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}
           {preview && <small style={{display:'block',overflowWrap:'anywhere'}}>
-            {id} · {(target.grovescope?.body || target.text || target.file || target.url || title(target)).slice(0,200)}
+            {id} · {(target.grovescope?.body || (target.type === 'text' ? target.text : target.type === 'file' ? target.file : target.type === 'link' ? target.url : title(target))).slice(0,200)}
           </small>}
         </button>
     }) : <small>なし</small>
