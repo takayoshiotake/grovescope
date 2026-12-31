@@ -282,3 +282,28 @@ test('reverse tab exits the canvas without creating a child', async ({page}) => 
   await page.keyboard.press('Tab')
   await expect(page.locator('.react-flow__node')).toHaveCount(2)
 })
+
+test('hierarchy keys cross a page without changing the open node', async ({page}) => {
+  const nodes = Array.from({length:82},(_,i) => ({
+    id:String(i),type:'text',text:'row-'+i,x:i*260,y:0,width:240,height:150
+  }))
+  await open(page,{nodes,edges:nodes.slice(1).map(n => ({
+    id:'e'+n.id,fromNode:'0',toNode:n.id,grovescope:{type:'contains'}
+  }))})
+  const nav = page.getByLabel('探索',{exact:true})
+  const row = (i:number) => nav.getByText('row-'+i,{exact:true})
+  await row(0).click()
+  await row(0).press('ArrowLeft')
+  await expect(row(1)).toHaveCount(0)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(row(1)).toBeFocused()
+  await row(79).press('ArrowDown')
+  await expect(row(80)).toBeFocused()
+  await expect(page.locator('.reader article')).toContainText('row-0')
+  await page.keyboard.press('ArrowLeft')
+  await expect(row(0)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.reader article')).toContainText('row-1')
+})
