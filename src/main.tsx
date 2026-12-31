@@ -178,6 +178,7 @@ function App() {
   const [view, setView] = useState('グラフ')
   const [query, setQuery] = useState('')
   const hasBackup = useRef(false)
+  const [backupFailed, setBackupFailed] = useState(false)
   const [recover, setRecover] = useState(() => {
     try {
       return localStorage.getItem(backupKey)
@@ -344,8 +345,9 @@ function App() {
     hasBackup.current = true
     try {
       backup(localStorage, name, doc)
+      setBackupFailed(false)
     } catch {
-      setError('ブラウザに復旧用データを保存できません。ファイルに保存してください。')
+      setBackupFailed(true)
     }
   }, [dirty, doc, name, recover])
   function modify(next: Document) {
@@ -487,7 +489,10 @@ function App() {
     } catch (err) {
       setAuto(false)
       setReceipt(undefined)
-      setError('保存できません。' + String(err))
+      const reason = err instanceof DOMException && err.name === 'AbortError'
+        ? '保存をキャンセルしました。'
+        : '保存できません。' + (err instanceof Error ? err.message : String(err))
+      setError(reason + (disk && !copy ? ' 編集内容は画面に残っています。' : ''))
     }
   }
   function focus() {
@@ -693,7 +698,11 @@ function App() {
       if (dirty || otherDirty || lock.current) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
-      if (lock.current || editor || e.isComposing || document.querySelector('dialog[open]')) return
+      if (lock.current) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') e.preventDefault()
+        return
+      }
+      if (editor || e.isComposing || document.querySelector('dialog[open]')) return
       if (
         e.target instanceof HTMLElement &&
         e.target.closest('aside textarea,aside input') &&
@@ -1609,6 +1618,9 @@ function App() {
                   }}
                 />}
               </div>
+            )}
+            {!error && dirty && backupFailed && (
+              <div role="alert">復旧用コピーを更新できません。閉じる前にファイルに保存してください。</div>
             )}
             {error && (
               <button role="alert" onClick={() => setError('')}>
