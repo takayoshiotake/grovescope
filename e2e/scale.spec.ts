@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+
+for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'), async ({page}) => {
+  test.setTimeout(120000)
+  const size = Number(process.env.GROVESCOPE_SCALE ?? 1000)
+  const nodes = Array.from({length:size},(_,i) => ({
+    id:String(i),type:'text',text:'entry-'+String(i).padStart(6,'0'),
+    x:i%40*300,y:Math.floor(i/40)*200,width:240,height:150
+  }))
+  const edges = deep ? nodes.slice(1).map((n,i) => ({
+    id:'e'+i,fromNode:String(i),toNode:n.id,grovescope:{type:'contains'}
+  })) : []
+  const buffer = Buffer.from(JSON.stringify({nodes,edges}))
+  await page.goto(pathToFileURL('dist/index.html').href)
+  const nav = page.getByLabel('探索',{exact:true})
+  const search = page.getByRole('searchbox')
+  const frame = () => page.evaluate(() => new Promise<number>(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now())))))
+  const start = await frame()
+  await page.locator('input[type=file]').first().setInputFiles({name:'scale.canvas',mimeType:'application/json',buffer})
+  await page.locator('.react-flow__node[data-id="0"]').waitFor({timeout:60000})
+  const graph = await frame()
+  await page.getByLabel('ビュー',{exact:true}).selectOption({label:'エクスプローラー'})
+  await nav.locator('[aria-current]').first().waitFor()
+  const explorer = await frame()
+  const times:number[] = []
+  for (const i of [size-1,0,size-2,1,size-1]) {
+    const label = nodes[i].text
+    const before = await frame()
+    await search.fill(label)
+    await nav.getByText(label,{exact:true}).waitFor()
+    await expect(page.locator('.reader article')).toContainText(label)
+    times.push(Math.round((await frame())-before))
+  }
+  const before = await frame()
+  await page.getByText('絞り込みを解除して階層で表示').press('Enter')
+  await expect(nav.getByText(nodes[size-1].text,{exact:true})).toBeFocused()
+  const restore = await frame()
+  console.log('scale-ms',JSON.stringify({size,deep,graph:Math.round(graph-start),
+    explorer:Math.round(explorer-graph),times,median:[...times].sort((a,b)=>a-b)[2],
+    restore:Math.round(restore-before)}))
+})
