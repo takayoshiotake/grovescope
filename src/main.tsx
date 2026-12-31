@@ -1,3 +1,4 @@
+import { TaskExchange } from './TaskExchange'
 import { Explorer } from './Explorer'
 import { canLayerReferences, layerReferences } from './canvas/references'
 import { MarkdownReader } from './MarkdownReader'
@@ -850,6 +851,7 @@ function App() {
               <FilePlus /> 新規
             </button>
             {disk && <button onClick={() => save(true)}>コピーを保存</button>}
+            <TaskExchange doc={doc} name={name} apply={modify} />
             <NewRun doc={doc} name={name} />
             <Shelf doc={doc} name={name} open={replace} />
             {graph && (
