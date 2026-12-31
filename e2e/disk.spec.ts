@@ -1,27 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 test('direct save, attachments and external changes', async ({ page: p }) => {
-  await p.route('http://localhost/', (route) =>
-    route.fulfill({ contentType: 'text/html', body: readFileSync('dist/index.html') }),
-  )
-  await p.goto('http://localhost/')
-  await p.evaluate(async () => {
-    const dir = await navigator.storage.getDirectory()
-    Object.assign(dir, { requestPermission: async () => 'granted' })
-    Object.assign(window, { showDirectoryPicker: async () => dir })
-    await (
-      await dir.getFileHandle('demo.canvas', { create: true })
-    )
-      .createWritable()
-      .then(async (s) => {
-        await s.write('{}')
-        await s.close()
-      })
-  })
-  await p.getByTitle('ワークスペース').click()
-  await p.getByText('読み書きで開く', { exact: true }).click()
-  await expect(p.getByText('新規 Canvas を追加')).toBeVisible()
-  await p.keyboard.press('Escape')
+  await openDisk(p)
   await p.locator('nav [title="テキスト"]').click()
   await p.getByText('拡大編集', { exact: true }).last().click()
   const chooser = p.waitForEvent('filechooser')
@@ -67,4 +47,77 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   await p.getByTitle('保存', { exact: true }).click()
   await expect(p.getByText(/外部で変更されています/)).toBeVisible()
   expect(await content()).toBe('{"external":true}')
+})
+
+async function openDisk(p: import('@playwright/test').Page) {
+  await p.route('http://localhost/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: readFileSync('dist/index.html') }),
+  )
+  await p.goto('http://localhost/')
+  await p.evaluate(async () => {
+    const dir = await navigator.storage.getDirectory()
+    Object.assign(dir, { requestPermission: async () => 'granted' })
+    Object.assign(window, { showDirectoryPicker: async () => dir })
+    await (
+      await dir.getFileHandle('demo.canvas', { create: true })
+    )
+      .createWritable()
+      .then(async (s) => {
+        await s.write('{}')
+        await s.close()
+      })
+  })
+  await p.getByTitle('ワークスペース').click()
+  await p.getByText('読み書きで開く', { exact: true }).click()
+  await expect(p.getByText('新規 Canvas を追加')).toBeVisible()
+  await p.keyboard.press('Escape')
+}
+
+test('denial, cancellation and write failure keep edits for a single retry', async ({page:p}) => {
+  await openDisk(p)
+  await p.locator('nav [title="テキスト"]').click()
+  await p.locator('aside textarea').first().fill('変更を保持')
+  const save = p.getByTitle('保存',{exact:true})
+  const status = p.locator('.dot[role="status"]')
+  const content = () => p.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
+    return (await handle.getFile()).text()
+  })
+  await p.evaluate(async () => {
+    const dir = await (window as any).showDirectoryPicker()
+    let tries = 0
+    dir.requestPermission = async () => {
+      if (++tries === 1) return 'denied'
+      if (tries === 2) throw new DOMException('cancel','AbortError')
+      return 'granted'
+    }
+    const proto = FileSystemWritableFileStream.prototype
+    const write = proto.write
+    proto.write = async () => {
+      proto.write = write
+      throw new DOMException('容量不足','QuotaExceededError')
+    }
+  })
+  for (const reason of ['書き込み権限','キャンセル','容量不足']) {
+    await save.click()
+    await expect(p.getByRole('alert')).toContainText(reason)
+    await expect(status).toHaveAttribute('title','未保存の変更があります')
+    expect(await content()).toBe('{}')
+  }
+  await p.evaluate(async () => {
+    const dir = await (window as any).showDirectoryPicker()
+    dir.requestPermission = () => new Promise(resolve => {
+      (window as any).finishSave = () => resolve('granted')
+    })
+  })
+  await save.click()
+  await expect(p.locator('.shell')).toHaveAttribute('inert','')
+  expect(await p.evaluate(() => {
+    const blocked = !window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,cancelable:true}))
+    ;(window as any).finishSave()
+    return blocked
+  })).toBe(true)
+  await expect(status).toHaveAttribute('title','変更なし')
+  expect(JSON.parse(await content()).nodes[0].text).toBe('変更を保持')
+  await expect(p.getByRole('alert')).toHaveCount(0)
 })

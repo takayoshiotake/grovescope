@@ -263,6 +263,13 @@ footer button {
   border-radius: 6px;
   overflow: hidden;
 }
+main > div[role='alert'] {
+  padding: 6px 10px;
+  max-width: 90%;
+  width: max-content;
+  border-radius: 6px;
+  pointer-events: none;
+}
 main > [role='alert'] {
   position: absolute;
   bottom: 14px;

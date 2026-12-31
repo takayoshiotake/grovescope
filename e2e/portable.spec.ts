@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('http://localhost/', route =>
+    route.fulfill({contentType:'text/html',body:readFileSync('dist/index.html')}))
+  await page.goto('http://localhost/')
+})
+
+test('edit one line, download, reopen and compare all Canvas fields', async ({page}) => {
+  const common = { y:0, width:210, height:130, vendor:{ flags:[true,2] } }
+  const doc = {
+    vendor:{ schema:3 },
+    nodes:[
+      {...common,id:'g',type:'group',label:'資料',x:-50,y:-70,width:850,height:300},
+      {...common,id:'t',type:'text',text:'修正前',x:0},
+      {...common,id:'f',type:'file',file:'note.md',subpath:'#one',x:260},
+      {...common,id:'l',type:'link',url:'https://example.org/',x:520},
+    ],
+    edges:[{id:'e',fromNode:'t',toNode:'f',fromSide:'right',toSide:'left',vendor:{weight:0}}],
+  }
+  const input = page.locator('input[type=file]').first()
+  await input.setInputFiles({name:'sample.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))})
+  await page.locator('.react-flow__node[data-id="t"]').click()
+  await page.locator('aside textarea').first().fill('修正後')
+  doc.nodes[1].text = '修正後'
+  for (let i=0;i<2;i++) {
+    const pending = page.waitForEvent('download')
+    await page.getByTitle('保存',{exact:true}).click()
+    const file = await pending
+    const data = readFileSync(await file.path())
+    expect(JSON.parse(data.toString())).toEqual(doc)
+    if (i===0) {
+      await input.setInputFiles({name:'again.canvas',mimeType:'application/json',buffer:data})
+      await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue('again.canvas')
+    }
+  }
+})
+
+test('recovery warning persists until a backup succeeds', async ({page}) => {
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem
+    let failures = 2
+    Storage.prototype.setItem = function(key,value) {
+      if (key === 'grovescope.backup' && failures-- > 0) throw new DOMException('full','QuotaExceededError')
+      return original.call(this,key,value)
+    }
+  })
+  await page.locator('nav [title="テキスト"]').click()
+  const warning = page.getByText(/復旧用コピーを更新できません/)
+  await expect(warning).toBeVisible()
+  await page.locator('aside textarea').first().fill('再試行')
+  await expect(warning).toBeVisible()
+  await page.locator('aside textarea').first().fill('復旧可能')
+  await expect(warning).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toContain('復旧可能')
+  await page.reload()
+  await page.getByRole('button',{name:'前回を復旧'}).click()
+  await expect(page.locator('.react-flow__node')).toContainText('復旧可能')
+  await expect(page.locator('.dot[role="status"]')).toHaveAttribute('title','未保存の変更があります')
+})
+
+test('cancel recovery without overwriting either version', async ({page}) => {
+  const original = JSON.stringify({name:'previous.canvas',doc:{nodes:[],edges:[],vendor:true}})
+  await page.evaluate(value => localStorage.setItem('grovescope.backup',value),original)
+  await page.reload()
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('今の編集')
+  page.once('dialog', dialog => dialog.dismiss())
+  await page.getByRole('button',{name:'前回を復旧'}).click()
+  await expect(page.locator('#primary')).toHaveValue('今の編集')
+  expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toBe(original)
+})
