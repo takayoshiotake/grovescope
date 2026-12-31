@@ -36,7 +36,9 @@ export function layerReferences(doc: Document): Document {
   for (const n of nodes) {
     if (!before.get(n.id)!.length && !after.get(n.id)!.length)
       throw Error('参照につながっていないノードがあります。配置は変更していません')
-    ;(columns[rank.get(n.id)!] ??= []).push(n)
+    const level = rank.get(n.id)!
+    columns[level] ??= []
+    columns[level].push(n)
     x = Math.min(x, n.x)
     top = Math.min(top, n.y)
   }

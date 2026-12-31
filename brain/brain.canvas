@@ -312,6 +312,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "layout-reading-order",
+      "type": "text",
+      "x": -1100,
+      "y": 880,
+      "width": 356,
+      "height": 320,
+      "text": "## 何をたどる図なのか\n\n2026-12-31 · 文書を探す、判断の根拠を読む、次の版へ進む。用途ごとに入口と近接させる対象が異なる。参照図を一列にすると分岐を失い、一律の階層化は知識マップの線を長くした。\n\n位置と線の接続辺を変える操作は明示的に選べるようにする。[比較・検査・文献](https://github.com/takayoshiotake/grovescope/blob/main/docs/design.md#canvas-layout)",
+      "grovescope": {
+        "tags": [
+          "decision",
+          "UI"
+        ],
+        "links": [
+          {
+            "file": "docs/library.canvas",
+            "node": "doc-design"
+          }
+        ]
+      }
     }
   ],
   "edges": [
@@ -538,6 +559,18 @@
       "fromSide": "bottom",
       "toSide": "top",
       "label": "判断記録を文書に結ぶ",
+      "toEnd": "arrow",
+      "grovescope": {
+        "type": "references"
+      }
+    },
+    {
+      "id": "link-workspace-layout",
+      "fromNode": "project-workspace",
+      "toNode": "layout-reading-order",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "文書の探し方",
       "toEnd": "arrow",
       "grovescope": {
         "type": "references"
