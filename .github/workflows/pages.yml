@@ -30,6 +30,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run e2e
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright test e2e/portable.spec.ts --browser=firefox --browser=webkit
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
