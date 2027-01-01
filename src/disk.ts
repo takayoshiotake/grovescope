@@ -13,6 +13,17 @@ export const getPicker = () =>
       showDirectoryPicker?: (options: { mode: 'readwrite' }) => Promise<Dir>
     }
   ).showDirectoryPicker
+// File.text() would make malformed bytes indistinguishable from a literal U+FFFD.
+export async function canvasSource(file: File) {
+  const bytes = await file.arrayBuffer()
+  try {
+    // Keep the BOM for the external-change check. read() consumes it when parsing.
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+  } catch {
+    throw Error(file.name + ' を UTF-8 として読み込めません。')
+  }
+}
+
 export async function loadDisk(root: Dir) {
   let config: Workspace | undefined
   for await (const item of root.values()) {
@@ -49,7 +60,7 @@ export async function loadDisk(root: Dir) {
       }
       if (entry.kind !== 'file' || !/[.]canvas$/i.test(entry.name)) continue
       try {
-        const source = await (await (entry as FileSystemFileHandle).getFile()).text()
+        const source = await canvasSource(await (entry as FileSystemFileHandle).getFile())
         const doc = read(source)
         layers.push({ doc, saved: doc, name: base + entry.name, opacity: 0, disk: { dir, source } })
       } catch {
@@ -71,7 +82,7 @@ async function put(handle: FileSystemFileHandle, data: string | File, expected: 
   } as FileSystemCreateWritableOptions)
   try {
     const file = await handle.getFile()
-    if (expected === null ? file.size !== 0 : (await file.text()) !== expected)
+    if (expected === null ? file.size !== 0 : (await canvasSource(file)) !== expected)
       throw Error('外部で変更されています。上書きを中止しました。コピーを保存してください。')
     await stream.write(data)
     await stream.close()

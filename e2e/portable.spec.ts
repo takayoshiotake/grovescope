@@ -240,8 +240,8 @@ test('a delayed file read cannot carry an editor from the previous Canvas', asyn
   const node = page.locator('.react-flow__node[data-id="shared"]')
   await node.click()
   await page.evaluate(() => {
-    const read = File.prototype.text
-    File.prototype.text = async function () {
+    const read = File.prototype.arrayBuffer
+    File.prototype.arrayBuffer = async function () {
       if (this.name === 'next.canvas')
         await new Promise<void>(resolve => { (window as any).finishRead = resolve })
       return read.call(this)
