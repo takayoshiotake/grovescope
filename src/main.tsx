@@ -1680,7 +1680,7 @@ function App() {
               editor === 'json'
                 ? JSON.stringify(doc, null, 2)
                 : editor === 'text'
-                  ? card?.text ?? ''
+                  ? String(card?.text ?? '')
                   : String(card?.grovescope?.body ?? card?.text ?? '')
             }
             origin={editorOrigin}
