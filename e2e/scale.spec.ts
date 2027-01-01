@@ -21,6 +21,18 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   await page.locator('input[type=file]').first().setInputFiles({name:'scale.canvas',mimeType:'application/json',buffer})
   await page.locator('.react-flow__node[data-id="0"]').waitFor({timeout:60000})
   const graph = await frame()
+  const graphTimes:number[] = []
+  for (const i of [size-1,0,size-2,1,size-1]) {
+    const before = await frame()
+    await search.fill(nodes[i].text)
+    await page.locator(`select[aria-label="検索結果"] option[value="${i}"]`).waitFor({state:'attached'})
+    graphTimes.push(Math.round((await frame())-before))
+  }
+  console.log('graph-search-ms',JSON.stringify({size,deep,graphTimes,
+    median:[...graphTimes].sort((a,b)=>a-b)[2]}))
+  await search.clear()
+  await expect(page.getByLabel('検索結果',{exact:true})).toHaveCount(0)
+  const switchStart = await frame()
   await page.getByLabel('ビュー',{exact:true}).selectOption({label:'エクスプローラー'})
   await nav.locator('[aria-current]').first().waitFor()
   const explorer = await frame()
@@ -38,6 +50,6 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   await expect(nav.getByText(nodes[size-1].text,{exact:true})).toBeFocused()
   const restore = await frame()
   console.log('scale-ms',JSON.stringify({size,deep,graph:Math.round(graph-start),
-    explorer:Math.round(explorer-graph),times,median:[...times].sort((a,b)=>a-b)[2],
+    explorer:Math.round(explorer-switchStart),times,median:[...times].sort((a,b)=>a-b)[2],
     restore:Math.round(restore-before)}))
 })
