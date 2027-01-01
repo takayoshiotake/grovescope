@@ -33,7 +33,7 @@ import { arrange, reparent, insert } from './editing'
 import { backup, backupKey, decodeBackup } from './storage'
 import { Views, viewGroups, views as modes } from './Views'
 import { title, workSummary, analyze, layout, metadata, type Meta } from './work'
-import { useMemo, useEffect, useRef, useState } from 'react'
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Background,
@@ -129,6 +129,15 @@ function App() {
     return () => clearTimeout(timer)
   }, [receipt,doc,name])
   const lock = useRef(false)
+  // Making the shell inert during a disk write can blur the active control.
+  const saveOrigin = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (saving) return
+    const origin = saveOrigin.current
+    saveOrigin.current = null
+    if (origin?.isConnected && document.activeElement === document.body)
+      origin.focus({ preventScroll: true })
+  }, [saving])
   const [reading, setReading] = useState<string[]>([])
   const base = prefix(layers[active]?.name ?? '')
   const disk = layers[active]?.disk
@@ -560,6 +569,8 @@ function App() {
       read(source)
       if (disk && !copy) {
         lock.current = true
+        const origin = document.activeElement
+        saveOrigin.current = origin instanceof HTMLElement && origin !== document.body ? origin : null
         setSaving(true)
         try {
           await overwrite(disk, name.slice(base.length), source)
