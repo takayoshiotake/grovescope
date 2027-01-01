@@ -786,6 +786,7 @@ function App() {
         select(copy.nodes.map((n) => n.id))
       }
       if (['delete', 'backspace'].includes(k)) {
+        if (e.target instanceof Element && e.target.closest('button,a,summary,[contenteditable]')) return
         e.preventDefault()
         del()
       }
