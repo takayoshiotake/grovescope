@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { lastCheck } from './checks'
 import { Asset, SourceFolder } from './Assets'
 import { Styles, Tags } from './Tags'
@@ -69,8 +70,9 @@ export function WorkCard({ n, info, toggle }: { n: Card; info: NonNullable<Summa
     </div>
   )
 }
-function CardView({ data, selected }: NodeProps<FlowCard>) {
-  const n = data.card
+const CardView = memo(function CardView({
+  card: n, selected, work, toggle,
+}: FlowCard['data'] & { selected: boolean }) {
   return (
     <>
       <NodeResizer
@@ -82,8 +84,8 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
       {sides.map((p) => (
         <Handle type="source" key={p} id={p} position={p} />
       ))}
-      {data.work ? (
-        <WorkCard n={n} info={data.work} toggle={data.toggle} />
+      {work ? (
+        <WorkCard n={n} info={work} toggle={toggle} />
       ) : n.type === 'group' ? (
         <strong className="group-title">{n.label || 'グループ'}</strong>
       ) : (
@@ -115,15 +117,15 @@ function CardView({ data, selected }: NodeProps<FlowCard>) {
       )}
     </>
   )
-}
+})
 function LayerCard(props: NodeProps<FlowCard>) {
   const ref = props.data.sourceDoc
   return ref ? (
     <Styles.Provider value={ref.tagStyles}>
-      <SourceFolder.Provider value={props.data.sourceBase}><CardView {...props} /></SourceFolder.Provider>
+      <SourceFolder.Provider value={props.data.sourceBase}><CardView {...props.data} selected={props.selected} /></SourceFolder.Provider>
     </Styles.Provider>
   ) : (
-    <CardView {...props} />
+    <CardView {...props.data} selected={props.selected} />
   )
 }
 export const nodeTypes = { card: LayerCard }
