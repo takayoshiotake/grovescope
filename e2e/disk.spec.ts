@@ -58,12 +58,12 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   expect(await content()).toBe('{"external":true}')
 })
 
-async function openDisk(p: import('@playwright/test').Page) {
+async function openDisk(p: import('@playwright/test').Page, initial = '{}') {
   await p.route('http://localhost/', (route) =>
     route.fulfill({ contentType: 'text/html', body: readFileSync('dist/index.html') }),
   )
   await p.goto('http://localhost/')
-  await p.evaluate(async () => {
+  await p.evaluate(async source => {
     const dir = await navigator.storage.getDirectory()
     Object.assign(dir, { requestPermission: async () => 'granted' })
     Object.assign(window, { showDirectoryPicker: async () => dir })
@@ -72,10 +72,10 @@ async function openDisk(p: import('@playwright/test').Page) {
     )
       .createWritable()
       .then(async (s) => {
-        await s.write('{}')
+        await s.write(source)
         await s.close()
       })
-  })
+  }, initial)
   await p.getByTitle('ワークスペース').click()
   await p.getByText('読み書きで開く', { exact: true }).click()
   await expect(p.getByText('新規 Canvas を追加')).toBeVisible()
@@ -209,21 +209,15 @@ test('pending recovery pauses automatic overwrites until the candidate is resolv
 })
 
 test('an external invalid byte cannot pass the direct save comparison', async ({ page }) => {
-  await openDisk(page)
-  const write = (invalid:boolean) => page.evaluate(async broken => {
-    const handle = await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
-    const stream = await handle.createWritable()
-    await stream.write(new Blob(['{"vendor":"', broken ? new Uint8Array([255]) : '�', '"}']))
-    await stream.close()
-  }, invalid)
-  await write(false)
-  await page.getByTitle('ワークスペース').click()
-  await page.getByText('読み書きで開く', {exact:true}).click()
-  await expect(page.getByText('読み込み中…', {exact:true})).toHaveCount(0)
-  await page.keyboard.press('Escape')
+  await openDisk(page, '{"vendor":"�"}')
   await page.locator('nav [title="テキスト"]').click()
   await page.locator('#primary').fill('残す編集')
-  await write(true)
+  await page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
+    const stream = await handle.createWritable()
+    await stream.write(new Blob(['{"vendor":"', new Uint8Array([255]), '"}']))
+    await stream.close()
+  })
   await page.getByTitle('保存', {exact:true}).click()
   await expect(page.getByRole('alert')).toContainText('UTF-8')
   await expect(page.locator('#primary')).toHaveValue('残す編集')
