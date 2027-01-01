@@ -406,6 +406,15 @@ function App() {
       () => void flow.setCenter(n.x + n.width / 2, n.y + n.height / 2, { zoom: 1 }),
     )
   }
+  function jumpToNode(n: Card) {
+    locate(n)
+    requestAnimationFrame(() => {
+      const target = board.current?.querySelector<HTMLElement>(
+        `.react-flow__node[data-id="${CSS.escape(n.id)}"]`,
+      )
+      target?.focus({ preventScroll: true })
+    })
+  }
   function branch(sibling = false) {
     if (!card) return
     const parent = sibling ? model.parent.get(card.id) : card.id
@@ -1074,13 +1083,7 @@ function App() {
                 value=""
                 onChange={(e) => {
                   const node = byId.get(e.target.value)!
-                  locate(node)
-                  requestAnimationFrame(() => {
-                    const target = board.current?.querySelector<HTMLElement>(
-                      `.react-flow__node[data-id="${CSS.escape(node.id)}"]`,
-                    )
-                    target?.focus({ preventScroll: true })
-                  })
+                  jumpToNode(node)
                 }}
               >
                 <option disabled value="">
@@ -1462,7 +1465,7 @@ function App() {
                           save={(links) => update(card, { links })}
                           jump={(i, n) => {
                             switchTo(i)
-                            locate(n)
+                            jumpToNode(n)
                           }}
                         />
                       )}
@@ -1604,7 +1607,7 @@ function App() {
                       <Impact
                         model={model}
                         scope={scope}
-                        jump={locate}
+                        jump={jumpToNode}
                         only={only}
                         toggle={() => {
                           setOnly(!only)
@@ -1637,7 +1640,7 @@ function App() {
                       select(id ? [id] : [])
                     }}>
                     {id => <Views doc={doc} model={model} view={view} documentId={id}
-                      resultIds={resultIds} filtering={filtering} open={locate}
+                      resultIds={resultIds} filtering={filtering} open={jumpToNode}
                       update={update} modify={modify}
                       editBody={n => { select([n.id]); setEditor('markdown') }} />}
                   </Explorer>
@@ -1647,7 +1650,7 @@ function App() {
                   view={view}
                   resultIds={resultIds}
                   filtering={filtering}
-                  open={locate}
+                  open={jumpToNode}
                   update={update}
                   modify={modify}
                   editBody={(n) => {
