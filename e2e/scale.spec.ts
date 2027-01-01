@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 
 for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'), async ({page}) => {
   test.setTimeout(120000)
-  const size = Number(process.env.GROVESCOPE_SCALE ?? 1000)
+  const size = Number(process.env.GROVESCOPE_SCALE ?? 10000)
   const nodes = Array.from({length:size},(_,i) => ({
     id:String(i),type:'text',text:'entry-'+String(i).padStart(6,'0'),
     x:i%40*300,y:Math.floor(i/40)*200,width:240,height:150
@@ -30,7 +30,12 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   }
   console.log('graph-search-ms',JSON.stringify({size,deep,graphTimes,
     median:[...graphTimes].sort((a,b)=>a-b)[2]}))
-  await search.clear()
+  await page.getByLabel('検索結果',{exact:true}).selectOption(String(size-1))
+  const target = page.locator(`.react-flow__node[data-id="${size-1}"]`)
+  await expect(target).toBeInViewport()
+  await expect(target).toHaveClass(/selected/)
+  await expect(search).toHaveValue('')
+  console.log('mounted-nodes',await page.locator('.react-flow__node').count())
   await expect(page.getByLabel('検索結果',{exact:true})).toHaveCount(0)
   const switchStart = await frame()
   await page.getByLabel('ビュー',{exact:true}).selectOption({label:'エクスプローラー'})
