@@ -24,7 +24,7 @@ export function Editor({
   const { dir, add } = useContext(Files)
   const [writing, setWriting] = useState(false)
   async function insert(file: File) {
-    if (!dir || writing) return
+    if (!dir || writing || mode === 'プレビュー') return
     const t = dialog.current!.querySelector('textarea')!,
       a = t.selectionStart,
       b = t.selectionEnd
@@ -142,8 +142,8 @@ export function Editor({
         <small>{text.length.toLocaleString()} 文字</small>
         {dir && !json && (
           <button
-            disabled={writing}
-            title="assets に直ちに保存"
+            disabled={writing || mode === 'プレビュー'}
+            title={mode === 'プレビュー' ? '編集または分割で挿入位置を選択' : 'assets に直ちに保存'}
             onClick={() => {
               const i = document.createElement('input')
               i.type = 'file'
