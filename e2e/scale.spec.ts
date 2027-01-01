@@ -19,7 +19,7 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
     requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now())))))
   const start = await frame()
   await page.locator('input[type=file]').first().setInputFiles({name:'scale.canvas',mimeType:'application/json',buffer})
-  await page.locator('.react-flow__node[data-id="0"]').waitFor({timeout:60000})
+  await page.locator('.react-flow__node').first().waitFor({timeout:60000})
   const graph = await frame()
   const graphTimes:number[] = []
   for (const i of [size-1,0,size-2,1,size-1]) {
