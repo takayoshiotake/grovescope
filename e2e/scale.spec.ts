@@ -30,6 +30,11 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   }
   console.log('graph-search-ms',JSON.stringify({size,deep,graphTimes,
     median:[...graphTimes].sort((a,b)=>a-b)[2]}))
+  if (deep) {
+    // A text search dims nonmatches but must not hide the path to the match.
+    await expect(page.locator('.react-flow__edge[data-id="e0"]')).toHaveCount(1)
+    await expect(page.locator('.react-flow__node[data-id="0"]')).toHaveClass(/dim/)
+  }
   await search.clear()
   await expect(page.getByLabel('検索結果',{exact:true})).toHaveCount(0)
   const switchStart = await frame()

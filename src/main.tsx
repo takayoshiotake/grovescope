@@ -206,11 +206,16 @@ function App() {
 
   const model = useMemo(() => analyze(doc), [doc])
   const [folds, setFolds] = useState<string[]>([])
-  const hidden = new Set<string>()
-  for (const { n } of model.rows) {
-    const p = model.parent.get(n.id)
-    if (p !== undefined && (folds.includes(p) || hidden.has(p))) hidden.add(n.id)
-  }
+  const folded = useMemo(() => new Set(folds), [folds])
+  const hidden = useMemo(() => {
+    const ids = new Set<string>()
+    if (!folded.size) return ids
+    for (const { n } of model.rows) {
+      const p = model.parent.get(n.id)
+      if (p !== undefined && (folded.has(p) || ids.has(p))) ids.add(n.id)
+    }
+    return ids
+  }, [model, folded])
   const [wbg, setWbg] = useState(false)
   const [only, setOnly] = useState(false)
   const [relation, highlight] = useState('')
@@ -318,14 +323,40 @@ function App() {
   const filtering = Object.values(filter).some(Boolean) || !!query.trim()
   const results = filtering ? cards.filter((n) => matches(n, query, filter, model)) : cards
   const resultIds = new Set(results.map((n) => n.id))
-  const visible = (id: string) =>
+  // Ordinary searches dim cards without changing edge visibility.
+  const readyIds = filter.ready ? resultIds : undefined
+  const visible = useMemo(() => (id: string) =>
     subset
       ? subset.ids.has(id)
       : isolated
         ? scope.ids.has(id)
-        : filter.ready
-          ? resultIds.has(id)
-          : !hidden.has(id)
+        : readyIds
+          ? readyIds.has(id)
+          : !hidden.has(id),
+    [subset, isolated, scope, readyIds, hidden],
+  )
+  const graphEdges = useMemo(() => [
+    ...refs.edges,
+    ...(doc.edges ?? []).map((e) => ({
+      ...lineView(e, model.byId, lines.includes(e.id)),
+      hidden:
+        !visible(e.fromNode) ||
+        !visible(e.toNode) ||
+        !!(isolated && e.grovescope?.type !== 'depends_on'),
+      className: near
+        ? near.lines.has(e.id)
+          ? 'path-edge'
+          : 'muted-edge'
+        : tracing
+          ? scope.ids.has(e.fromNode) &&
+            scope.ids.has(e.toNode) &&
+            e.grovescope?.type === 'depends_on'
+            ? 'path-edge'
+            : 'muted-edge'
+          : '',
+      type: orthogonal ? 'smoothstep' : 'default',
+    })),
+  ], [refs.edges, doc.edges, model, lines, visible, isolated, near, tracing, scope, orthogonal])
   function fitVisible() {
     requestAnimationFrame(() => {
       const panel = board.current?.querySelector('aside')
@@ -1137,13 +1168,13 @@ function App() {
               <button
                 onClick={() =>
                   setFolds(
-                    folds.includes(card.id)
+                    folded.has(card.id)
                       ? folds.filter((x) => x !== card.id)
                       : [...folds, card.id],
                   )
                 }
               >
-                {folds.includes(card.id) ? '展開' : '折り畳む'}
+                {folded.has(card.id) ? '展開' : '折り畳む'}
               </button>
             )}
             {model.cycles.size > 0 && (
@@ -1256,7 +1287,7 @@ function App() {
                     hidden: !visible(n.id),
                     className:
                       n.type +
-                      (folds.includes(n.id) ? ' folded' : '') +
+                      (folded.has(n.id) ? ' folded' : '') +
                       (near
                         ? near.ids.has(n.id)
                           ? ' neighbor'
@@ -1274,28 +1305,7 @@ function App() {
                             : ''),
                   })),
                 ]}
-                edges={[
-                  ...refs.edges,
-                  ...edges.map((e) => ({
-                    ...lineView(e, byId, lines.includes(e.id)),
-                    hidden:
-                      !visible(e.fromNode) ||
-                      !visible(e.toNode) ||
-                      !!(isolated && e.grovescope?.type !== 'depends_on'),
-                    className: near
-                      ? near.lines.has(e.id)
-                        ? 'path-edge'
-                        : 'muted-edge'
-                      : tracing
-                        ? scope.ids.has(e.fromNode) &&
-                          scope.ids.has(e.toNode) &&
-                          e.grovescope?.type === 'depends_on'
-                          ? 'path-edge'
-                          : 'muted-edge'
-                        : '',
-                    type: orthogonal ? 'smoothstep' : 'default',
-                  })),
-                ]}
+                edges={graphEdges}
                 connectionMode={ConnectionMode.Loose}
                 deleteKeyCode={null}
                 minZoom={0.1}
