@@ -191,3 +191,16 @@ test('expanding the visible text preserves a separate Markdown body', async ({pa
   node.text = '見出し\r\n改訂'
   expect(JSON.parse(readFileSync(await (await pending).path(),'utf8'))).toEqual(doc)
 })
+
+test('keyboard users can continue editing after showing an Explorer entry on the graph', async ({page}) => {
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('戻って編集する項目')
+  await page.getByLabel('ビュー',{exact:true}).selectOption('文書')
+  const jump = page.getByRole('button',{name:'グラフで表示',exact:true}).first()
+  await jump.focus()
+  await jump.press('Enter')
+  await expect(page.getByLabel('ビュー',{exact:true})).toHaveValue('グラフ')
+  await expect(page.locator('.react-flow__node').filter({hasText:'戻って編集する項目'})).toBeFocused()
+  await page.keyboard.press('F2')
+  await expect(page.getByRole('textbox',{name:'Markdown 原文'})).toHaveValue('戻って編集する項目')
+})
