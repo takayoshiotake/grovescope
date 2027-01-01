@@ -142,15 +142,22 @@ function App() {
   const [reading, setReading] = useState<string[]>([])
   const base = prefix(layers[active]?.name ?? '')
   const disk = layers[active]?.disk
+  const [recover, setRecover] = useState(() => {
+    try {
+      return localStorage.getItem(backupKey)
+    } catch {
+      return null
+    }
+  })
   useEffect(() => {
-    if (!auto || !disk || !dirty || saving || editor || busy) return
+    if (!auto || !disk || !dirty || recover || saving || editor || busy) return
     const t = setInterval(() => {
       // An automatic write makes the shell inert and can interrupt IME conversion.
       if (composing.current && composing.current === document.activeElement) return
       if (!document.querySelector('dialog[open]')) void save()
     }, 2000)
     return () => clearInterval(t)
-  }, [auto, disk, doc, dirty, saving, editor, busy])
+  }, [auto, disk, doc, dirty, recover, saving, editor, busy])
   const otherDirty = layers.some((l, i) => i !== active && l.doc !== l.saved)
   const refs = useMemo(() => overlay(layers, active, doc), [layers, active, doc])
   function switchTo(i: number) {
@@ -192,13 +199,6 @@ function App() {
   const [query, setQuery] = useState('')
   const hasBackup = useRef(false)
   const [backupFailed, setBackupFailed] = useState(false)
-  const [recover, setRecover] = useState(() => {
-    try {
-      return localStorage.getItem(backupKey)
-    } catch {
-      return null
-    }
-  })
   const lastBackup = useRef(recover)
   const backupName = useMemo(() => {
     if (!recover) return ''
@@ -1284,7 +1284,10 @@ function App() {
               </button>
               <button
                 onClick={() => {
-                  if (!confirm(`「${backupName}」の復旧データを削除しますか？ 元のファイルは残ります。`)) return
+                  const after = auto && disk
+                    ? '現在のファイル「' + name + '」の自動保存を再開します。'
+                    : '元のファイルは残ります。'
+                  if (!confirm(`「${backupName}」の復旧データを削除しますか？ ${after}`)) return
                   try {
                     if (!backupUnchanged()) return
                     localStorage.removeItem(backupKey)
