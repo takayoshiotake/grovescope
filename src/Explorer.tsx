@@ -119,9 +119,11 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
+  const [expanded, setExpanded] = useState<{ file: string; id: string; count: number }>()
+  const childLimit = expanded && expanded.file === name && expanded.id === current?.id ? expanded.count : 80
   type Place = { id: string; file: string; top: number; continuous: boolean
     query: string; filter: Filter; mode: string; tag: string; category: string
-    limit: number; anchor?: string; hidden: string[]; navTop: number }
+    childLimit: number; limit: number; anchor?: string; hidden: string[]; navTop: number }
   const [preview, setPreview] = useState(false)
   const [back, setBack] = useState<Place[]>([])
   const [forward, setForward] = useState<Place[]>([])
@@ -167,7 +169,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   }
   function append(stack: Place[]) {
     return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all,
-      query, filter, mode, tag, category, limit, anchor, hidden, navTop:nav.current?.scrollTop ?? 0}] : stack
+      query, filter, mode, tag, category, childLimit, limit, anchor, hidden, navTop:nav.current?.scrollTop ?? 0}] : stack
   }
   function go(id: string, layer?: number) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
@@ -196,6 +198,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       tagBy(spot.tag)
       classify(spot.category)
       more(spot.limit)
+      setExpanded({ file: spot.file, id: spot.id, count: spot.childLimit })
       center(spot.anchor)
       fold(spot.hidden)
       readAll(spot.continuous)
@@ -370,7 +373,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       </div>}
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
       {!all && !filtering && current && (direct.length > 0 || shortcuts.length > 0) &&
-        <Contents key={JSON.stringify([name,current.id])} nodes={direct} tiles={tiles}
+        <Contents nodes={direct} tiles={tiles} limit={childLimit}
+          more={count => setExpanded({ file: name, id: current.id, count })}
           change={setTiles} go={go} shortcuts={shortcuts.length ? links(shortcuts) : null} />}
     </div>
     {info && current && <section ref={details} tabIndex={-1} aria-label="ノード詳細">
@@ -401,10 +405,10 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   </div>
 }
 
-function Contents({nodes,tiles,change,go,shortcuts}: {
+function Contents({nodes,tiles,change,go,shortcuts,limit,more}: {
+  limit:number; more:(count:number)=>void
   nodes:Card[]; tiles:boolean; change:(value:boolean)=>void; go:(id:string)=>void; shortcuts:ReactNode
 }) {
-  const [limit,more] = useState(80)
   const counts = new Map<string,number>()
   for (const node of nodes) counts.set(title(node),(counts.get(title(node)) ?? 0)+1)
   return <div role="navigation" className="node-contents" aria-label="直下の項目">
