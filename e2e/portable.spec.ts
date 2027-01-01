@@ -77,3 +77,21 @@ test('cancel recovery without overwriting either version', async ({page}) => {
   await expect(page.locator('#primary')).toHaveValue('今の編集')
   expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toBe(original)
 })
+
+for (const action of ['前回を復旧','復旧データを破棄']) {
+  test(action + ' preserves a newer backup and current edits', async ({page}) => {
+    const snapshot = (name:string) => JSON.stringify({name,doc:{nodes:[],edges:[]}})
+    const newer = snapshot('new.canvas')
+    await page.evaluate(value => localStorage.setItem('grovescope.backup',value),snapshot('old.canvas'))
+    await page.reload()
+    await page.locator('nav [title="テキスト"]').click()
+    await page.locator('#primary').fill('今の編集')
+    await page.evaluate(value => localStorage.setItem('grovescope.backup',value),newer)
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByRole('button',{name:action}).click()
+    expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toBe(newer)
+    await expect(page.locator('#primary')).toHaveValue('今の編集')
+    await expect(page.getByText(/復旧データが変更されました/)).toBeVisible()
+    await expect(page.getByText(/自動保存停止中/)).toBeVisible()
+  })
+}
