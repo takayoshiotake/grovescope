@@ -58,12 +58,12 @@ test('direct save, attachments and external changes', async ({ page: p }) => {
   expect(await content()).toBe('{"external":true}')
 })
 
-async function openDisk(p: import('@playwright/test').Page) {
+async function openDisk(p: import('@playwright/test').Page, initial = '{}') {
   await p.route('http://localhost/', (route) =>
     route.fulfill({ contentType: 'text/html', body: readFileSync('dist/index.html') }),
   )
   await p.goto('http://localhost/')
-  await p.evaluate(async () => {
+  await p.evaluate(async source => {
     const dir = await navigator.storage.getDirectory()
     Object.assign(dir, { requestPermission: async () => 'granted' })
     Object.assign(window, { showDirectoryPicker: async () => dir })
@@ -72,10 +72,10 @@ async function openDisk(p: import('@playwright/test').Page) {
     )
       .createWritable()
       .then(async (s) => {
-        await s.write('{}')
+        await s.write(source)
         await s.close()
       })
-  })
+  }, initial)
   await p.getByTitle('ワークスペース').click()
   await p.getByText('読み書きで開く', { exact: true }).click()
   await expect(p.getByText('新規 Canvas を追加')).toBeVisible()
@@ -206,4 +206,25 @@ test('pending recovery pauses automatic overwrites until the candidate is resolv
   await page.clock.runFor(2500)
   await expect(status).toHaveAttribute('title', '変更なし')
   expect(JSON.parse(await content()).nodes[0].text).toBe('今の編集')
+})
+
+test('an external invalid byte cannot pass the direct save comparison', async ({ page }) => {
+  await openDisk(page, '{"vendor":"�"}')
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('残す編集')
+  await page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
+    const stream = await handle.createWritable()
+    await stream.write(new Blob(['{"vendor":"', new Uint8Array([255]), '"}']))
+    await stream.close()
+  })
+  await page.getByTitle('保存', {exact:true}).click()
+  await expect(page.getByRole('alert')).toContainText('UTF-8')
+  await expect(page.locator('#primary')).toHaveValue('残す編集')
+  await expect(page.locator('.dot[role="status"]')).toHaveAttribute('title', '未保存の変更があります')
+  const bytes = await page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('demo.canvas')
+    return Array.from(new Uint8Array(await (await handle.getFile()).arrayBuffer()))
+  })
+  expect(Buffer.from(bytes)).toEqual(Buffer.concat([Buffer.from('{"vendor":"'), Buffer.from([255]), Buffer.from('"}')]))
 })

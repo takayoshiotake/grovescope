@@ -18,7 +18,7 @@ import { GeometryFields, type Bounds } from './GeometryFields'
 import { GuideMenu, GuideOverlay } from './Guides'
 import { alignBox, type Guide, type Axis } from './snap'
 import { Files } from './Assets'
-import { overwrite, type Assets } from './disk'
+import { canvasSource, overwrite, type Assets } from './disk'
 import { Layers, overlay, type Layer } from './Layers'
 declare const __ROADMAP__: string
 import { Shelf } from './Shelf'
@@ -557,7 +557,7 @@ function App() {
     if (!f || busy || lock.current || editor || document.querySelector('dialog[open]')) return
     setBusy(true)
     try {
-      replace(read(await f.text()), f.name)
+      replace(read(await canvasSource(f)), f.name)
     } catch (err) {
       setError('開けませんでした。' + String(err))
     } finally {

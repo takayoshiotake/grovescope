@@ -1,6 +1,6 @@
 import { PublicPicker } from './PublicPicker'
 import { MarkerType } from '@xyflow/react'
-import { getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
+import { canvasSource, getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
 import { configPath, order, prefix, resolveLink, workspace, type Workspace } from './workspace'
 import { githubFolder, githubWorkspace } from './github'
 import { useEffect, useRef, useState } from 'react'
@@ -32,7 +32,7 @@ async function readLayers(files: Assets, config?: Workspace) {
     if (/\.md$/i.test(name)) assets.set(name, file)
     if (!/\.canvas$/i.test(name)) continue
     try {
-      const doc = read(await file.text())
+      const doc = read(await canvasSource(file))
       layers.push({ name, doc, saved: doc, opacity: 0 })
     } catch {
       errors.push(name)
