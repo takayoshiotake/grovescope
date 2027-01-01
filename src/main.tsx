@@ -1057,7 +1057,16 @@ function App() {
               <select
                 aria-label="検索結果"
                 value=""
-                onChange={(e) => locate(byId.get(e.target.value)!)}
+                onChange={(e) => {
+                  const node = byId.get(e.target.value)!
+                  locate(node)
+                  requestAnimationFrame(() => {
+                    const target = board.current?.querySelector<HTMLElement>(
+                      `.react-flow__node[data-id="${CSS.escape(node.id)}"]`,
+                    )
+                    target?.focus({ preventScroll: true })
+                  })
+                }}
               >
                 <option disabled value="">
                   {results.length} 件
