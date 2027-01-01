@@ -229,3 +229,33 @@ test('return to an expanded group of children in Explorer', async ({page}) => {
   await expect(last).toBeInViewport()
   await expect(contents.getByLabel('子ノードの表示')).toHaveValue('タイル')
 })
+
+test('a delayed file read cannot carry an editor from the previous Canvas', async ({ page }) => {
+  const input = page.locator('input[type=file]').first()
+  const file = (name:string, text:string) => ({
+    name, mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({nodes:[{id:'shared', type:'text', text, x:0, y:0, width:240, height:140}]})),
+  })
+  await input.setInputFiles(file('first.canvas', '元の文章'))
+  const node = page.locator('.react-flow__node[data-id="shared"]')
+  await node.click()
+  await page.evaluate(() => {
+    const read = File.prototype.text
+    File.prototype.text = async function () {
+      if (this.name === 'next.canvas')
+        await new Promise<void>(resolve => { (window as any).finishRead = resolve })
+      return read.call(this)
+    }
+  })
+  await input.setInputFiles(file('next.canvas', '別の文章'))
+  await page.waitForFunction(() => !!(window as any).finishRead)
+  await page.keyboard.press('F2')
+  await page.evaluate(() => (window as any).finishRead())
+  await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue('next.canvas')
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(node).toContainText('別の文章')
+  await node.click()
+  await page.keyboard.press('F2')
+  await expect(page.getByLabel('Markdown 原文')).toHaveValue('別の文章')
+  await page.keyboard.press('Escape')
+})

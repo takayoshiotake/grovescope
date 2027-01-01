@@ -554,7 +554,7 @@ function App() {
     return true
   }
   async function open(f?: File) {
-    if (!f || busy) return
+    if (!f || busy || lock.current || editor || document.querySelector('dialog[open]')) return
     setBusy(true)
     try {
       replace(read(await f.text()), f.name)
@@ -807,8 +807,8 @@ function App() {
       if (dirty || otherDirty || lock.current) e.preventDefault()
     }
     function keys(e: KeyboardEvent) {
-      if (lock.current) {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') e.preventDefault()
+      if (lock.current || busy) {
+        if ((e.ctrlKey || e.metaKey) && ['s', 'o'].includes(e.key.toLowerCase())) e.preventDefault()
         return
       }
       if (editor || e.isComposing || document.querySelector('dialog[open]')) return
@@ -939,11 +939,11 @@ function App() {
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
-          if (!lock.current && !editor && e.dataTransfer.files.length)
+          if (e.dataTransfer.files.length)
             void open(e.dataTransfer.files[0])
         }}
       >
-        <header>
+        <header inert={busy}>
           <div className="brand">
             <Trees />
             <span>Grovescope</span>
@@ -1070,7 +1070,7 @@ function App() {
           ))}
           <button onClick={() => dialogViews.current?.close()}>閉じる</button>
         </dialog>
-        <div className="command-area">
+        <div className="command-area" inert={busy}>
           <div className="tools">
             <select
               aria-label="ビュー"
@@ -1747,8 +1747,8 @@ function App() {
         )}
         <footer>
           {cards.length} ノード　{edges.length} 接続線
-          <div aria-live="polite" className="save-receipt">{receipt?.message}</div>
-          <span hidden={!!receipt}>
+          <div aria-live="polite" className="save-receipt">{busy ? '読み込み中…' : receipt?.message}</div>
+          <span hidden={busy || !!receipt}>
             {graph
               ? wbg
                 ? 'WBG · 作業を選択して詳細と前提を確認'
