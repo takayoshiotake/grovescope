@@ -129,12 +129,16 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
   const restore = useRef<Place | null>(null)
+  const destination = useRef<string | null>(null)
   useEffect(() => {
     const place = restore.current
     if (reading.current) reading.current.scrollTop =
       place && place.file === name && place.id === current?.id ? place.top : 0
     if (place && nav.current) nav.current.scrollTop = place.navTop
     restore.current = null
+    if (destination.current === current?.id && !all)
+      reading.current?.querySelector<HTMLElement>('.reader .doc-head h3')?.focus()
+    destination.current = null
   }, [current?.id, all, name])
   const tagCounts = new Map<string,number>()
   const labels = new Map<string,number>()
@@ -171,8 +175,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all,
       query, filter, mode, tag, category, childLimit, limit, anchor, hidden, navTop:nav.current?.scrollTop ?? 0}] : stack
   }
-  function go(id: string, layer?: number) {
+  function go(id: string, layer?: number, keepRowFocus = false) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
+      if (!keepRowFocus) destination.current = id
       setBack(append(back))
       setForward([])
     }
@@ -349,7 +354,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
               !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return
             event.preventDefault()
             moveFocus(event.key,offset+i)
-          }} aria-current={current === n} onClick={() => go(n.id)}>
+          }} aria-current={current === n} onClick={() => go(n.id,active,true)}>
             {mode === '点検' && <small>{issues.get(n.id)?.join('・')}</small>}{title(n)}
             {(labels.get(title(n)) ?? 0) > 1 && <small>{n.id}</small>}
           </button>

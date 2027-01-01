@@ -156,7 +156,7 @@ export function Views({
             return (
               <article key={n.id}>
                 <div className="doc-head">
-                  <h3>{title(n)}</h3>
+                  <h3 tabIndex={-1}>{title(n)}</h3>
                   <button onClick={() => open(n)}>グラフで表示</button>
                   <button onClick={() => editBody(n)}>編集</button>
                 </div>
