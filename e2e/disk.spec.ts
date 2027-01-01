@@ -173,7 +173,14 @@ test('pending recovery pauses automatic overwrites until the candidate is resolv
   await page.getByLabel(/自動保存/).check()
   await page.keyboard.press('Escape')
   const previous = JSON.stringify({ name: 'other.canvas', doc: { vendor: true } })
-  await page.evaluate(data => localStorage.setItem('grovescope.backup', data), previous)
+  await page.evaluate(async data => {
+    localStorage.setItem('grovescope.backup', data)
+    const dir = await (window as any).showDirectoryPicker()
+    dir.requestPermission = async () => {
+      document.body.dataset.writeRequested = 'yes'
+      return 'granted'
+    }
+  }, previous)
   await page.locator('nav [title="テキスト"]').click()
   const field = page.locator('aside textarea').first()
   await field.fill('今の編集')
@@ -183,13 +190,19 @@ test('pending recovery pauses automatic overwrites until the candidate is resolv
     return (await handle.getFile()).text()
   })
   await page.clock.runFor(4500)
+  expect(await page.locator('body').getAttribute('data-write-requested')).toBeNull()
   expect(await content()).toBe('{}')
   expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toBe(previous)
   await expect(field).toHaveValue('今の編集')
   const status = page.locator('.dot[role="status"]')
   await expect(status).toHaveAttribute('title', '未保存の変更があります')
-  page.once('dialog', dialog => dialog.accept())
-  await page.getByRole('button', { name: '復旧データを破棄' }).click()
+  const pending = page.waitForEvent('dialog')
+  const discard = page.getByRole('button', { name: '復旧データを破棄' }).click()
+  const confirmation = await pending
+  const message = confirmation.message()
+  await confirmation.accept()
+  await discard
+  expect(message).toContain('自動保存を再開')
   await page.clock.runFor(2500)
   await expect(status).toHaveAttribute('title', '変更なし')
   expect(JSON.parse(await content()).nodes[0].text).toBe('今の編集')
