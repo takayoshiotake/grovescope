@@ -153,3 +153,20 @@ test('deletion shortcuts respect toolbar focus and still work on the board', asy
   await page.keyboard.press('Delete')
   await expect(page.locator('.react-flow__node')).toHaveCount(0)
 })
+
+test('continue editing the selected Markdown passage across expansion', async ({page}) => {
+  await page.locator('nav [title="テキスト"]').click()
+  const field = page.locator('#primary')
+  await field.fill('導入🌱\n仮説と根拠\n結論')
+  await field.evaluate((t:HTMLTextAreaElement) => t.setSelectionRange(5,7,'backward'))
+  await page.getByRole('button',{name:'拡大編集',exact:true}).last().click()
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  await expect(source).toBeFocused()
+  const range = (t:HTMLTextAreaElement) => [t.selectionStart,t.selectionEnd,t.selectionDirection]
+  expect(await source.evaluate(range)).toEqual([5,7,'backward'])
+  await page.keyboard.insertText('判断基準')
+  await source.press('Control+s')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveValue('導入🌱\n判断基準と根拠\n結論')
+  expect((await field.evaluate(range)).slice(0,2)).toEqual([9,9])
+})
