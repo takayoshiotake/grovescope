@@ -119,3 +119,22 @@ test('two editors opened before typing preserve the first backup', async ({page,
   await expect(page.getByText(/自動保存停止中/)).toBeVisible()
   expect(await readBackup()).toContain('別の編集')
 })
+
+for (const restore of [true,false]) {
+  test('keyboard focus after ' + (restore ? 'restore' : 'discard'), async ({page}) => {
+    await page.evaluate(() => localStorage.setItem('grovescope.backup',
+      JSON.stringify({name:'before.canvas',doc:{nodes:[],edges:[]}})))
+    await page.reload()
+    if (!restore) {
+      await page.locator('nav [title="テキスト"]').click()
+      await page.locator('#primary').fill('編集を続ける')
+      page.once('dialog', dialog => dialog.accept())
+    }
+    const button = page.getByRole('button',{name:restore ? '前回を復旧' : '復旧データを破棄'})
+    await button.focus()
+    await button.press('Enter')
+    await expect(button).toHaveCount(0)
+    await expect(page.locator(restore ? 'main' : '#primary')).toBeFocused()
+    if (!restore) await expect(page.locator('#primary')).toHaveValue('編集を続ける')
+  })
+}
