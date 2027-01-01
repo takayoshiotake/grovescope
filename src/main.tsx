@@ -186,6 +186,7 @@ function App() {
       return null
     }
   })
+  const lastBackup = useRef(recover)
   const backupName = useMemo(() => {
     if (!recover) return ''
     try {
@@ -350,7 +351,13 @@ function App() {
     if (!dirty && !hasBackup.current) return
     hasBackup.current = true
     try {
-      backup(localStorage, name, doc)
+      const current = localStorage.getItem(backupKey)
+      if (current && current !== lastBackup.current) {
+        setRecover(current)
+        setBackupFailed(false)
+        return
+      }
+      lastBackup.current = backup(localStorage, name, doc)
       setBackupFailed(false)
     } catch {
       setBackupFailed(true)
@@ -1159,6 +1166,7 @@ function App() {
                     setAuto(false)
                     setActive(0)
                     resetMoves()
+                    lastBackup.current = recover
                     history.reset(recovered)
                     setSaved({})
                     setName(r.name)
@@ -1181,6 +1189,7 @@ function App() {
                   try {
                     if (!backupUnchanged()) return
                     localStorage.removeItem(backupKey)
+                    lastBackup.current = null
                     setRecover(null)
                   } catch {
                     setError('復旧データを削除できませんでした')
