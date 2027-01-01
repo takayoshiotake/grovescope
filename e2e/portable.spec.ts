@@ -13,7 +13,7 @@ test('edit one line, download, reopen and compare all Canvas fields', async ({pa
     vendor:{ schema:3 },
     nodes:[
       {...common,id:'g',type:'group',label:'資料',x:-50,y:-70,width:850,height:300},
-      {...common,id:'t',type:'text',text:'先頭  \r\n修正前\r\n末尾',x:0},
+      {...common,id:'t',type:'text',text:'先頭  \r\n修正前\r\n末尾\n補足',x:0},
       {...common,id:'f',type:'file',file:'note.md',subpath:'#one',x:260},
       {...common,id:'l',type:'link',url:'https://example.org/',x:520},
     ],
@@ -22,14 +22,14 @@ test('edit one line, download, reopen and compare all Canvas fields', async ({pa
   const input = page.locator('input[type=file]').first()
   await input.setInputFiles({name:'sample.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))})
   await page.locator('.react-flow__node[data-id="t"]').click()
-  await page.locator('aside textarea').first().fill('先頭  \n修正後\n末尾')
+  await page.locator('aside textarea').first().fill('先頭  \n修正後\n末尾\n補足')
   await page.getByText('拡大編集',{exact:true}).last().click()
   const source = page.getByRole('textbox',{name:'Markdown 原文'})
-  await expect(source).toHaveValue('先頭  \n修正後\n末尾')
-  await source.fill('先頭  \n修正後！\n末尾')
+  await expect(source).toHaveValue('先頭  \n修正後\n末尾\n補足')
+  await source.fill('先頭  \n修正後！\n末尾\n補足')
   await page.getByRole('button',{name:'反映',exact:true}).click()
   await expect(page.locator('.react-flow__node[data-id="t"] .body')).toContainText('修正後！')
-  doc.nodes[1].text = '先頭  \r\n修正後！\r\n末尾'
+  doc.nodes[1].text = '先頭  \r\n修正後！\r\n末尾\n補足'
   for (let i=0;i<2;i++) {
     const pending = page.waitForEvent('download')
     await page.getByTitle('保存',{exact:true}).click()
