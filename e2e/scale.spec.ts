@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 
 for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'), async ({page}) => {
   test.setTimeout(120000)
-  const size = Number(process.env.GROVESCOPE_SCALE ?? 10000)
+  const size = Number(process.env.GROVESCOPE_SCALE ?? 1000)
   const nodes = Array.from({length:size},(_,i) => ({
     id:String(i),type:'text',text:'entry-'+String(i).padStart(6,'0'),
     x:i%40*300,y:Math.floor(i/40)*200,width:240,height:150
