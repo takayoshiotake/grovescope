@@ -335,6 +335,47 @@ function App() {
           : !hidden.has(id),
     [subset, isolated, scope, readyIds, hidden],
   )
+  // Keep the mounted graph stable while searching in Explorer. Reapply the
+  // current matches when returning, without dropping off-screen focus targets.
+  const graphMatches = graph && filtering ? resultIds : undefined
+  const toggleTask = graph && wbg ? update : undefined
+  const graphNodes = useMemo(() => [
+    ...refs.nodes,
+    ...cards.map((n, i) => ({
+      ...cardView(
+        n,
+        i,
+        selection.includes(n.id),
+        wbg ? workSummary(model, n) : undefined,
+        toggleTask && n.grovescope?.task && !model.children.get(n.id)?.length
+          ? () => {
+              const task = n.grovescope?.task
+              const status = task?.status === 'completed' ? 'todo' : 'completed'
+              toggleTask(n, { task: { ...task, status } }, false)
+            }
+          : undefined,
+      ),
+      hidden: !visible(n.id),
+      className:
+        n.type +
+        (folded.has(n.id) ? ' folded' : '') +
+        (near
+          ? near.ids.has(n.id)
+            ? ' neighbor'
+            : ' dim'
+          : tracing
+            ? scope.before.has(n.id)
+              ? ' upstream'
+              : scope.after.has(n.id)
+                ? ' downstream'
+                : n === card
+                  ? ''
+                  : ' dim'
+            : graphMatches && !graphMatches.has(n.id)
+              ? ' dim'
+              : ''),
+    })),
+  ], [refs.nodes, cards, selection, wbg, model, toggleTask, visible, folded, near, tracing, scope, card, graphMatches])
   const graphEdges = useMemo(() => [
     ...refs.edges,
     ...(doc.edges ?? []).map((e) => ({
@@ -1268,43 +1309,7 @@ function App() {
                 nodeTypes={nodeTypes}
                 onMoveEnd={() => remember()}
                 onMove={(_, v) => setCompact(v.zoom < 0.52)}
-                nodes={[
-                  ...refs.nodes,
-                  ...cards.map((n, i) => ({
-                    ...cardView(
-                      n,
-                      i,
-                      selection.includes(n.id),
-                      wbg ? workSummary(model, n) : undefined,
-                      wbg && n.grovescope?.task && !model.children.get(n.id)?.length
-                        ? () => {
-                            const task = n.grovescope?.task
-                            const status = task?.status === 'completed' ? 'todo' : 'completed'
-                            update(n, { task: { ...task, status } }, false)
-                          }
-                        : undefined,
-                    ),
-                    hidden: !visible(n.id),
-                    className:
-                      n.type +
-                      (folded.has(n.id) ? ' folded' : '') +
-                      (near
-                        ? near.ids.has(n.id)
-                          ? ' neighbor'
-                          : ' dim'
-                        : tracing
-                          ? scope.before.has(n.id)
-                            ? ' upstream'
-                            : scope.after.has(n.id)
-                              ? ' downstream'
-                              : n === card
-                                ? ''
-                                : ' dim'
-                          : filtering && !resultIds.has(n.id)
-                            ? ' dim'
-                            : ''),
-                  })),
-                ]}
+                nodes={graphNodes}
                 edges={graphEdges}
                 connectionMode={ConnectionMode.Loose}
                 deleteKeyCode={null}
