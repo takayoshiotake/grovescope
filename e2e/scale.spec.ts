@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 
 for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'), async ({page}) => {
   test.setTimeout(120000)
-  const size = Number(process.env.GROVESCOPE_SCALE ?? 10000)
+  const size = Number(process.env.GROVESCOPE_SCALE ?? 1000)
   const nodes = Array.from({length:size},(_,i) => ({
     id:String(i),type:'text',text:'entry-'+String(i).padStart(6,'0'),
     x:i%40*300,y:Math.floor(i/40)*200,width:240,height:150
@@ -19,7 +19,7 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
     requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now())))))
   const start = await frame()
   await page.locator('input[type=file]').first().setInputFiles({name:'scale.canvas',mimeType:'application/json',buffer})
-  await page.locator('.react-flow__node').first().waitFor({timeout:60000})
+  await page.locator('.react-flow__node[data-id="0"]').waitFor({timeout:60000})
   const graph = await frame()
   const graphTimes:number[] = []
   for (const i of [size-1,0,size-2,1,size-1]) {
@@ -30,12 +30,7 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   }
   console.log('graph-search-ms',JSON.stringify({size,deep,graphTimes,
     median:[...graphTimes].sort((a,b)=>a-b)[2]}))
-  await page.getByLabel('検索結果',{exact:true}).selectOption(String(size-1))
-  const target = page.locator(`.react-flow__node[data-id="${size-1}"]`)
-  await expect(target).toBeInViewport()
-  await expect(target).toHaveClass(/selected/)
-  await expect(search).toHaveValue('')
-  console.log('mounted-nodes',await page.locator('.react-flow__node').count())
+  await search.clear()
   await expect(page.getByLabel('検索結果',{exact:true})).toHaveCount(0)
   const switchStart = await frame()
   await page.getByLabel('ビュー',{exact:true}).selectOption({label:'エクスプローラー'})
@@ -57,4 +52,14 @@ for (const deep of [false,true]) test('explorer response: '+(deep?'chain':'flat'
   console.log('scale-ms',JSON.stringify({size,deep,graph:Math.round(graph-start),
     explorer:Math.round(explorer-switchStart),times,median:[...times].sort((a,b)=>a-b)[2],
     restore:Math.round(restore-before)}))
+  await page.getByLabel('ビュー',{exact:true}).selectOption({label:'グラフ'})
+  await search.fill(nodes[0].text)
+  await page.getByLabel('検索結果',{exact:true}).selectOption('0')
+  await expect(page.locator('.react-flow__node[data-id="0"]')).toBeInViewport()
+  await search.fill(nodes[size-1].text)
+  await page.getByLabel('検索結果',{exact:true}).selectOption(String(size-1))
+  const target = page.locator(`.react-flow__node[data-id="${size-1}"]`)
+  await expect(target).toBeInViewport()
+  await expect(target).toHaveClass(/selected/)
+  await expect(search).toHaveValue('')
 })

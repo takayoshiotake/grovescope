@@ -1179,7 +1179,6 @@ function App() {
           <main tabIndex={-1} ref={board} inert={busy}>
             <div className={compact ? 'canvas compact' : 'canvas'} inert={!graph}>
               <ReactFlow<FlowCard>
-                onlyRenderVisibleElements={cards.length >= 1000}
                 snapToGrid={snap && !alt}
                 snapGrid={[display.settings.grid, display.settings.grid]}
                 onSelectionStart={() => {
