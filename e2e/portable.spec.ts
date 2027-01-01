@@ -259,3 +259,17 @@ test('a delayed file read cannot carry an editor from the previous Canvas', asyn
   await expect(page.getByLabel('Markdown 原文')).toHaveValue('別の文章')
   await page.keyboard.press('Escape')
 })
+
+test('invalid UTF-8 cannot silently replace the open Canvas', async ({ page }) => {
+  const input = page.locator('input[type=file]').first()
+  const open = (name:string, buffer:Buffer) => input.setInputFiles({name, mimeType:'application/json', buffer})
+  await open('valid.canvas', Buffer.from('\uFEFF{"vendor":"日本語�"}'))
+  const name = page.getByLabel('ファイル名', {exact:true})
+  await expect(name).toHaveValue('valid.canvas')
+  await open('invalid.canvas', Buffer.concat([Buffer.from('{"vendor":"'), Buffer.from([0xff]), Buffer.from('"}')]))
+  await expect(page.getByRole('alert')).toContainText('UTF-8')
+  await expect(name).toHaveValue('valid.canvas')
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存', {exact:true}).click()
+  expect(JSON.parse(readFileSync(await (await pending).path(), 'utf8'))).toEqual({vendor:'日本語�'})
+})
