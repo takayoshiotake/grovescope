@@ -111,6 +111,7 @@ function App() {
   const file = useRef<HTMLInputElement>(null)
   const board = useRef<HTMLElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
+  const [editorOrigin, setEditorOrigin] = useState<HTMLTextAreaElement | null>(null)
   const [editor, setEditor] = useState<'json' | 'markdown'>()
   const range = useRef(false)
   const offset = useRef(0)
@@ -1593,7 +1594,11 @@ function App() {
                     })
                   }
                   count={selection.length}
-                  expand={() => setEditor('markdown')}
+                  expand={() => {
+                    if (card?.grovescope?.body === undefined)
+                      setEditorOrigin(document.querySelector<HTMLTextAreaElement>('aside textarea#primary'))
+                    setEditor('markdown')
+                  }}
                   summary={wbg && card ? workSummary(model, card) : undefined}
                   impactPanel={
                     scope && (
@@ -1677,7 +1682,11 @@ function App() {
                 ? JSON.stringify(doc, null, 2)
                 : String(card?.grovescope?.body ?? card?.text ?? '')
             }
-            close={() => setEditor(undefined)}
+            origin={editorOrigin}
+            close={() => {
+              setEditorOrigin(null)
+              setEditor(undefined)
+            }}
             apply={(text) => {
               if (editor === 'markdown' && card)
                 return card.type === 'text' && card.grovescope?.body === undefined
