@@ -9,6 +9,7 @@ export function decodeBackup(value: string) {
 export function backup(storage: Storage, name: string, doc: Document) {
   const next = JSON.stringify({ name, doc })
   storage.setItem(backupKey, next)
+  return next
 }
 
 export const prefix = 'grovescope.snapshot.'

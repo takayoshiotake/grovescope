@@ -95,3 +95,27 @@ for (const action of ['前回を復旧','復旧データを破棄']) {
     await expect(page.getByText(/自動保存停止中/)).toBeVisible()
   })
 }
+
+test('two editors opened before typing preserve the first backup', async ({page,context}) => {
+  const second = await context.newPage()
+  await second.route('http://localhost/', route =>
+    route.fulfill({contentType:'text/html',body:readFileSync('dist/index.html')}))
+  await second.goto(page.url())
+  await second.locator('nav [title="テキスト"]').waitFor()
+  const readBackup = () => page.evaluate(() => localStorage.getItem('grovescope.backup'))
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('先に編集')
+  await expect.poll(readBackup).toContain('先に編集')
+  const first = await readBackup()
+  await second.locator('nav [title="テキスト"]').click()
+  await second.locator('#primary').fill('別の編集')
+  expect(await readBackup()).toBe(first)
+  await expect(second.getByText(/自動保存停止中/)).toBeVisible()
+  await expect(second.locator('#primary')).toHaveValue('別の編集')
+  second.once('dialog', dialog => dialog.accept())
+  await second.getByRole('button',{name:'復旧データを破棄'}).click()
+  await expect.poll(readBackup).toContain('別の編集')
+  await page.locator('#primary').fill('先の編集を続ける')
+  await expect(page.getByText(/自動保存停止中/)).toBeVisible()
+  expect(await readBackup()).toContain('別の編集')
+})
