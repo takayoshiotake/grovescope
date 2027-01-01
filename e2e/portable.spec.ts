@@ -204,3 +204,25 @@ test('keyboard users can continue editing after showing an Explorer entry on the
   await page.keyboard.press('F2')
   await expect(page.getByRole('textbox',{name:'Markdown 原文'})).toHaveValue('戻って編集する項目')
 })
+
+test('return to an expanded group of children in Explorer', async ({page}) => {
+  const nodes = Array.from({length:82},(_,i) => ({
+    id:String(i),type:'text',text:'項目'+i,x:i*250,y:0,width:220,height:120
+  }))
+  const edges = nodes.slice(1).map(n => ({
+    id:'e'+n.id,fromNode:'0',toNode:n.id,grovescope:{type:'contains'}
+  }))
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'children.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({nodes,edges}))
+  })
+  await page.getByLabel('ビュー',{exact:true}).selectOption('文書')
+  const contents = page.getByRole('navigation',{name:'直下の項目'})
+  await contents.getByLabel('子ノードの表示').selectOption('タイル')
+  await contents.getByText('子をさらに表示').click()
+  const last = contents.getByRole('button',{name:'項目81',exact:true})
+  await last.click()
+  await expect(page.locator('.reader article')).toContainText('項目81')
+  await page.locator('.explorer').getByRole('button',{name:'戻る',exact:true}).click()
+  await expect(last).toBeInViewport()
+  await expect(contents.getByLabel('子ノードの表示')).toHaveValue('タイル')
+})
