@@ -196,6 +196,12 @@ function App() {
     }
     return 'ファイル名不明'
   }, [recover])
+  function backupUnchanged() {
+    if (localStorage.getItem(backupKey) === recover) return true
+    setError('復旧データが変更されました。現在の編集をファイルに保存してから再読み込みしてください。')
+    return false
+  }
+
   const model = useMemo(() => analyze(doc), [doc])
   const [folds, setFolds] = useState<string[]>([])
   const hidden = new Set<string>()
@@ -1147,6 +1153,7 @@ function App() {
                     const recovered = r.doc
                     if ((dirty || otherDirty) && !confirm(`現在の未保存の変更を破棄して「${backupName}」を復旧しますか？`))
                       return
+                    if (!backupUnchanged()) return
                     setLayers([])
                     setAssets(new Map())
                     setAuto(false)
@@ -1172,6 +1179,7 @@ function App() {
                 onClick={() => {
                   if (!confirm(`「${backupName}」の復旧データを削除しますか？ 元のファイルは残ります。`)) return
                   try {
+                    if (!backupUnchanged()) return
                     localStorage.removeItem(backupKey)
                     setRecover(null)
                   } catch {
