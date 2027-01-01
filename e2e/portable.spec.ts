@@ -28,6 +28,7 @@ test('edit one line, download, reopen and compare all Canvas fields', async ({pa
   await expect(source).toHaveValue('先頭  \n修正後\n末尾')
   await source.fill('先頭  \n修正後！\n末尾')
   await page.getByRole('button',{name:'反映',exact:true}).click()
+  await expect(page.locator('.react-flow__node[data-id="t"] .body')).toContainText('修正後！')
   doc.nodes[1].text = '先頭  \r\n修正後！\r\n末尾'
   for (let i=0;i<2;i++) {
     const pending = page.waitForEvent('download')
