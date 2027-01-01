@@ -8,11 +8,13 @@ import { Preview } from './graph'
 export function Editor({
   json,
   initial,
+  origin,
   apply,
   close,
 }: {
   json: boolean
   initial: string
+  origin?: HTMLTextAreaElement | null
   apply: (text: string) => void
   close: () => void
 }) {
@@ -52,7 +54,10 @@ export function Editor({
   useLayoutEffect(() => {
     const modal = dialog.current!
     modal.showModal()
-    modal.querySelector('textarea')?.focus()
+    const source = modal.querySelector('textarea')!
+    if (origin && origin.value === original)
+      source.setSelectionRange(origin.selectionStart, origin.selectionEnd, origin.selectionDirection)
+    source.focus()
     return () => modal.close()
   }, [])
   useEffect(() => {
@@ -75,7 +80,14 @@ export function Editor({
   function commit() {
     try {
       if (text !== original) apply(restoreLineBreaks(initial, text))
+      const source = dialog.current!.querySelector('textarea')!
+      const { selectionStart, selectionEnd, selectionDirection } = source
       close()
+      if (origin) requestAnimationFrame(() => {
+        if (!origin.isConnected || origin.value !== text) return
+        origin.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+        origin.focus({ preventScroll: true })
+      })
     } catch (err) {
       setError(String(err))
     }
