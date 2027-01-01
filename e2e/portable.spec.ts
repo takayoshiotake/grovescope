@@ -138,3 +138,18 @@ for (const restore of [true,false]) {
     if (!restore) await expect(page.locator('#primary')).toHaveValue('編集を続ける')
   })
 }
+
+test('deletion shortcuts respect toolbar focus and still work on the board', async ({page}) => {
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('残す本文')
+  const save = page.getByTitle('保存',{exact:true})
+  await save.focus()
+  for (const key of ['Delete','Backspace']) {
+    await save.press(key)
+    await expect(page.locator('#primary')).toHaveValue('残す本文')
+  }
+  await page.locator('#primary').press('Escape')
+  await expect(page.locator('main')).toBeFocused()
+  await page.keyboard.press('Delete')
+  await expect(page.locator('.react-flow__node')).toHaveCount(0)
+})
