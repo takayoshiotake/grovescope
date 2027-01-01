@@ -8,6 +8,18 @@ export function safePart(part: unknown): part is string {
   return typeof part === 'string' && !!part.trim() && part !== '.' && part !== '..' &&
     !/[\\/\x00-\x1f:]/.test(part)
 }
+// Never use a replacement character to select a folder or a default Canvas.
+export async function readWorkspace(manifest: Blob): Promise<Workspace> {
+  const bytes = await manifest.arrayBuffer()
+  let text: string
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw Error(configPath + ' を UTF-8 として読み込めません。')
+  }
+  return workspace(text)
+}
+
 export function workspace(text: string): Workspace {
   try {
     const config = JSON.parse(text)

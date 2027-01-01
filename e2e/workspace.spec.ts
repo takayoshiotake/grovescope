@@ -146,3 +146,19 @@ test('select public folders without login and keep URL fallback after throttling
   await expect(page.getByText(/アクセス制限/)).toBeVisible()
   await expect(url).toBeEditable()
 })
+
+test('invalid manifest bytes cannot select a similarly named folder', async ({page}, info) => {
+  const root = info.outputPath('project')
+  mkdirSync(join(root, '.grovescope'), {recursive:true})
+  mkdirSync(join(root, '�'))
+  writeFileSync(join(root, '�', 'wrong.canvas'), '{}')
+  writeFileSync(join(root, '.grovescope', 'workspace.json'),
+    Buffer.concat([Buffer.from('{"version":1,"folders":["'), Buffer.from([255]), Buffer.from('"]}')]))
+  await page.goto(app)
+  await page.getByTitle('ワークスペース', {exact:true}).click()
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByText('フォルダを開く', {exact:true}).click()
+  await (await chooser).setFiles(root)
+  await expect(page.locator('.layers [role=alert]')).toContainText('workspace.json を UTF-8')
+  await expect(page.getByLabel('編集するファイル')).toHaveCount(0)
+})

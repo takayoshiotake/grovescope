@@ -1,7 +1,7 @@
 import { PublicPicker } from './PublicPicker'
 import { MarkerType } from '@xyflow/react'
 import { canvasSource, getPicker, loadDisk, createCanvas, type Disk, type Assets } from './disk'
-import { configPath, order, prefix, resolveLink, workspace, type Workspace } from './workspace'
+import { configPath, order, prefix, resolveLink, readWorkspace, type Workspace } from './workspace'
 import { githubFolder, githubWorkspace } from './github'
 import { useEffect, useRef, useState } from 'react'
 import { Layers as Icon } from 'lucide-react'
@@ -19,7 +19,7 @@ export type Layer = {
 export async function loadFolder(files: File[]) {
   const paths = new Map(files.map(f => [f.webkitRelativePath.split('/').slice(1).join('/'), f]))
   const manifest = paths.get(configPath)
-  return readLayers(paths, manifest ? workspace(await manifest.text()) : undefined)
+  return readLayers(paths, manifest ? await readWorkspace(manifest) : undefined)
 }
 
 async function readLayers(files: Assets, config?: Workspace) {

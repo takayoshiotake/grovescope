@@ -1,4 +1,4 @@
-import { workspace, order, type Workspace } from './workspace.ts'
+import { readWorkspace, order, type Workspace } from './workspace.ts'
 import { read, write } from './canvas/document.ts'
 import type { Layer } from './Layers'
 export type Dir = FileSystemDirectoryHandle & {
@@ -30,7 +30,7 @@ export async function loadDisk(root: Dir) {
     if (item.name !== '.grovescope' || item.kind !== 'directory') continue
     for await (const file of (item as Dir).values()) {
       if (file.name === 'workspace.json' && file.kind === 'file')
-        config = workspace(await (await (file as FileSystemFileHandle).getFile()).text())
+        config = await readWorkspace(await (file as FileSystemFileHandle).getFile())
     }
   }
   const layers: Layer[] = [],
