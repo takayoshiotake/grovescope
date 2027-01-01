@@ -1,4 +1,4 @@
-import { safePart, workspace, configPath, type Workspace } from './workspace.ts'
+import { safePart, readWorkspace, configPath, type Workspace } from './workspace.ts'
 const invalid = 'https://github.com/所有者/リポジトリ/tree/ブランチ/フォルダ の形式で入力してください'
 
 export function githubFolder(input: string) {
@@ -54,7 +54,7 @@ export async function githubWorkspace(input: string, signal: AbortSignal) {
     const manifest = (await list('.grovescope')).find(e => e.type === 'file' && e.name === 'workspace.json')
     if (manifest) {
       if (manifest.size > 65536) throw Error(configPath + ' が大きすぎます')
-      config = workspace(await (await blob(manifest)).text())
+      config = await readWorkspace(await blob(manifest))
     }
   }
   const entries: Entry[] = []
