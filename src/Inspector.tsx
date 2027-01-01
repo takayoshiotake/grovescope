@@ -1,3 +1,4 @@
+import { restoreLineBreaks, textareaValue } from './lineBreaks'
 import { Asset } from './Assets'
 import { MetaFields } from './Views'
 import { type workSummary, relations, type Meta } from './work'
@@ -91,8 +92,8 @@ export function Inspector({
               <textarea
                 id="primary"
                 placeholder="内容を入力…"
-                value={n.text}
-                onChange={(ev) => patch('text', ev.target.value)}
+                value={textareaValue(n.text ?? '')}
+                onChange={(ev) => patch('text', restoreLineBreaks(n.text ?? '', ev.target.value))}
               />
             </div>
           )}

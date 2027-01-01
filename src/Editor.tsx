@@ -1,3 +1,4 @@
+import { restoreLineBreaks, textareaValue } from './lineBreaks'
 import { useContext, useLayoutEffect } from 'react'
 import { Files } from './Assets'
 import { attach } from './disk'
@@ -16,7 +17,8 @@ export function Editor({
   close: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [text, setText] = useState(initial)
+  const original = textareaValue(initial)
+  const [text, setText] = useState(original)
   const [error, setError] = useState('')
   const [mode, setMode] = useState(() =>
     matchMedia('(max-width: 760px)').matches ? '編集' : '分割',
@@ -54,11 +56,11 @@ export function Editor({
     return () => modal.close()
   }, [])
   useEffect(() => {
-    if (text === initial) return
+    if (text === original) return
     const warn = (e: BeforeUnloadEvent) => e.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [initial, text])
+  }, [original, text])
   const resume = useRef(false)
   useLayoutEffect(() => {
     if (!resume.current) return
@@ -67,12 +69,12 @@ export function Editor({
   }, [mode])
   function cancel() {
     if (writing) return
-    if (text !== initial && !confirm('反映していない変更を破棄しますか？')) return
+    if (text !== original && !confirm('反映していない変更を破棄しますか？')) return
     close()
   }
   function commit() {
     try {
-      if (text !== initial) apply(text)
+      if (text !== original) apply(restoreLineBreaks(initial, text))
       close()
     } catch (err) {
       setError(String(err))
