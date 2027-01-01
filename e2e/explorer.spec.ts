@@ -306,6 +306,7 @@ test('hierarchy keys cross a page without changing the open node', async ({page}
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(page.locator('.reader article')).toContainText('row-1')
+  await expect(row(1)).toBeFocused()
 })
 
 test('child list and tiles separate shortcuts and preserve the canvas', async ({page}) => {
@@ -324,7 +325,7 @@ test('child list and tiles separate shortcuts and preserve the canvas', async ({
   await area.getByLabel('子ノードの表示').selectOption('タイル')
   await expect(area).toContainText('分類1')
   await area.getByRole('button',{name:/参照先/}).press('Enter')
-  await expect(page.locator('.reader article')).toContainText('参照先')
+  await expect(page.locator('.reader article').getByRole('heading',{name:'参照先',exact:true})).toBeFocused()
   await page.locator('.reading-tools').getByText('戻る',{exact:true}).click()
   await expect(area.getByLabel('子ノードの表示')).toHaveValue('タイル')
   await area.getByRole('button',{name:/認証/}).click()
