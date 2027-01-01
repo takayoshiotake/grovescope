@@ -1175,7 +1175,10 @@ function App() {
                     setFolds([])
                     setView('グラフ')
                     setRecover(null)
-                    requestAnimationFrame(() => void flow.fitView())
+                    requestAnimationFrame(() => {
+                      board.current?.focus({ preventScroll: true })
+                      void flow.fitView()
+                    })
                   } catch {
                     setError('復旧データを読み込めません')
                   }
@@ -1191,6 +1194,9 @@ function App() {
                     localStorage.removeItem(backupKey)
                     lastBackup.current = null
                     setRecover(null)
+                    const editor = board.current?.querySelector<HTMLElement>('aside #primary')
+                    if (editor?.getClientRects().length && !editor.closest('[inert]')) editor.focus()
+                    else board.current?.focus({ preventScroll: true })
                   } catch {
                     setError('復旧データを削除できませんでした')
                   }
