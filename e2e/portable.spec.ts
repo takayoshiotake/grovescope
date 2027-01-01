@@ -170,3 +170,24 @@ test('continue editing the selected Markdown passage across expansion', async ({
   await expect(field).toHaveValue('導入🌱\n判断基準と根拠\n結論')
   expect((await field.evaluate(range)).slice(0,2)).toEqual([9,9])
 })
+
+test('expanding the visible text preserves a separate Markdown body', async ({page}) => {
+  const node = {id:'both',type:'text',x:0,y:0,width:250,height:150,
+    text:'見出し\r\n原文',grovescope:{body:'独立したメモ\r\n変更しない'}}
+  const doc = {nodes:[node],edges:[]}
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'both.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))
+  })
+  await page.locator('.react-flow__node[data-id="both"]').click()
+  await expect(page.locator('#primary')).toHaveValue('見出し\n原文')
+  await page.locator('aside').getByRole('button',{name:'拡大編集',exact:true}).last().click()
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  await expect(source).toHaveValue('見出し\n原文')
+  await source.fill('見出し\n改訂')
+  await source.press('Control+s')
+  await expect(page.locator('#primary')).toHaveValue('見出し\n改訂')
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存',{exact:true}).click()
+  node.text = '見出し\r\n改訂'
+  expect(JSON.parse(readFileSync(await (await pending).path(),'utf8'))).toEqual(doc)
+})
