@@ -209,7 +209,8 @@ function App() {
   const folded = useMemo(() => new Set(folds), [folds])
   const hidden = useMemo(() => {
     const ids = new Set<string>()
-    if (folded.size) for (const { n } of model.rows) {
+    if (!folded.size) return ids
+    for (const { n } of model.rows) {
       const p = model.parent.get(n.id)
       if (p !== undefined && (folded.has(p) || ids.has(p))) ids.add(n.id)
     }
