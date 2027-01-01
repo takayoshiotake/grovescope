@@ -129,6 +129,7 @@ function App() {
     return () => clearTimeout(timer)
   }, [receipt,doc,name])
   const lock = useRef(false)
+  const composing = useRef<EventTarget | null>(null)
   // Making the shell inert during a disk write can blur the active control.
   const saveOrigin = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -144,6 +145,8 @@ function App() {
   useEffect(() => {
     if (!auto || !disk || !dirty || saving || editor || busy) return
     const t = setInterval(() => {
+      // An automatic write makes the shell inert and can interrupt IME conversion.
+      if (composing.current && composing.current === document.activeElement) return
       if (!document.querySelector('dialog[open]')) void save()
     }, 2000)
     return () => clearInterval(t)
@@ -927,7 +930,12 @@ function App() {
       <div
         inert={saving}
         className="shell"
-        onBlur={history.finish}
+        onCompositionStartCapture={e => { composing.current = e.target }}
+        onCompositionEndCapture={() => { composing.current = null }}
+        onBlur={e => {
+          if (composing.current === e.target) composing.current = null
+          history.finish()
+        }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
