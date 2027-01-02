@@ -389,3 +389,31 @@ test('download a recovered workspace Canvas under its original file name', async
   expect(file.suggestedFilename()).toBe('Design.CANVAS')
   expect(JSON.parse(readFileSync(await file.path(),'utf8'))).toEqual(doc)
 })
+
+test('external Markdown links require confirmation of the actual destination', async ({page}) => {
+  await page.evaluate(() => {
+    window.open = (url, target, features) => {
+      document.body.dataset.opened = JSON.stringify([url,target,features])
+      return null
+    }
+  })
+  await page.locator('nav [title="テキスト"]').click()
+  await page.locator('#primary').fill('[社内資料](https://outside.example/doc)')
+  await page.getByRole('button',{name:'拡大編集',exact:true}).last().click()
+  const preview = page.getByRole('article',{name:'プレビュー'})
+  await expect(preview.locator('a[href]')).toHaveCount(0)
+  const link = preview.getByRole('button',{name:/社内資料/})
+  const prompts:string[] = []
+  page.on('dialog', async dialog => {
+    prompts.push(dialog.message())
+    if (prompts.length === 1) await dialog.dismiss()
+    else await dialog.accept()
+  })
+  await link.click()
+  expect(prompts[0]).toContain('接続先　https://outside.example\n')
+  expect(await page.locator('body').getAttribute('data-opened')).toBeNull()
+  await link.press('Enter')
+  expect(prompts).toHaveLength(2)
+  await expect(page.locator('body')).toHaveAttribute('data-opened',
+    JSON.stringify(['https://outside.example/doc','_blank','noopener,noreferrer']))
+})

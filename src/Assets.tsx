@@ -43,9 +43,21 @@ export function Asset({
       e.stopPropagation()
       view(key)
     }}>{children}</button>
-  if (!image && path && /^https:\/\//i.test(path))
-    return <a className="nodrag" href={path} target="_blank" rel="noopener noreferrer"
-      title={path} onClick={e => e.stopPropagation()}>{children} ↗</a>
+  if (!image && path && /^https:\/\//i.test(path)) {
+    let target: URL
+    try {
+      target = new URL(path)
+    } catch {
+      return <span>{children}</span>
+    }
+    if (target.username || target.password) return <span>{children}</span>
+    return <button type="button" className="md-link nodrag nopan" title={target.href}
+      onClick={e => {
+        e.stopPropagation()
+        if (window.confirm('外部サイトを開きますか？\n接続先　' + target.origin + '\n\n' + target.href))
+          window.open(target.href, '_blank', 'noopener,noreferrer')
+      }}>{children} ↗</button>
+  }
   if (!url || !file) return <span>{children}</span>
   if (image && /^image\/(png|jpeg|gif|webp|avif)$/i.test(file.type))
     return <img loading="lazy" style={{ maxWidth: '100%' }} src={url} alt={String(children)} />
