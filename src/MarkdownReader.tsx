@@ -12,7 +12,8 @@ export function MarkdownReader({ path, depth, back, close }: {
   const article = useRef<HTMLElement>(null)
   const positions = useRef(new Map<number, { top: number; index: number }>())
   const [loaded, setLoaded] = useState<{ file: File; text: string }>()
-  useEffect(() => {
+  // Close before React detaches the dialog so the browser restores focus.
+  useLayoutEffect(() => {
     const element = dialog.current!
     element.showModal()
     return () => element.close()
