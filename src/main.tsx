@@ -1282,6 +1282,7 @@ function App() {
                     history.reset(recovered)
                     setSaved({})
                     setName(r.name)
+                    setError('')
                     select()
                     clearFilters()
                     setFolds([])
