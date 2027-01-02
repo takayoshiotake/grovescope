@@ -588,8 +588,8 @@ function App() {
       }
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([source], { type: 'application/json' }))
-      const filename = name.slice(base.length)
-      link.download = filename.endsWith('.canvas') ? filename : filename + '.canvas'
+      const filename = name.slice(prefix(name).length)
+      link.download = /[.]canvas$/i.test(filename) ? filename : filename + '.canvas'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       setError('')
