@@ -34,3 +34,10 @@ export function restoreLineBreaks(source: string, value: string) {
     return sep
   })
 }
+
+export function lineEnding(source: string) {
+  const kinds = new Set(source.match(/\r\n?|\n/g))
+  if (kinds.size > 1) return 'Mixed'
+  if (kinds.has('\r\n')) return 'CRLF'
+  return kinds.has('\r') ? 'CR' : 'LF'
+}

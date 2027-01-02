@@ -292,3 +292,30 @@ test('cancel expanded editing and resume at the original selection', async ({pag
   await page.keyboard.insertText('判断')
   await expect(field).toHaveValue('前の判断')
 })
+
+test('Markdown line ending conversion is explicit, cancellable and undoable', async ({page}) => {
+  const node = {id:'mixed',type:'text',x:0,y:0,width:250,height:150,text:'甲\r\n乙\n丙\r'}
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'mixed.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({nodes:[node]}))
+  })
+  await page.locator('.react-flow__node[data-id="mixed"]').click()
+  const expand = page.getByRole('button',{name:'拡大編集',exact:true}).last()
+  const endings = page.getByRole('combobox',{name:'改行形式'})
+  await expand.click()
+  await expect(endings).toHaveValue('Mixed')
+  await endings.selectOption('LF')
+  page.once('dialog', d => d.accept())
+  await page.getByRole('dialog').getByText('キャンセル').click()
+  for (const ending of ['CRLF','LF']) {
+    await expand.click()
+    await expect(endings).toHaveValue('Mixed')
+    await endings.selectOption(ending)
+    await page.getByRole('dialog').getByRole('button',{name:'反映'}).click()
+    const pending = page.waitForEvent('download')
+    await page.getByTitle('保存',{exact:true}).click()
+    const saved = JSON.parse(readFileSync(await (await pending).path(),'utf8'))
+    expect(saved.nodes[0].text).toBe(['甲','乙','丙',''].join(ending === 'LF' ? '\n' : '\r\n'))
+    await page.getByTitle('元に戻す',{exact:true}).click()
+    await page.locator('.react-flow__node[data-id="mixed"]').click()
+  }
+})
