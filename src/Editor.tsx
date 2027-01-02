@@ -9,13 +9,13 @@ export function Editor({
   json,
   initial,
   origin,
-  search,
+  start,
   apply,
   close,
 }: {
   json: boolean
   initial: string
-  search?: string
+  start?: string | number
   origin?: HTMLTextAreaElement | null
   apply: (text: string) => void
   close: () => void
@@ -68,9 +68,10 @@ export function Editor({
     const source = modal.querySelector('textarea')!
     if (origin && origin.value === original)
       source.setSelectionRange(origin.selectionStart, origin.selectionEnd, origin.selectionDirection)
-    else if (search) {
+    else if (typeof start === 'number') source.setSelectionRange(start, start)
+    else if (start) {
       // Use the original UTF-16 offsets even when case folding changes length.
-      const literal = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const literal = start.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const match = new RegExp(literal, 'iu').exec(original)
       if (match) {
         const end = match.index + match[0].length

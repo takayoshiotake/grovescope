@@ -6,6 +6,7 @@ import { lastCheck } from './checks'
 import { useState } from 'react'
 import type { Card, Document } from './canvas/document'
 import { workState, analyze, statuses, title, type Meta, type Task } from './work'
+import { textareaValue } from './lineBreaks'
 import { Preview } from './graph'
 
 export const viewGroups = [
@@ -147,22 +148,22 @@ export function Views({
         {visible
           .filter(({ n }) => !documentId || n.id === documentId)
           .map(({ n }) => {
-            const body = n.grovescope?.body ?? (n.type === 'text' ? n.text : '')
+            const body = textareaValue(n.grovescope?.body ?? (n.type === 'text' ? n.text : ''))
             const [first, ...rest] = body.split('\n')
             const shown =
               /^#{1,6}\s+/.test(first) && first.replace(/^#+\s+/, '') === title(n)
                 ? rest.join('\n')
                 : body
             return (
-              <article key={n.id}>
+              <article key={n.id} data-source-base={body.length - shown.length}>
                 <div className="doc-head">
                   <h3 tabIndex={-1}>{title(n)}</h3>
                   <button onClick={() => open(n)}>グラフで表示</button>
-                  <button onClick={() => editBody(n)}>編集</button>
+                  {documentId === undefined && <button onClick={() => editBody(n)}>編集</button>}
                 </div>
                 {n.type === 'file' && <Asset path={n.file}>{n.file}</Asset>}
                 {n.type === 'link' && <Asset path={n.url}>{n.url}</Asset>}
-                {shown.trim() ? <Preview text={shown} /> :
+                {shown.trim() ? <Preview text={shown} reading={documentId !== undefined} /> :
                   n.type === 'text' && <small>「編集」から本文を追加できます</small>}
               </article>
             )
