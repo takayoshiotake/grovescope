@@ -81,7 +81,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
   query: string; filter: Filter; restoreSearch: (q:string, f:Filter) => void
   results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
-  editBody: (offset?: number) => void
+  editBody: (offset?: number, child?: string) => void
   reveal: (id:string) => void; jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
 }) {
   const files = useContext(Files)
@@ -279,6 +279,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       return
     }
     let destination = index
+    if (key === 'Home') destination = 0
+    if (key === 'End') destination = rows.length - 1
     if (key === 'ArrowDown') destination++
     if (key === 'ArrowUp') destination--
     if (key === 'ArrowRight' && rows[index+1]?.depth > depth) destination++
@@ -378,7 +380,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
               return
             }
             if (!['ArrowUp','ArrowDown'].includes(event.key) &&
-                !(tree && ['ArrowLeft','ArrowRight'].includes(event.key))) return
+                !(tree && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key))) return
             event.preventDefault()
             moveFocus(event.key,offset+i)
           }} aria-current={current === n} onClick={() => go(n.id,active,true)}>
@@ -406,7 +408,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       </div>}
       <div key={all ? 'all' : current?.id}>{children(all ? undefined : current?.id)}</div>
       {!all && !filtering && current && (direct.length > 0 || shortcuts.length > 0) &&
-        <Contents nodes={direct} tiles={tiles} limit={childLimit}
+        <Contents edit={id => editBody(undefined,id)} nodes={direct} tiles={tiles} limit={childLimit}
           more={count => setExpanded({ file: name, id: current.id, count })}
           change={setTiles} go={go} shortcuts={shortcuts.length ? links(shortcuts) : null} />}
     </div>
@@ -438,8 +440,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   </div>
 }
 
-function Contents({nodes,tiles,change,go,shortcuts,limit,more}: {
+function Contents({nodes,tiles,change,go,edit,shortcuts,limit,more}: {
   limit:number; more:(count:number)=>void
+  edit:(id:string)=>void
   nodes:Card[]; tiles:boolean; change:(value:boolean)=>void; go:(id:string)=>void; shortcuts:ReactNode
 }) {
   const counts = new Map<string,number>()
@@ -455,7 +458,11 @@ function Contents({nodes,tiles,change,go,shortcuts,limit,more}: {
         {nodes.slice(0,limit).map(node => {
           const label = title(node)
           const body = node.grovescope?.body || (node.type==='text' ? node.text : node.type==='file' ? node.file : node.type==='link' ? node.url : '')
-          return <li key={node.id}><button onClick={() => go(node.id)}>
+          return <li key={node.id}><button aria-keyshortcuts="F2" title="Enter で開く、F2 で本文を編集" onClick={() => go(node.id)} onKeyDown={event => {
+            if (event.key !== 'F2' || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+            event.preventDefault()
+            edit(node.id)
+          }}>
             <strong>{label}</strong>
             {counts.get(label)! > 1 && <small>{node.id}</small>}
             {tiles && body && body !== label && <span>{body.slice(0,160)}</span>}
