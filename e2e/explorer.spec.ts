@@ -356,3 +356,18 @@ test('F2 edits the focused hierarchy row and keeps the previous note in history'
   await page.getByRole('button',{name:'戻る',exact:true}).click()
   await expect(page.locator('.reader h3')).toHaveText('first')
 })
+
+test('return to search when editing removes the focused result', async ({page}) => {
+  await open(page,{nodes:[{id:'memo',type:'text',text:'検討中',x:0,y:0,width:240,height:150}],edges:[]})
+  const search = page.getByRole('searchbox')
+  await search.fill('検討中')
+  const row = page.locator('[data-row-id="memo"]')
+  await row.press('F2')
+  await page.getByRole('textbox',{name:'Markdown 原文'}).fill('決定済み')
+  await page.getByRole('button',{name:'反映',exact:true}).click()
+  await expect(row).toHaveCount(0)
+  await expect(search).toHaveValue('検討中')
+  await expect(search).toBeFocused({timeout:3000})
+  await search.clear()
+  await expect(row).toHaveText('決定済み')
+})
