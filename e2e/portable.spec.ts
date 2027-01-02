@@ -132,7 +132,12 @@ for (const restore of [true,false]) {
     await page.evaluate(() => localStorage.setItem('grovescope.backup',
       JSON.stringify({name:'before.canvas',doc:{nodes:[],edges:[]}})))
     await page.reload()
-    if (!restore) {
+    if (restore) {
+      await page.locator('input[type=file]').first().setInputFiles({
+        name:'bad.canvas', mimeType:'application/json', buffer:Buffer.from([255])
+      })
+      await expect(page.getByRole('alert')).toContainText('UTF-8')
+    } else {
       await page.locator('nav [title="テキスト"]').click()
       await page.locator('#primary').fill('編集を続ける')
       page.once('dialog', dialog => dialog.accept())
@@ -142,6 +147,7 @@ for (const restore of [true,false]) {
     await button.press('Enter')
     await expect(button).toHaveCount(0)
     await expect(page.locator(restore ? 'main' : '#primary')).toBeFocused()
+    if (restore) await expect(page.getByRole('alert')).toHaveCount(0)
     if (!restore) await expect(page.locator('#primary')).toHaveValue('編集を続ける')
   })
 }
