@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 test.beforeEach(async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
 })
 test('export a page and delete it without deleting cards', async ({ page: p }) => {

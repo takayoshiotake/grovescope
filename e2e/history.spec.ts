@@ -37,6 +37,7 @@ test('release history opens as 32 trees and a feature inventory', async ({ page 
 test('offline map and local revisions', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
   await expect(p.getByRole('button', { name: /サンプル/ })).toHaveCount(0)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('開発マップを開く').click()
   await expect(p.locator('.indicator[title="構想中"] i').first()).toBeVisible()
   await p.getByTitle('ファイル操作').click()
@@ -65,6 +66,7 @@ test('release sequence uses references without task dependencies', () => {
 })
 test('release check joins two independent checks', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
   await expect(p.locator('.wbg-switch')).toHaveAttribute('aria-pressed', 'true')
   const view = p.getByLabel('ビュー', { exact: true })
@@ -79,6 +81,7 @@ test('release check joins two independent checks', async ({ page: p }) => {
 
 test('check off parallel tasks in WBG and reopen a prerequisite', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
   const check = (id: string) => p.locator('[data-id="' + id + '"] .task-check')
   await expect(p.locator('.task-check')).toHaveCount(6)
@@ -99,6 +102,7 @@ test('check off parallel tasks in WBG and reopen a prerequisite', async ({ page:
 
 test('record a failure and retry on the graph, then reopen both attempts from Canvas', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
   await p.locator('[data-id="check"] .task-check').check()
   await p.locator('[data-id="docs"]').click()
@@ -138,6 +142,7 @@ test('record a failure and retry on the graph, then reopen both attempts from Ca
 
 test('download a fresh run and keep the source open', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
   await p.getByTitle('ファイル操作').click()
   await p.getByTitle('実施用コピーを作成').click()
@@ -158,6 +163,7 @@ test('download a fresh run and keep the source open', async ({ page: p }) => {
 
 test('find waiting work and navigate to its prerequisite', async ({ page: p }) => {
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('リリース点検を試す').click()
   const view = p.getByLabel('ビュー', { exact: true })
   await view.selectOption('要確認')

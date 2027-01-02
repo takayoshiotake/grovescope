@@ -1604,7 +1604,7 @@ dialog.md-reader {
 }
 .canvas > .welcome p { margin:6px 0 0; font-size:13px }
 .welcome .sample-options { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
-.welcome .sample-options small { display:block; margin-bottom:4px }
+.welcome .sample-options summary { min-height:44px; padding:12px 4px; box-sizing:border-box }
 .canvas > .welcome .sample-options button { font-size:12px; padding-inline:6px; margin:2px }
 .save-receipt { color:var(--brand); font-weight:600 }
 .save-receipt:empty { position:absolute; width:1px; height:1px; overflow:hidden }
