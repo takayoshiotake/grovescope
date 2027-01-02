@@ -114,11 +114,19 @@ function checkNumber(_key: string, value: unknown, context?: { source?: string }
   return value
 }
 
-export function read(source: string): Document {
+export function parseCanvasJSON(source: string): unknown {
   const json = source.replace(/^\uFEFF/, '')
   // Short integer coordinates need no per-property callback.
   const verify = /\d{16}|\d[eE]|\d\.\d/.test(json)
-  const result = schema.safeParse(JSON.parse(json, verify ? checkNumber : undefined))
+  return JSON.parse(json, verify ? checkNumber : undefined)
+}
+
+export function read(source: string): Document {
+  return validateCanvas(parseCanvasJSON(source))
+}
+
+export function validateCanvas(value: unknown): Document {
+  const result = schema.safeParse(value)
   if (!result.success) {
     const issue = result.error.issues[0]
     throw new Error(issue.path.join('.') + ' — ' + issue.message)
