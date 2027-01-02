@@ -142,6 +142,7 @@ function App() {
   const [reading, setReading] = useState<string[]>([])
   const base = prefix(layers[active]?.name ?? '')
   const disk = layers[active]?.disk
+  const [showRecovery, setShowRecovery] = useState(false)
   const [recover, setRecover] = useState(() => {
     try {
       return localStorage.getItem(backupKey)
@@ -438,6 +439,7 @@ function App() {
     try {
       const current = localStorage.getItem(backupKey)
       if (current && current !== lastBackup.current) {
+        setShowRecovery(false)
         setRecover(current)
         setBackupFailed(false)
         return
@@ -1246,6 +1248,12 @@ function App() {
           </div>
           {recover && (
             <section className="restore-bar" aria-label="復旧データ">
+              <button className="restore-toggle" aria-expanded={showRecovery}
+                onClick={() => setShowRecovery(!showRecovery)}>
+                復旧候補
+                {dirty && <strong role="status" className="danger">自動保存は停止中</strong>}
+                <span aria-hidden="true">{showRecovery ? '▲' : '▼'}</span>
+              </button>
               <span role="status">
                 復旧候補　<bdi>{backupName}</bdi>
                 {dirty && <strong className="danger">　復旧待ちのため自動保存停止中</strong>}
