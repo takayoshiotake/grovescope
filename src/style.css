@@ -669,20 +669,31 @@ td input[type='number'] {
   font-size: 13px;
   border-bottom: 1px solid var(--line);
 }
-.restore-bar > span:first-child {
+.restore-bar > span {
   margin-right: auto;
   min-width: 0;
   overflow-wrap: anywhere;
   max-height: 4.7em;
   overflow: auto;
 }
+.restore-bar .restore-toggle { display: none; }
 .restore-bar bdi { font-weight: 600; }
 .restore-bar button { flex-shrink: 0; }
 @media (max-width: 600px) {
-  .restore-bar > span:first-child { flex-basis: 100%; }
+  .restore-bar > span { flex-basis: 100%; }
 }
 @media (max-width: 600px) {
-  .restore-bar { flex-wrap: wrap; padding: 3px 6px; }
+  .restore-bar { flex-wrap: wrap; padding: 0 6px; }
+  .restore-bar .restore-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    justify-content: space-between;
+  }
+  .restore-bar .restore-toggle[aria-expanded="false"] ~ * { display: none; }
+  .restore-bar > span strong { display: none; }
   header .commands > button svg:not(.compact-more) { display: none; }
   header .commands > button .compact-more { display: block; }
   header .commands > button svg { width: 20px; height: 20px; }
