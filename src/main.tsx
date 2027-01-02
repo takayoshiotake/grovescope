@@ -1526,26 +1526,28 @@ function App() {
                     }}
                   />
                   <p>Enter でグラフへ · Shift + Enter で改行</p>
-                  {!firstNote && <div className="sample-options" role="group" aria-label="サンプル">
-                  <small>サンプルで試す</small>
-                  <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
-                    開発マップを開く
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (replace(read(__CHECK__), 'release-check.canvas')) setWbg(true)
-                    }}
-                  >
-                    リリース点検を試す
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (replace(read(__GANTT__), 'gantt-plan.canvas')) setView('ガント')
-                    }}
-                  >
-                    ガントを試す
-                  </button>
-                  </div>}
+                  {!firstNote && <details className="sample-options">
+                    <summary>サンプルで試す</summary>
+                    <div role="group" aria-label="サンプル">
+                      <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
+                        開発マップを開く
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (replace(read(__CHECK__), 'release-check.canvas')) setWbg(true)
+                        }}
+                      >
+                        リリース点検を試す
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (replace(read(__GANTT__), 'gantt-plan.canvas')) setView('ガント')
+                        }}
+                      >
+                        ガントを試す
+                      </button>
+                    </div>
+                  </details>}
                 </section>
               )}
               {(selection.length > 0 || line) && (
