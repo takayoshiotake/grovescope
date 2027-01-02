@@ -394,3 +394,33 @@ test('search reaches folded children and supports keyboard navigation across bat
   await search.clear()
   await expect(rows).toHaveCount(1)
 })
+
+test('edit the paragraph in view without scrolling back to the heading', async ({page}) => {
+  await page.setViewportSize({width:1280,height:720})
+  const body = Array.from({length:100},(_,i) => '段落🌱'+i).join('\r\n\r\n')
+  const text = '# 見出し\r\n\r\n'+body
+  await open(page,{nodes:[{id:'long',type:'text',text,x:0,y:0,width:230,height:140}],edges:[]})
+  const pane = page.locator('.explorer > div').first()
+  const target = pane.getByText('段落🌱60',{exact:true})
+  const edit = pane.getByRole('button',{name:'編集',exact:true})
+  await expect(edit).toHaveCount(1)
+  await target.evaluate(el => {
+    const pane = el.closest('.reader')!.parentElement!.parentElement!
+    pane.scrollTop += el.getBoundingClientRect().top - pane.querySelector('.reading-tools')!.getBoundingClientRect().bottom - 3
+  })
+  const top = await pane.evaluate(el => el.scrollTop)
+  expect(top).toBeGreaterThan(500)
+  await expect(edit).toBeInViewport({timeout:3000})
+  await edit.click()
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  await expect(source).toBeFocused()
+  expect(await source.evaluate((el:HTMLTextAreaElement) => el.selectionStart)).toBe(text.replaceAll('\r\n','\n').indexOf('段落🌱60'))
+  await page.keyboard.insertText('追記')
+  await page.getByRole('button',{name:'反映',exact:true}).click()
+  await expect(edit).toBeFocused()
+  await expect(pane.getByText('追記段落🌱60',{exact:true})).toBeInViewport()
+  expect(await pane.evaluate(el => el.scrollTop)).toBe(top)
+  await pane.getByText('連続表示',{exact:true}).click()
+  await expect(pane.locator('.doc-head').getByText('編集',{exact:true})).toHaveCount(1)
+  await expect(edit).toHaveCount(1)
+})
