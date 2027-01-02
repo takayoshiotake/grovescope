@@ -90,8 +90,35 @@ export type Card = z.infer<typeof node>
 export type Line = z.infer<typeof edge>
 export type Side = z.infer<typeof side>
 
+// JSON.parse can silently round identifiers or turn a large exponent into
+// Infinity (saved as null). Compare decimal values, allowing 1.0 and 1e0.
+function decimal(token: string) {
+  const [mantissa, exponent] = token.toLowerCase().split('e')
+  const [whole, fraction = ''] = mantissa.split('.')
+  const digits = (whole + fraction).replace(/^-?0*/, '')
+  if (!digits) return '0'
+  let end = digits.length
+  while (digits[end - 1] === '0') end--
+  const significant = digits.slice(0, end)
+  return significant + 'e' + (Number(exponent ?? 0) - fraction.length + digits.length - end)
+}
+
+function checkNumber(_key: string, value: unknown, context?: { source?: string }) {
+  if (typeof value !== 'number') return value
+  const token = context?.source
+  if (!Number.isFinite(value) || (token
+    ? token !== String(value) && decimal(token) !== decimal(String(value))
+    : Number.isInteger(value) && !Number.isSafeInteger(value))) {
+    throw new Error('保存時に値が変わる可能性のある数値を含むため読み込めません。')
+  }
+  return value
+}
+
 export function read(source: string): Document {
-  const result = schema.safeParse(JSON.parse(source.replace(/^\uFEFF/, '')))
+  const json = source.replace(/^\uFEFF/, '')
+  // Short integer coordinates need no per-property callback.
+  const verify = /\d{16}|\d[eE]|\d\.\d/.test(json)
+  const result = schema.safeParse(JSON.parse(json, verify ? checkNumber : undefined))
   if (!result.success) {
     const issue = result.error.issues[0]
     throw new Error(issue.path.join('.') + ' — ' + issue.message)
