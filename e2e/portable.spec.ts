@@ -338,3 +338,20 @@ test('opening a rounded external identifier keeps the current Canvas intact', as
     vendor:{values:['9007199254740993',100,9007199254740991]}
   })
 })
+
+test('separate Markdown edits preserve mixed endings between them', async ({page}) => {
+  const node = {id:'note',type:'text',x:0,y:0,width:250,height:150,text:'a\r\nb\nc\r\nd'}
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'note.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({nodes:[node]}))
+  })
+  await page.locator('.react-flow__node[data-id="note"]').click()
+  await page.getByRole('button',{name:'拡大編集',exact:true}).last().click()
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  await source.fill('A\nb\nc\nd')
+  await source.fill('A\nb\nc\nd\ne')
+  await source.press('Control+s')
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存',{exact:true}).click()
+  const saved = JSON.parse(readFileSync(await (await pending).path(),'utf8'))
+  expect(saved.nodes[0].text).toBe('A\r\nb\nc\r\nd\ne')
+})

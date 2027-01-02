@@ -20,7 +20,13 @@ export function Editor({
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const original = textareaValue(initial)
-  const [text, setText] = useState(original)
+  const [draft, setDraft] = useState(initial)
+  const text = textareaValue(draft)
+  function setText(value: string) {
+    // Each input has its own edit range. Comparing only on Apply loses
+    // mixed separators between two unrelated edits.
+    setDraft(value === original ? initial : restoreLineBreaks(format === 'Mixed' ? draft : initial, value))
+  }
   const [format] = useState(() => lineEnding(initial))
   const [ending, setEnding] = useState<string>(format)
   const changed = text !== original || ending !== format
@@ -86,7 +92,7 @@ export function Editor({
   function commit() {
     try {
       if (changed) {
-        if (ending === format) apply(restoreLineBreaks(initial, text))
+        if (ending === format) apply(draft)
         else apply(ending === 'CRLF' ? text.replaceAll('\n', '\r\n') : text)
       }
       const source = dialog.current!.querySelector('textarea')!
