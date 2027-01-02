@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 async function sample(p: Page) {
   await p.setViewportSize({ width: 1280, height: 960 })
   await p.goto(pathToFileURL('dist/index.html').href)
+  await p.getByText('サンプルで試す').click()
   await p.getByText('ガントを試す').click()
   await expect(p.locator('.g-plan')).toHaveCount(6)
 }
