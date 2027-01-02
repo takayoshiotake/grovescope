@@ -57,6 +57,13 @@ test('recovery warning persists until a backup succeeds', async ({page}) => {
   await expect(warning).toBeVisible()
   await page.locator('aside textarea').first().fill('再試行')
   await expect(warning).toBeVisible()
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'invalid.canvas', mimeType:'application/json', buffer:Buffer.from([255])
+  })
+  await expect(page.getByText(/UTF-8/).filter({visible:true}).first()).toBeVisible()
+  await expect(warning).toBeVisible()
+  await page.getByRole('button',{name:'エラーを閉じる'}).press('Enter')
+  await expect(warning).toBeVisible()
   await page.locator('aside textarea').first().fill('復旧可能')
   await expect(warning).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('grovescope.backup'))).toContain('復旧可能')
