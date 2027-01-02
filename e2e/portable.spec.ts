@@ -501,3 +501,25 @@ for (const view of ['グラフ','エクスプローラー']) {
     await expect(search).toBeFocused()
   })
 }
+
+test('search F2 resumes after the first match in long Markdown without replacing it', async ({page}) => {
+  const prefix = '# 🌱\r\n' + '段落\r\n\r\n'.repeat(120)
+  const text = prefix + '対象[A]の続き\r\n対象[A]'
+  const nodes = [{id:'note',type:'text',text,x:0,y:0,width:230,height:140}]
+  await page.locator('input[type=file]').first().setInputFiles({
+    name:'long.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({nodes,edges:[]}))
+  })
+  const search = page.getByRole('searchbox')
+  await search.fill('対象[a]')
+  await search.press('F2')
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  const pos = (prefix+'対象[A]').replaceAll('\r\n','\n').length
+  await expect(source).toBeFocused()
+  expect(await source.evaluate((t:HTMLTextAreaElement) => [t.selectionStart,t.selectionEnd])).toEqual([pos,pos])
+  await expect.poll(() => source.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.insertText('追記')
+  await page.getByRole('button',{name:'反映',exact:true}).click()
+  await expect(search).toBeFocused()
+  await search.press('F2')
+  await expect(source).toHaveValue(text.replace('の続き','追記の続き').replaceAll('\r\n','\n'))
+})
