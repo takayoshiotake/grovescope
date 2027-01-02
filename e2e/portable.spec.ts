@@ -157,8 +157,22 @@ test('deletion shortcuts respect toolbar focus and still work on the board', asy
   }
   await page.locator('#primary').press('Escape')
   await expect(page.locator('main')).toBeFocused()
+  const board = page.locator('main')
+  const node = page.locator('.react-flow__node')
+  const position = await node.evaluate(el => (el as HTMLElement).style.transform)
+  for (const shortcut of [
+    {key:'ArrowLeft',altKey:true}, {key:'ArrowRight',altKey:true},
+    {key:'Backspace',altKey:true}, {key:'Delete',ctrlKey:true},
+    {key:'Backspace',metaKey:true}, {key:'Delete',shiftKey:true},
+  ]) {
+    const allowed = await board.evaluate((el, init) =>
+      el.dispatchEvent(new KeyboardEvent('keydown',{...init,bubbles:true,cancelable:true})),shortcut)
+    expect(allowed).toBe(true)
+    await expect(node).toHaveCount(1)
+    expect(await node.evaluate(el => (el as HTMLElement).style.transform)).toBe(position)
+  }
   await page.keyboard.press('Delete')
-  await expect(page.locator('.react-flow__node')).toHaveCount(0)
+  await expect(node).toHaveCount(0)
 })
 
 test('continue editing the selected Markdown passage across expansion', async ({page}) => {

@@ -845,6 +845,7 @@ function App() {
       if (
         graph &&
         !mod &&
+        !e.altKey &&
         selection.length &&
         ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) &&
         !(e.target instanceof HTMLElement && e.target.closest('aside,button'))
@@ -881,7 +882,7 @@ function App() {
         edit((d) => ({ ...d, nodes: [...cards, ...copy.nodes], edges: [...edges, ...copy.edges] }))
         select(copy.nodes.map((n) => n.id))
       }
-      if (['delete', 'backspace'].includes(k)) {
+      if (!mod && !e.altKey && !e.shiftKey && ['delete', 'backspace'].includes(k)) {
         if (e.target instanceof Element && e.target.closest('button,a,summary,[contenteditable]')) return
         e.preventDefault()
         del()
