@@ -122,7 +122,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const current = card && results.has(card.id) ? card : visible[0]?.n
   const [expanded, setExpanded] = useState<{ file: string; id: string; count: number }>()
   const childLimit = expanded && expanded.file === name && expanded.id === current?.id ? expanded.count : 80
-  type Place = { id: string; file: string; top: number; continuous: boolean
+  type Place = { tiles:boolean; origin?:string; id: string; file: string; top: number; continuous: boolean
     query: string; filter: Filter; mode: string; tag: string; category: string
     childLimit: number; limit: number; anchor?: string; hidden: string[]; navTop: number }
   const [preview, setPreview] = useState(false)
@@ -155,6 +155,10 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     if (reading.current) reading.current.scrollTop =
       place && place.file === name && place.id === current?.id ? place.top : 0
     if (place && nav.current) nav.current.scrollTop = place.navTop
+    if (place?.origin && place.file === name && place.id === current?.id) {
+      const buttons = reading.current?.querySelectorAll<HTMLButtonElement>('.node-contents [data-origin]')
+      Array.from(buttons ?? []).find(b => b.dataset.origin === place.origin)?.focus({preventScroll:true})
+    }
     restore.current = null
     if (destination.current === current?.id && !all)
       reading.current?.querySelector<HTMLElement>('.reader .doc-head h3')?.focus()
@@ -169,12 +173,13 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   }
   const tags = [...tagCounts.keys()].sort((a,b) => a.localeCompare(b,'ja',{numeric:true}))
   const selected = tags.includes(tag) ? tag : ''
-  function links(refs: Ref[] = []) {
+  function links(refs: Ref[] = [], contents = false) {
     return refs.length ? refs.map(({label,id,layer,missing},i) => {
+      const origin = contents ? JSON.stringify([layer,id,i]) : undefined
       const target = layer === undefined ? model.byId.get(id) : ids[layer]?.get(id)
       return missing || !target ? <small key={i}>未解決 · {label} / {id}
         （{missing && layer === undefined ? 'Canvas 未読込' : '対象 ID なし'}）</small> :
-        <button key={i} onClick={() => go(id,layer)}>{label} · {title(target)}
+        <button key={i} data-origin={origin} onClick={() => go(id,layer,false,origin)}>{label} · {title(target)}
           {preview && <small style={{display:'block',overflowWrap:'anywhere'}}>
             {id} · {(target.grovescope?.body || (target.type === 'text' ? target.text : target.type === 'file' ? target.file : target.type === 'link' ? target.url : title(target))).slice(0,200)}
           </small>}
@@ -191,14 +196,14 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     readAll(false)
     jump(id,layer)
   }
-  function append(stack: Place[]) {
-    return current ? [...stack.slice(-99), {id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all,
+  function append(stack: Place[], origin?:string) {
+    return current ? [...stack.slice(-99), {tiles, origin, id:current.id, file:name, top:reading.current?.scrollTop ?? 0, continuous:all,
       query, filter, mode, tag, category, childLimit, limit, anchor, hidden, navTop:nav.current?.scrollTop ?? 0}] : stack
   }
-  function go(id: string, layer?: number, keepRowFocus = false) {
+  function go(id: string, layer?: number, keepRowFocus = false, origin?:string) {
     if (current?.id !== id || (layer !== undefined && layer !== active)) {
       if (!keepRowFocus) destination.current = id
-      setBack(append(back))
+      setBack(append(back,origin))
       setForward([])
     }
     visit(id,layer)
@@ -219,6 +224,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       const target = targetModel.byId.get(spot.id)!
       if (matches(target,spot.query,spot.filter,targetModel)) restoreSearch(spot.query,spot.filter)
       else restoreSearch('',blank)
+      setTiles(spot.tiles)
       setMode(spot.mode)
       tagBy(spot.tag)
       classify(spot.category)
@@ -410,7 +416,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       {!all && !filtering && current && (direct.length > 0 || shortcuts.length > 0) &&
         <Contents edit={id => editBody(undefined,id)} nodes={direct} tiles={tiles} limit={childLimit}
           more={count => setExpanded({ file: name, id: current.id, count })}
-          change={setTiles} go={go} shortcuts={shortcuts.length ? links(shortcuts) : null} />}
+          change={setTiles} go={id => go(id,active,false,`child:${id}`)} shortcuts={shortcuts.length ? links(shortcuts,true) : null} />}
     </div>
     {info && current && <section ref={details} tabIndex={-1} aria-label="ノード詳細">
       <button className="back-to-body" onClick={() => detailToggle.current?.focus()}>本文に戻る</button>
@@ -458,7 +464,7 @@ function Contents({nodes,tiles,change,go,edit,shortcuts,limit,more}: {
         {nodes.slice(0,limit).map(node => {
           const label = title(node)
           const body = node.grovescope?.body || (node.type==='text' ? node.text : node.type==='file' ? node.file : node.type==='link' ? node.url : '')
-          return <li key={node.id}><button aria-keyshortcuts="F2" title="Enter で開く、F2 で本文を編集" onClick={() => go(node.id)} onKeyDown={event => {
+          return <li key={node.id}><button data-origin={`child:${node.id}`} aria-keyshortcuts="F2" title="Enter で開く、F2 で本文を編集" onClick={() => go(node.id)} onKeyDown={event => {
             if (event.key !== 'F2' || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
             event.preventDefault()
             edit(node.id)
