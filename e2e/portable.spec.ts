@@ -417,3 +417,22 @@ test('external Markdown links require confirmation of the actual destination', a
   await expect(page.locator('body')).toHaveAttribute('data-opened',
     JSON.stringify(['https://outside.example/doc','_blank','noopener,noreferrer']))
 })
+
+test('mobile recovery stays one row until expanded', async ({page}) => {
+  const name = 'projects/' + '長い名前'.repeat(18) + '.canvas'
+  await page.setViewportSize({width:320,height:640})
+  await page.evaluate(value => localStorage.setItem('grovescope.backup',value),
+    JSON.stringify({name,doc:{nodes:[],edges:[]}}))
+  await page.reload()
+  const bar = page.locator('.restore-bar')
+  const height = await bar.evaluate(el => el.getBoundingClientRect().height)
+  expect(height).toBeLessThanOrEqual(48)
+  const toggle = bar.getByRole('button',{name:/復旧候補/})
+  await expect(toggle).toHaveAttribute('aria-expanded','false')
+  await expect(bar.getByRole('button',{name:'前回を復旧'})).toHaveCount(0)
+  await toggle.click()
+  await expect(bar.getByText(name,{exact:true})).toBeVisible()
+  await expect(bar.getByRole('button',{name:'復旧データを破棄'})).toBeVisible()
+  await bar.getByRole('button',{name:'前回を復旧'}).click()
+  await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue(name)
+})
