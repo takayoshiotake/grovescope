@@ -271,7 +271,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     if (!target || target === n) return
     if (destination < offset || destination >= offset+limit) {
       focusRow.current = target.id
-      center(target.id)
+      if (tree) center(target.id)
+      else more(limit+80)
     } else {
       nav.current?.querySelectorAll<HTMLButtonElement>('[data-row-id]')[destination-offset]?.focus()
     }
@@ -315,7 +316,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   return <div className="explorer">
     <section ref={nav} hidden={!navigation} id="explorer-nav" aria-label="探索">
       <select aria-label="探し方" value={mode} onChange={e => { setMode(e.target.value); center(undefined); more(80); classify('') }}>
-        {['階層','タグ','ファイル','参照','ブックマーク','検索結果','着手可能','点検'].map(m => <option key={m}>{m}</option>)}
+        {['階層','タグ','ファイル','参照','ブックマーク','着手可能','点検'].map(m => <option key={m}>{m}</option>)}
       </select>
       {mode === 'ファイル' ? folders(sources,path => {
         const i = paths.get(path)
@@ -339,8 +340,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
           fold(hidden.length ? [] : [...new Set(model.parent.values())])
           center(undefined)
         }}>{hidden.length ? 'すべて展開' : 'すべて折りたたむ'}</button>}
-        {mode === '検索結果' && !filtering && <small>上部の検索欄で絞り込めます</small>}
-        <small role="status">{rows.length ? rows.length + ' 件' :
+        <small role="status">{rows.length ? (filtering ? '検索結果 ' : '') + rows.length + ' 件' :
           mode === '点検' ? '該当する指摘はありません' :
           mode === '着手可能' ? '前提を満たした未着手の作業はありません' : '該当する項目はありません'}</small>
         {offset > 0 && <button onClick={() => center(rows[Math.max(0,offset-60)].n.id)}>前の項目</button>}
@@ -358,7 +358,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
               editBody()
               return
             }
-            if (!tree || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return
+            if (!['ArrowUp','ArrowDown'].includes(event.key) &&
+                !(tree && ['ArrowLeft','ArrowRight'].includes(event.key))) return
             event.preventDefault()
             moveFocus(event.key,offset+i)
           }} aria-current={current === n} onClick={() => go(n.id,active,true)}>
