@@ -21,11 +21,16 @@ export function restoreLineBreaks(source: string, value: string) {
     while (end > start && end + shift > start && old[end + shift - 1] === value[end - 1]) end--
   }
   let index = 0
-  const result = value.replace(/\n/g, (_, offset) => {
+  // A bare CR followed by LF would merge two lines. Use CR for
+  // the second break only, preserving unrelated mixed separators.
+  let lastCR = -2
+  return value.replace(/\n/g, (_, offset) => {
     const i = index++
-    if (!delta || offset < start) return breaks[i]
-    return offset >= end ? breaks[i - delta] : '\n'
+    const sep = !delta || offset < start ? breaks[i] : offset >= end ? breaks[i - delta] : '\n'
+    if (sep === '\r' || (sep === '\n' && offset === lastCR + 1)) {
+      lastCR = offset
+      return '\r'
+    }
+    return sep
   })
-  // Adjacent CR and LF can accidentally collapse two blank lines into one.
-  return textareaValue(result) === value ? result : value
 }

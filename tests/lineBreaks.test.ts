@@ -12,3 +12,9 @@ test('keep Markdown separators outside an edit without losing blank lines', () =
   assert.equal(restoreLineBreaks(source, 'a\nc\nd'), 'a\r\nc\r\nd')
   assert.equal(textareaValue(restoreLineBreaks('a\rb\nc', 'a\n\nc')), 'a\n\nc')
 })
+
+test('emptying a line only repairs the colliding CR and LF', () => {
+  const source = '前\r\n甲\r乙\n丙\r\n後'
+  assert.equal(restoreLineBreaks(source, '前\n甲\n\n丙\n後'), '前\r\n甲\r\r丙\r\n後')
+  assert.equal(restoreLineBreaks(source, '前\n甲\n\n\n乙\n丙\n後'), '前\r\n甲\r\r\r乙\n丙\r\n後')
+})
