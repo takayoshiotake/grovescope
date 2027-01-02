@@ -1697,13 +1697,21 @@ function App() {
                 />}
               </div>
             )}
-            {!error && dirty && backupFailed && (
-              <div role="alert">復旧用コピーを更新できません。閉じる前にファイルに保存してください。</div>
-            )}
-            {error && (
-              <button role="alert" onClick={() => setError('')}>
-                {error} ×
-              </button>
+            {(error || (dirty && backupFailed)) && (
+              <div role="alert">
+                {dirty && backupFailed && (
+                  <div>復旧用コピーを更新できません。閉じる前にファイルに保存してください。</div>
+                )}
+                {error && (
+                  <div className="row">
+                    <span>{error}</span>
+                    <button aria-label="エラーを閉じる" onClick={() => {
+                      setError('')
+                      board.current?.focus({ preventScroll: true })
+                    }}>×</button>
+                  </div>
+                )}
+              </div>
             )}
           </main>
         </Styles.Provider>
