@@ -112,6 +112,7 @@ function App() {
   const board = useRef<HTMLElement>(null)
   const searchBox = useRef<HTMLInputElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
+  const [editorSearch, setEditorSearch] = useState('')
   const [editorOrigin, setEditorOrigin] = useState<HTMLTextAreaElement | null>(null)
   const [editor, setEditor] = useState<'json' | 'markdown' | 'text'>()
   const range = useRef(false)
@@ -1157,6 +1158,7 @@ function App() {
                 if (editableHit && e.key === 'F2') {
                   e.preventDefault()
                   select([editableHit.id])
+                  setEditorSearch(query.trim())
                   setEditor('markdown')
                 } else if (graph && singleHit && e.key === 'Enter') {
                   e.preventDefault()
@@ -1778,8 +1780,10 @@ function App() {
                   : String(card?.grovescope?.body ?? card?.text ?? '')
             }
             origin={editorOrigin}
+            search={editorSearch}
             close={() => {
               setEditorOrigin(null)
+              setEditorSearch('')
               setEditor(undefined)
               // Editing away a search match can unmount the dialog's opener.
               if (view === '文書' && editor === 'markdown' && filtering) {
