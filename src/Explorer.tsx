@@ -77,10 +77,11 @@ function folders(paths: string[], render: (path: string) => ReactNode, base = ''
 }
 
 export function Explorer({ doc, model, layers, active, name, card, results, filtering, query, filter, restoreSearch,
-  bookmarks, bookmark, jump, reveal, children }: {
+  bookmarks, bookmark, jump, reveal, editBody, children }: {
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
   query: string; filter: Filter; restoreSearch: (q:string, f:Filter) => void
   results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
+  editBody: () => void
   reveal: (id:string) => void; jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
 }) {
   const files = useContext(Files)
@@ -349,9 +350,15 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
               onClick={() => fold(collapsed.has(n.id) ? hidden.filter(id => id !== n.id) : [...hidden,n.id])}>
               {collapsed.has(n.id) ? '▸' : '▾'}
             </button>}
-          <button data-row-id={n.id} onKeyDown={event => {
-            if (!tree || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-              !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return
+          <button data-row-id={n.id} aria-keyshortcuts="F2" title="Enter で開く、F2 で本文を編集" onKeyDown={event => {
+            if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+            if (event.key === 'F2') {
+              event.preventDefault()
+              go(n.id,active,true)
+              editBody()
+              return
+            }
+            if (!tree || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return
             event.preventDefault()
             moveFocus(event.key,offset+i)
           }} aria-current={current === n} onClick={() => go(n.id,active,true)}>
