@@ -1144,7 +1144,7 @@ function App() {
                 if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return
                 e.preventDefault()
                 jumpToNode(results[0])
-              }
+              }}
               type="search"
               aria-label="検索"
               placeholder="検索"
