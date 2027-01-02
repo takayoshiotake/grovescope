@@ -346,7 +346,15 @@ for (const width of [320, 390, 1280, 1363]) {
     }
     const start = page.getByRole('textbox',{name:'最初のメモ',exact:true})
     await expect(start).toBeInViewport({ratio:0.99})
-    await expect(page.getByRole('group',{name:'サンプル'})).toBeVisible()
+    const samples = page.getByRole('group',{name:'サンプル'})
+    const toggle = page.locator('.welcome summary')
+    await expect(samples).toBeHidden()
+    await expect(toggle).toBeInViewport()
+    await toggle.press('Enter')
+    await expect(samples).toBeVisible()
+    await expect(samples.getByRole('button')).toHaveCount(3)
+    await toggle.press('Enter')
+    await expect(samples).toBeHidden()
     expect(await start.evaluate(el => {
       const r = el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
