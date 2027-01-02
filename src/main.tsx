@@ -110,6 +110,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const board = useRef<HTMLElement>(null)
+  const searchBox = useRef<HTMLInputElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
   const [editorOrigin, setEditorOrigin] = useState<HTMLTextAreaElement | null>(null)
   const [editor, setEditor] = useState<'json' | 'markdown' | 'text'>()
@@ -1135,6 +1136,7 @@ function App() {
               </button>
             )}
             <input
+              ref={searchBox}
               type="search"
               aria-label="検索"
               placeholder="検索"
@@ -1753,6 +1755,12 @@ function App() {
             close={() => {
               setEditorOrigin(null)
               setEditor(undefined)
+              // Editing away a search match can unmount the dialog's opener.
+              if (view === '文書' && editor === 'markdown' && filtering) {
+                requestAnimationFrame(() => {
+                  if (document.activeElement === document.body) searchBox.current?.focus()
+                })
+              }
             }}
             apply={(text) => {
               if (editor === 'text') return patch('text', text)
