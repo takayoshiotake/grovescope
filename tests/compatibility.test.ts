@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { read, write } from '../src/canvas/document.ts'
+import { decodeBackup } from '../src/storage.ts'
 import { reparent } from '../src/editing.ts'
 
 test('changing a parent preserves foreign fields and node order across save and reopen', () => {
@@ -42,3 +43,11 @@ for (const dir of ['brain', 'docs', 'examples']) {
     })
   }
 }
+
+test('recovery checks original numeric tokens before replacing the backup', () => {
+  const backup = (n: string) => '{"name":"note.canvas","doc":{"nodes":[],"edges":[],"vendor":' + n + '}}'
+  for (const token of ['9007199254740993', '1e400']) {
+    assert.throws(() => decodeBackup(backup(token)), /数値/)
+  }
+  assert.deepEqual(decodeBackup(backup('1.25e2')), JSON.parse(backup('125')))
+})
