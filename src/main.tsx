@@ -1251,7 +1251,7 @@ function App() {
               <button className="restore-toggle" aria-expanded={showRecovery}
                 onClick={() => setShowRecovery(!showRecovery)}>
                 復旧候補
-                {dirty && <strong role="status" className="danger">自動保存停止中</strong>}
+                {dirty && <strong role="status" className="danger">自動保存は停止中</strong>}
                 <span aria-hidden="true">{showRecovery ? '▲' : '▼'}</span>
               </button>
               <span role="status">
