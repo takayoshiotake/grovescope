@@ -411,7 +411,9 @@ test('edit the paragraph in view without scrolling back to the heading', async (
   const top = await pane.evaluate(el => el.scrollTop)
   expect(top).toBeGreaterThan(500)
   await expect(edit).toBeInViewport({timeout:3000})
-  await edit.click()
+  // Click at the visible position without Playwright scrolling the sticky control.
+  const box = (await edit.boundingBox())!
+  await page.mouse.click(box.x + box.width/2, box.y + box.height/2)
   const source = page.getByRole('textbox',{name:'Markdown 原文'})
   await expect(source).toBeFocused()
   expect(await source.evaluate((el:HTMLTextAreaElement) => el.selectionStart)).toBe(text.replaceAll('\r\n','\n').indexOf('段落🌱60'))
