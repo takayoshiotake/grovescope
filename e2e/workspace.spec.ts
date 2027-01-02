@@ -12,7 +12,7 @@ const paths: Record<string, string> = {
   'docs/intro.md': '# Introduction\n\n' + 'Paragraph\n\n'.repeat(60) + '[Plan](plan.md)',
   'docs/plan.md': '# Project plan',
   'brain/map.canvas': JSON.stringify({ nodes:[
-    { id:'origin', type:'text', text:'Reason', x:0, y:0, width:240, height:130,
+    { id:'read', type:'text', text:'Reason', x:0, y:0, width:240, height:130,
       grovescope:{links:[{file:'docs/map.canvas',node:'read'}]} },
   ], edges:[] }),
   'brain/intro.md': '# Other document',
@@ -55,14 +55,25 @@ async function check(page: Page) {
   await page.getByText('参照元のCanvas（1件）').click()
   await page.getByRole('button',{name:'brain/map.canvas / Reason'}).click()
   await expect(page.getByLabel('ファイル名',{exact:true})).toHaveValue('brain/map.canvas')
-  await expect(page.locator('.react-flow__node.selected[data-id="origin"]')).toBeVisible()
+  await expect(page.locator('.react-flow__node.selected[data-id="read"]')).toBeVisible()
   await page.getByLabel('ビュー',{exact:true}).selectOption('文書')
   const details = page.getByLabel('ノード詳細')
+  await page.evaluate(() => {
+    localStorage.setItem('grovescope.snapshot.1234-test', JSON.stringify({
+      name:'brain/map.canvas',
+      doc:{nodes:[{id:'read',type:'text',text:'以前の判断',x:0,y:0,width:240,height:130}]}
+    }))
+  })
+  await details.getByRole('button',{name:'ローカル保存履歴'}).click()
+  await expect(details).toContainText('以前の判断')
   await page.getByRole('searchbox').fill('Reason')
   await details.getByText(/docs\/map.canvas · intro/).click()
   await expect(details).toContainText('docs/map.canvas · read')
+  await expect(details).toContainText('同名 Canvas・同一 ID の保存なし')
+  await expect(details).not.toContainText('以前の判断')
   await page.locator('.explorer').getByText('戻る',{exact:true}).click()
-  await expect(details).toContainText('brain/map.canvas · origin')
+  await expect(details).toContainText('brain/map.canvas · read')
+  await expect(details).toContainText('以前の判断')
   await expect(page.getByRole('searchbox')).toHaveValue('Reason')
   await page.locator('.explorer').getByText('進む',{exact:true}).click()
   await expect(details).toContainText('docs/map.canvas · read')
