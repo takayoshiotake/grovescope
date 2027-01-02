@@ -470,3 +470,34 @@ test('save shortcuts wait for the composition to finish in both editors', async 
   await field.press('Control+s')
   await expect(page.locator('body')).toHaveAttribute('data-downloaded','yes')
 })
+
+for (const view of ['グラフ','エクスプローラー']) {
+  test(view + ' edits a single search hit without losing the query', async ({page}) => {
+    const nodes = ['案A','案B'].map((text,i) => ({
+      id:String(i),type:'text',text,x:i*260,y:0,width:240,height:150
+    }))
+    await page.locator('input[type=file]').first().setInputFiles({
+      name:'search.canvas',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({nodes,edges:[]}))
+    })
+    await page.getByLabel('ビュー',{exact:true}).selectOption({label:view})
+    const search = page.getByRole('searchbox')
+    const source = page.getByRole('textbox',{name:'Markdown 原文'})
+    await search.fill('案')
+    await search.press('F2')
+    await expect(source).toHaveCount(0)
+    await search.fill('案B')
+    await search.dispatchEvent('keydown',{key:'F2',isComposing:true})
+    await search.press('Shift+F2')
+    await expect(source).toHaveCount(0)
+    await search.press('F2')
+    await expect(source).toHaveValue('案B',{timeout:3000})
+    await source.fill('案B 追記')
+    await page.getByRole('button',{name:'反映',exact:true}).click()
+    await expect(search).toBeFocused()
+    await expect(search).toHaveValue('案B')
+    await search.press('F2')
+    await expect(source).toHaveValue('案B 追記')
+    await source.press('Escape')
+    await expect(search).toBeFocused()
+  })
+}
