@@ -86,7 +86,7 @@ test('add child, search tags, validate outline and switch views', async ({ page:
   await expect(p.locator('tbody tr').nth(1)).toContainText('1.1')
   await p.locator('tbody select').first().selectOption({ label: 'ログイン' })
   await expect(p.getByRole('alert')).toContainText('循環')
-  await p.getByRole('alert').click()
+  await p.getByRole('button', {name:'エラーを閉じる'}).click()
   await selectView(p,'一覧')
   await p.getByRole('searchbox').fill('security')
   await expect(p.locator('tbody tr')).toHaveCount(1)
