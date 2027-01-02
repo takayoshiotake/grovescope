@@ -355,3 +355,16 @@ test('separate Markdown edits preserve mixed endings between them', async ({page
   const saved = JSON.parse(readFileSync(await (await pending).path(),'utf8'))
   expect(saved.nodes[0].text).toBe('A\r\nb\nc\r\nd\ne')
 })
+
+test('download a recovered workspace Canvas under its original file name', async ({page}) => {
+  const doc = {nodes:[],edges:[],vendor:'復旧'}
+  await page.evaluate(value => localStorage.setItem('grovescope.backup',value),
+    JSON.stringify({name:'docs/Design.CANVAS',doc}))
+  await page.reload()
+  await page.getByRole('button',{name:'前回を復旧'}).click()
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存',{exact:true}).click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Design.CANVAS')
+  expect(JSON.parse(readFileSync(await file.path(),'utf8'))).toEqual(doc)
+})
