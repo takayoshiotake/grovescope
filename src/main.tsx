@@ -114,6 +114,7 @@ function App() {
   const [firstId, setFirstId] = useState<string>()
   const searchBox = useRef<HTMLInputElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
+  const [childId, setChildId] = useState<string>()
   const [editorStart, setEditorStart] = useState<string | number>('')
   const [editorOrigin, setEditorOrigin] = useState<HTMLTextAreaElement | null>(null)
   const [editor, setEditor] = useState<'json' | 'markdown' | 'text'>()
@@ -670,12 +671,13 @@ function App() {
     edit((d) => remove(d, new Set(selection), new Set(lines)))
     select()
   }
-  function patch(key: string, value: string | undefined) {
-    const target = card ?? line!
+  const editedCard = childId === undefined ? card : byId.get(childId)
+  function patch(key: string, value: string | undefined, node = card) {
+    const target = node ?? line!
     edit(
       (d) =>
-        card
-          ? { ...d, nodes: d.nodes?.map((n) => (n.id === card.id ? { ...n, [key]: value } : n)) }
+        node
+          ? { ...d, nodes: d.nodes?.map((n) => (n.id === node.id ? { ...n, [key]: value } : n)) }
           : { ...d, edges: d.edges?.map((e) => (e.id === target.id ? { ...e, [key]: value } : e)) },
       target.id + ':' + key,
     )
@@ -1746,7 +1748,7 @@ function App() {
             {!graph && (
               <div className="workspace">
                 {view === '文書' ? (
-                  <Explorer doc={doc} editBody={offset => { setEditorStart(offset ?? 0); setEditor('markdown') }} model={model} layers={layers} active={active}
+                  <Explorer doc={doc} editBody={(offset, child) => { setChildId(child); setEditorStart(offset ?? 0); setEditor('markdown') }} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
                     query={query} filter={filter} restoreSearch={(q,f) => { setQuery(q); setFilter(f) }}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
@@ -1809,12 +1811,13 @@ function App() {
                 ? JSON.stringify(doc, null, 2)
                 : editor === 'text'
                   ? String(card?.text ?? '')
-                  : String(card?.grovescope?.body ?? card?.text ?? '')
+                  : String(editedCard?.grovescope?.body ?? editedCard?.text ?? '')
             }
             origin={editorOrigin}
             start={editorStart}
             close={() => {
               setEditorOrigin(null)
+              setChildId(undefined)
               setEditorStart('')
               setEditor(undefined)
               // Editing away a search match can unmount the dialog's opener.
@@ -1826,10 +1829,12 @@ function App() {
             }}
             apply={(text) => {
               if (editor === 'text') return patch('text', text)
-              if (editor === 'markdown' && card)
-                return card.type === 'text' && card.grovescope?.body === undefined
-                  ? patch('text', text)
-                  : update(card, { body: text })
+              if (editor === 'markdown') {
+                if (!editedCard) throw new Error('編集対象が見つかりません')
+                return editedCard.type === 'text' && editedCard.grovescope?.body === undefined
+                  ? patch('text', text, editedCard)
+                  : update(editedCard, { body: text })
+              }
               const next = read(text)
               clearFilters()
               setFolds([])

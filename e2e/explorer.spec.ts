@@ -298,6 +298,10 @@ test('hierarchy keys cross a page without changing the open node', async ({page}
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
   await expect(row(1)).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(row(81)).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(row(0)).toBeFocused()
   await row(79).press('ArrowDown')
   await expect(row(80)).toBeFocused()
   await expect(page.locator('.reader article')).toContainText('row-0')
@@ -425,4 +429,25 @@ test('edit the paragraph in view without scrolling back to the heading', async (
   await pane.getByText('連続表示',{exact:true}).click()
   await expect(pane.locator('.doc-head').getByText('編集',{exact:true})).toHaveCount(1)
   await expect(edit).toHaveCount(1)
+})
+
+test('edit a child in place from list and tiles', async ({page}) => {
+  const nodes = ['親','子'].map((text,i)=>({id:String(i),type:'text',text,x:i*300,y:0,width:240,height:150}))
+  await open(page,{nodes,edges:[{id:'e',fromNode:'0',toNode:'1',grovescope:{type:'contains'}}]})
+  await page.locator('[data-row-id="0"]').click()
+  const area = page.getByRole('navigation',{name:'直下の項目'})
+  const child = area.locator('li button')
+  let value = '子'
+  for (const mode of ['一覧','タイル']) {
+    await area.getByLabel('子ノードの表示').selectOption(mode)
+    await child.press('F2')
+    const source = page.getByRole('textbox',{name:'Markdown 原文'})
+    await expect(source).toHaveValue(value)
+    value += mode
+    await source.fill(value)
+    await page.getByRole('button',{name:'反映',exact:true}).click()
+    await expect(child).toBeFocused()
+    await expect(child).toContainText(value)
+    await expect(page.locator('.reader h3')).toHaveText('親')
+  }
 })
