@@ -405,7 +405,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       {similar?.slice(0,12).map(({n}) => <button key={n.id} onClick={() => go(n.id)}>{title(n)}</button>)}
       {!similar?.length && <small>なし</small>}
       <button aria-expanded={history} onClick={() => expand(!history)}>ローカル保存履歴</button>
-      {history && <Versions key={current.id} name={name} card={current} />}
+      {history && <Versions key={JSON.stringify([name, current.id])} name={name} card={current} />}
     </section>}
   </div>
 }
