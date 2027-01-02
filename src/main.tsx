@@ -110,6 +110,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const board = useRef<HTMLElement>(null)
+  const firstField = useRef<HTMLTextAreaElement>(null)
+  const [firstId, setFirstId] = useState<string>()
   const searchBox = useRef<HTMLInputElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
   const [editorStart, setEditorStart] = useState<string | number>('')
@@ -610,12 +612,18 @@ function App() {
       setError(reason + (disk && !copy ? ' 編集内容は画面に残っています。' : ''))
     }
   }
+  useEffect(() => {
+    if (!recover && !location.search && matchMedia('(min-width: 851px) and (pointer: fine)').matches &&
+        document.activeElement === document.body) firstField.current?.focus({ preventScroll: true })
+  }, [])
+
+  const firstNote = firstId && cards.length === 1 && cards[0].type === 'text' && cards[0].id === firstId ? cards[0] : undefined
   function focus() {
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>('aside textarea, aside input')?.focus(),
     )
   }
-  function add(type: Card['type'], point?: { x: number; y: number }) {
+  function add(type: Card['type'], point?: { x: number; y: number }, firstText?: string) {
     clearFilters()
     const r = board.current!.getBoundingClientRect()
     const width = type === 'group' ? 430 : 236,
@@ -629,11 +637,16 @@ function App() {
       height,
       x: Math.round(pos.x - width / 2),
       y: Math.round(pos.y - height / 2),
-      ...{ text: { text: '' }, file: { file: '' }, link: { url: '' }, group: { label: '' } }[type],
+      ...{ text: { text: firstText ?? '' }, file: { file: '' }, link: { url: '' }, group: { label: '' } }[type],
     } as Card
     while (cards.some((c) => c.x === n.x && c.y === n.y)) {
       n.x += 28
       n.y += 28
+    }
+    if (firstText !== undefined) {
+      setFirstId(n.id)
+      edit(d => ({ ...d, nodes: [...(d.nodes ?? []), n] }), n.id + ':text')
+      return
     }
     edit((d) => ({ ...d, nodes: type === 'group' ? [n, ...cards] : [...cards, n] }))
     select([n.id])
@@ -1488,15 +1501,32 @@ function App() {
                   <span>貼り付け</span>
                 </button>
               </nav>
-              {!cards.length && !refs.nodes.length && (
+              {(!cards.length || firstNote) && !refs.nodes.length && (
                 <section className="welcome">
                   <Trees size={32} />
                   <h1>最初のメモを置く</h1>
-                  <p>テキストを追加するか、余白をダブルクリックして書き始めます。</p>
-                  <button className="save" onClick={() => add('text')}>
-                    テキストを追加
-                  </button>
-                  <div className="sample-options" role="group" aria-label="サンプル">
+                  <textarea ref={firstField} aria-label="最初のメモ" rows={2}
+                    placeholder="ここに一行書く" value={firstNote?.text ?? ''}
+                    onChange={e => {
+                      const text = e.currentTarget.value
+                      if (firstNote) {
+                        edit(d => ({ ...d, nodes: text
+                          ? d.nodes?.map(n => n.id === firstNote.id ? { ...n, text } : n)
+                          : d.nodes?.filter(n => n.id !== firstNote.id) }), firstNote.id + ':text')
+                      } else if (text) add('text', undefined, text)
+                    }}
+                    onBlur={() => setFirstId(undefined)}
+                    onKeyDown={e => {
+                      if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || composing.current === e.target) return
+                      if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)) {
+                        e.preventDefault()
+                        if (firstNote) select([firstNote.id])
+                        board.current?.focus({preventScroll:true})
+                      }
+                    }}
+                  />
+                  <p>Enter でグラフへ · Shift + Enter で改行</p>
+                  {!firstNote && <div className="sample-options" role="group" aria-label="サンプル">
                   <small>サンプルで試す</small>
                   <button onClick={() => replace(read(__ROADMAP__), 'grovescope-history.canvas')}>
                     開発マップを開く
@@ -1515,7 +1545,7 @@ function App() {
                   >
                     ガントを試す
                   </button>
-                  </div>
+                  </div>}
                 </section>
               )}
               {(selection.length > 0 || line) && (
