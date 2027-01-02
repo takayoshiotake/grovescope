@@ -319,3 +319,22 @@ test('Markdown line ending conversion is explicit, cancellable and undoable', as
     await page.locator('.react-flow__node[data-id="mixed"]').click()
   }
 })
+
+test('opening a rounded external identifier keeps the current Canvas intact', async ({page}) => {
+  const open = (name:string, value:string) => page.locator('input[type=file]').first().setInputFiles({
+    name, mimeType:'application/json', buffer:Buffer.from('{"vendor":{"values":[' + value + ']}}')
+  })
+  await open('original.canvas', '"9007199254740993",1.00e2,9007199254740991')
+  const name = page.getByLabel('ファイル名',{exact:true})
+  await expect(name).toHaveValue('original.canvas')
+  for (const number of ['9007199254740993','1e400','1e-400','0.1234567890123456789']) {
+    await open('lossy.canvas', number)
+    await expect(page.getByRole('alert')).toContainText('数値')
+    await expect(name).toHaveValue('original.canvas')
+  }
+  const pending = page.waitForEvent('download')
+  await page.getByTitle('保存',{exact:true}).click()
+  expect(JSON.parse(readFileSync(await (await pending).path(),'utf8'))).toEqual({
+    vendor:{values:['9007199254740993',100,9007199254740991]}
+  })
+})
