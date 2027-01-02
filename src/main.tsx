@@ -1509,8 +1509,11 @@ function App() {
                     placeholder="ここに一行書く" value={firstNote?.text ?? ''}
                     onChange={e => {
                       const text = e.currentTarget.value
-                      if (firstNote) edit(d => ({ ...d, nodes: d.nodes?.map(n => n.id === firstNote.id ? { ...n, text } : n) }), firstNote.id + ':text')
-                      else if (text) add('text', undefined, text)
+                      if (firstNote) {
+                        edit(d => ({ ...d, nodes: text
+                          ? d.nodes?.map(n => n.id === firstNote.id ? { ...n, text } : n)
+                          : d.nodes?.filter(n => n.id !== firstNote.id) }), firstNote.id + ':text')
+                      } else if (text) add('text', undefined, text)
                     }}
                     onBlur={() => setFirstId(undefined)}
                     onKeyDown={e => {

@@ -344,7 +344,7 @@ for (const width of [320, 390, 1280, 1363]) {
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
       }
     }
-    const start = page.locator('.welcome .save')
+    const start = page.getByRole('textbox',{name:'最初のメモ',exact:true})
     await expect(start).toBeInViewport({ratio:0.99})
     await expect(page.getByRole('group',{name:'サンプル'})).toBeVisible()
     expect(await start.evaluate(el => {

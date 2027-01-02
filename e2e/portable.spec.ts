@@ -547,3 +547,12 @@ test('write the first note directly, undo it and recover the redo', async ({page
   await page.getByRole('button',{name:'前回を復旧'}).click()
   await expect(page.locator('.react-flow__node')).toContainText('最初の一行')
 })
+
+test('clearing the first line leaves no empty node', async ({page}) => {
+  const first = page.getByRole('textbox',{name:'最初のメモ',exact:true})
+  await first.fill('消す')
+  await first.clear()
+  await first.press('Escape')
+  await expect(page.locator('.react-flow__node')).toHaveCount(0)
+  await expect(first).toHaveValue('')
+})
