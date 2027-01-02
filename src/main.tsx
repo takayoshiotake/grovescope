@@ -617,7 +617,7 @@ function App() {
         document.activeElement === document.body) firstField.current?.focus({ preventScroll: true })
   }, [])
 
-  const firstNote = firstId && cards.length === 1 && cards[0].id === firstId ? cards[0] : undefined
+  const firstNote = firstId && cards.length === 1 && cards[0].type === 'text' && cards[0].id === firstId ? cards[0] : undefined
   function focus() {
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>('aside textarea, aside input')?.focus(),
