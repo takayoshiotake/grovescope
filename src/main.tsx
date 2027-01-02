@@ -336,6 +336,8 @@ function App() {
   const [filter, setFilter] = useState(blank)
   const filtering = Object.values(filter).some(Boolean) || !!query.trim()
   const results = filtering ? cards.filter((n) => matches(n, query, filter, model)) : cards
+  const singleHit = filtering && results.length === 1 ? results[0] : undefined
+  const editableHit = (graph || view === '文書') && singleHit?.type === 'text' ? singleHit : undefined
   const resultIds = new Set(results.map((n) => n.id))
   // Ordinary searches dim cards without changing edge visibility.
   const readyIds = filter.ready ? resultIds : undefined
@@ -1137,7 +1139,10 @@ function App() {
             )}
             <input
               ref={searchBox}
-              title={graph && filtering && results.length === 1 ? 'Enter で検索結果に移動' : undefined}
+              aria-keyshortcuts={editableHit ? 'F2' : undefined}
+              title={editableHit
+                ? (graph ? 'Enter で検索結果に移動、F2 で本文を編集' : 'F2 で本文を編集')
+                : graph && singleHit ? 'Enter で検索結果に移動' : undefined}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || composing.current === e.target) return
                 if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return
@@ -1149,9 +1154,14 @@ function App() {
                   }
                   return
                 }
-                if (!graph || !filtering || results.length !== 1 || e.key !== 'Enter') return
-                e.preventDefault()
-                jumpToNode(results[0])
+                if (editableHit && e.key === 'F2') {
+                  e.preventDefault()
+                  select([editableHit.id])
+                  setEditor('markdown')
+                } else if (graph && singleHit && e.key === 'Enter') {
+                  e.preventDefault()
+                  jumpToNode(singleHit)
+                }
               }}
               type="search"
               aria-label="検索"
