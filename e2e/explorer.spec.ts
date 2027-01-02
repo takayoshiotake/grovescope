@@ -371,3 +371,26 @@ test('return to search when editing removes the focused result', async ({page}) 
   await search.clear()
   await expect(row).toHaveText('決定済み')
 })
+
+test('search reaches folded children and supports keyboard navigation across batches', async ({page}) => {
+  const nodes = Array.from({length:82},(_,i) => ({
+    id:String(i),type:'text',text:i ? '候補'+i : '親',x:i*260,y:0,width:240,height:150
+  }))
+  await open(page,{nodes,edges:nodes.slice(1).map(n => ({
+    id:'e'+n.id,fromNode:'0',toNode:n.id,grovescope:{type:'contains'}
+  }))})
+  await page.getByRole('button',{name:'すべて折りたたむ'}).click()
+  const search = page.getByRole('searchbox')
+  await search.fill('候補')
+  const rows = page.locator('[data-row-id]')
+  await search.press('ArrowDown')
+  await expect(rows.first()).toBeFocused({timeout:3000})
+  await rows.nth(79).press('ArrowDown')
+  await expect(rows.nth(80)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(rows.nth(79)).toBeFocused()
+  await expect(page.getByLabel('探し方')).toHaveValue('階層')
+  await expect(page.getByLabel('探し方').locator('option',{hasText:'検索結果'})).toHaveCount(0)
+  await search.clear()
+  await expect(rows).toHaveCount(1)
+})
