@@ -813,7 +813,14 @@ function App() {
         if ((e.ctrlKey || e.metaKey) && ['s', 'o'].includes(e.key.toLowerCase())) e.preventDefault()
         return
       }
-      if (editor || e.isComposing || document.querySelector('dialog[open]')) return
+      if (e.isComposing || (composing.current && composing.current === e.target)) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+        return
+      }
+      if (editor || document.querySelector('dialog[open]')) return
       if (
         e.target instanceof HTMLElement &&
         e.target.closest('aside textarea,aside input') &&
