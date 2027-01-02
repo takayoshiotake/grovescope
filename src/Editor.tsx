@@ -1,4 +1,4 @@
-import { restoreLineBreaks, textareaValue } from './lineBreaks'
+import { lineEnding, restoreLineBreaks, textareaValue } from './lineBreaks'
 import { useContext, useLayoutEffect } from 'react'
 import { Files } from './Assets'
 import { attach } from './disk'
@@ -21,6 +21,9 @@ export function Editor({
   const dialog = useRef<HTMLDialogElement>(null)
   const original = textareaValue(initial)
   const [text, setText] = useState(original)
+  const [format] = useState(() => lineEnding(initial))
+  const [ending, setEnding] = useState<string>(format)
+  const changed = text !== original || ending !== format
   const [error, setError] = useState('')
   const [mode, setMode] = useState(() =>
     matchMedia('(max-width: 760px)').matches ? '編集' : '分割',
@@ -61,11 +64,11 @@ export function Editor({
     return () => modal.close()
   }, [])
   useEffect(() => {
-    if (text === original) return
+    if (!changed) return
     const warn = (e: BeforeUnloadEvent) => e.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [original, text])
+  }, [changed])
   const resume = useRef(false)
   useLayoutEffect(() => {
     if (!resume.current) return
@@ -74,7 +77,7 @@ export function Editor({
   }, [mode])
   function cancel() {
     if (writing) return
-    if (text !== original && !confirm('反映していない変更を破棄しますか？')) return
+    if (changed && !confirm('反映していない変更を破棄しますか？')) return
     close()
     if (origin) requestAnimationFrame(() => {
       if (origin.isConnected && origin.value === original) origin.focus({ preventScroll: true })
@@ -82,7 +85,10 @@ export function Editor({
   }
   function commit() {
     try {
-      if (text !== original) apply(restoreLineBreaks(initial, text))
+      if (changed) {
+        if (ending === format) apply(restoreLineBreaks(initial, text))
+        else apply(ending === 'CRLF' ? text.replaceAll('\n', '\r\n') : text)
+      }
       const source = dialog.current!.querySelector('textarea')!
       const { selectionStart, selectionEnd, selectionDirection } = source
       close()
@@ -155,8 +161,15 @@ export function Editor({
           {error}
         </div>
       )}
-      <div className="row">
+      <div className="row" style={{ flexWrap: 'wrap' }}>
         <small>{text.length.toLocaleString()} 文字</small>
+        {!json && text.includes('\n') && (
+          <select aria-label="改行形式" value={ending} onChange={e => setEnding(e.target.value)}>
+            {(format === 'Mixed' || format === 'CR') && <option>{format}</option>}
+            <option>LF</option>
+            <option>CRLF</option>
+          </select>
+        )}
         {dir && !json && (
           <button
             disabled={writing || mode === 'プレビュー'}
