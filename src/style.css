@@ -270,6 +270,13 @@ main > div[role='alert'] {
   border-radius: 6px;
   pointer-events: none;
 }
+main > [role='alert'] button {
+  pointer-events: auto;
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+  flex-shrink: 0;
+}
 main > [role='alert'] {
   position: absolute;
   bottom: 14px;
