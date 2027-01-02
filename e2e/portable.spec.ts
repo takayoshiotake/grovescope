@@ -170,6 +170,8 @@ test('deletion shortcuts respect toolbar focus and still work on the board', asy
     {key:'ArrowLeft',altKey:true}, {key:'ArrowRight',altKey:true},
     {key:'Backspace',altKey:true}, {key:'Delete',ctrlKey:true},
     {key:'Backspace',metaKey:true}, {key:'Delete',shiftKey:true},
+    {key:'d',ctrlKey:true,shiftKey:true}, {key:'d',metaKey:true,altKey:true},
+    {key:'c',ctrlKey:true,shiftKey:true}, {key:'z',ctrlKey:true,altKey:true},
   ]) {
     const allowed = await board.evaluate((el, init) =>
       el.dispatchEvent(new KeyboardEvent('keydown',{...init,bubbles:true,cancelable:true})),shortcut)

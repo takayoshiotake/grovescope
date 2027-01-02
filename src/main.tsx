@@ -884,6 +884,7 @@ function App() {
         e.preventDefault()
         setEditor('markdown')
       }
+      if (mod && (e.altKey || (e.ctrlKey && e.metaKey) || (e.shiftKey && k !== 'z'))) return
       if (graph && mod && k === 'd' && selection.length) {
         clearFilters()
         e.preventDefault()
