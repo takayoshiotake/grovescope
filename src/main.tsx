@@ -1137,6 +1137,14 @@ function App() {
             )}
             <input
               ref={searchBox}
+              title={graph && filtering && results.length === 1 ? 'Enter で検索結果に移動' : undefined}
+              onKeyDown={(e) => {
+                if (!graph || !filtering || results.length !== 1 || e.key !== 'Enter') return
+                if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || composing.current === e.target) return
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return
+                e.preventDefault()
+                jumpToNode(results[0])
+              }
               type="search"
               aria-label="検索"
               placeholder="検索"
