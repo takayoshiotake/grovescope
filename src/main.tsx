@@ -1684,7 +1684,7 @@ function App() {
             {!graph && (
               <div className="workspace">
                 {view === '文書' ? (
-                  <Explorer doc={doc} model={model} layers={layers} active={active}
+                  <Explorer doc={doc} editBody={() => setEditor('markdown')} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
                     query={query} filter={filter} restoreSearch={(q,f) => { setQuery(q); setFilter(f) }}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}

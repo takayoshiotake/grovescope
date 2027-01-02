@@ -334,3 +334,25 @@ test('child list and tiles separate shortcuts and preserve the canvas', async ({
   await page.getByTitle('保存',{exact:true}).click()
   expect(JSON.parse(readFileSync(await (await pending).path(),'utf8'))).toEqual({nodes,edges})
 })
+
+test('F2 edits the focused hierarchy row and keeps the previous note in history', async ({page}) => {
+  await page.setViewportSize({width:1280,height:720})
+  await open(page,{nodes:['first','next'].map((id,i) => ({
+    id,type:'text',text:id,x:i*300,y:0,width:240,height:150
+  })),edges:[]})
+  const row = page.locator('[data-row-id="next"]')
+  await page.locator('[data-row-id="first"]').press('ArrowDown')
+  await expect(row).toBeFocused()
+  await row.press('Shift+F2')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await row.press('F2')
+  const source = page.getByRole('textbox',{name:'Markdown 原文'})
+  await expect(source).toBeFocused({timeout:3000})
+  await expect(source).toHaveValue('next')
+  await source.fill('next\n\n追記')
+  await page.getByRole('button',{name:'反映',exact:true}).click()
+  await expect(row).toBeFocused()
+  await expect(page.locator('.reader')).toContainText('追記')
+  await page.getByRole('button',{name:'戻る',exact:true}).click()
+  await expect(page.locator('.reader h3')).toHaveText('first')
+})
