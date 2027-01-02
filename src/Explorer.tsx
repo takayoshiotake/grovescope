@@ -76,6 +76,9 @@ function folders(paths: string[], render: (path: string) => ReactNode, base = ''
   </details>)}{leaves}</>
 }
 
+// Keep only the last reading position for a live document, outside Canvas data.
+const readingPositions = new WeakMap<Document, { id: string; top: number }>()
+
 export function Explorer({ doc, model, layers, active, name, card, results, filtering, query, filter, restoreSearch,
   bookmarks, bookmark, jump, reveal, editBody, children }: {
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
@@ -100,7 +103,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const [navigation, toggleNavigation] = useState(true)
   const [tag, tagBy] = useState('')
   const [limit, more] = useState(80)
-  const [anchor, center] = useState<string>()
+
   const nav = useRef<HTMLElement>(null)
   const focusRow = useRef<string | null>(null)
   useEffect(() => {
@@ -120,6 +123,8 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const { incoming, outgoing, ids } = useMemo(() => indexLinks(doc,layers,active,name),[doc,layers,active,name])
   const visible = model.rows.filter(({n}) => results.has(n.id))
   const current = card && results.has(card.id) ? card : visible[0]?.n
+  const [anchor, center] = useState(() =>
+    card && !filtering && visible.findIndex(row => row.n.id === card.id) >= 80 ? card.id : undefined)
   const [expanded, setExpanded] = useState<{ file: string; id: string; count: number }>()
   const childLimit = expanded && expanded.file === name && expanded.id === current?.id ? expanded.count : 80
   type Place = { tiles:boolean; origin?:string; id: string; file: string; top: number; continuous: boolean
@@ -148,12 +153,18 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
     visit(n.id)
     editBody(offset)
   }
+  const [initialPosition] = useState(() => readingPositions.get(doc))
+  const entering = useRef(true)
   const restore = useRef<Place | null>(null)
   const destination = useRef<string | null>(null)
   useEffect(() => {
     const place = restore.current
+    const resume = entering.current && initialPosition?.id === current?.id ? initialPosition : undefined
     if (reading.current) reading.current.scrollTop =
-      place && place.file === name && place.id === current?.id ? place.top : 0
+      place && place.file === name && place.id === current?.id ? place.top : resume?.top ?? 0
+    if (entering.current && card)
+      nav.current?.querySelector('[data-row-id][aria-current="true"]')?.scrollIntoView({block:'nearest'})
+    entering.current = false
     if (place && nav.current) nav.current.scrollTop = place.navTop
     if (place?.origin && place.file === name && place.id === current?.id) {
       const buttons = reading.current?.querySelectorAll<HTMLButtonElement>('.node-contents [data-origin]')
@@ -397,7 +408,9 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
         {rows.length > offset+limit && <button onClick={() => more(limit+80)}>さらに表示</button>}
       </>}
     </section>
-    <div ref={reading}>
+    <div ref={reading} onScroll={event => {
+      if (current && !all) readingPositions.set(doc, {id:current.id, top:event.currentTarget.scrollTop})
+    }}>
       <div className="reading-tools">
       <button aria-expanded={navigation} aria-controls="explorer-nav" onClick={() => { toggleNavigation(!navigation); if (!navigation) requestAnimationFrame(() => nav.current?.querySelector('select')?.focus()) }}>探索</button>
       <button ref={backButton} disabled={!back.length} onClick={() => travel(true)}>戻る</button>
