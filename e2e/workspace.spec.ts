@@ -167,3 +167,30 @@ test('invalid manifest bytes cannot select a similarly named folder', async ({pa
   await expect(page.locator('.layers [role=alert]')).toContainText('workspace.json を UTF-8')
   await expect(page.getByLabel('編集するファイル')).toHaveCount(0)
 })
+
+test('invalid bytes cannot redirect a Markdown link to a different document', async ({ page }, info) => {
+  const root = info.outputPath('project')
+  for (const [path, body] of Object.entries(paths)) {
+    mkdirSync(join(root, path.split('/')[0]), { recursive:true })
+    writeFileSync(join(root, path), body)
+  }
+  writeFileSync(join(root,'docs','plan.md'), Buffer.concat([
+    Buffer.from('[wrong]('), Buffer.from([255]), Buffer.from('.md)')
+  ]))
+  writeFileSync(join(root,'docs','�.md'), '# Unrelated')
+  await page.goto(app)
+  await page.getByTitle('ワークスペース', {exact:true}).click()
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByText('フォルダを開く', {exact:true}).click()
+  await (await chooser).setFiles(root)
+  await expect(page.getByLabel('編集するファイル')).toBeVisible()
+  await page.locator('.layers').getByText('閉じる').click()
+  await page.locator('.react-flow__node .md-link').click()
+  const link = page.getByRole('button',{name:'Plan'})
+  await link.press('Enter')
+  const reader = page.getByRole('dialog',{name:'docs/plan.md'})
+  await expect(reader).toContainText('UTF-8')
+  await expect(reader.getByRole('button',{name:'wrong'})).toHaveCount(0)
+  await reader.getByRole('button',{name:'戻る'}).click()
+  await expect(link).toBeFocused()
+})

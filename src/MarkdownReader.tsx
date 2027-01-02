@@ -21,8 +21,14 @@ export function MarkdownReader({ path, depth, back, close }: {
   useEffect(() => {
     let live = true
     setLoaded(undefined)
-    if (file) void file.text().then(value => {
-      if (live) setLoaded({ file, text: value })
+    if (file) void file.arrayBuffer().then(bytes => {
+      if (!live) return
+      try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+        setLoaded({ file, text })
+      } catch {
+        setLoaded({ file, text: 'Markdown を UTF-8 で読み取れません。文字コードを確認してください。' })
+      }
     }, () => { if (live) setLoaded({ file, text: 'ファイルを読み込めませんでした。フォルダを開き直してください。' }) })
     return () => { live = false }
   }, [file])
