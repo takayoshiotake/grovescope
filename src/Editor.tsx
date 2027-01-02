@@ -76,6 +76,9 @@ export function Editor({
     if (writing) return
     if (text !== original && !confirm('反映していない変更を破棄しますか？')) return
     close()
+    if (origin) requestAnimationFrame(() => {
+      if (origin.isConnected && origin.value === original) origin.focus({ preventScroll: true })
+    })
   }
   function commit() {
     try {
