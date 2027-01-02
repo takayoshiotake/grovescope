@@ -202,6 +202,10 @@ const markdownComponents: Components = {
     </Asset>
   ),
 }
-export function Preview({ text }: { text: string }) {
-  return <Markdown skipHtml components={markdownComponents}>{text}</Markdown>
+const readingComponents: Components = {
+  ...markdownComponents,
+  p: ({ node, children }) => <p data-source-start={node?.position?.start.offset}>{children}</p>,
+}
+export function Preview({ text, reading = false }: { text: string; reading?: boolean }) {
+  return <Markdown skipHtml components={reading ? readingComponents : markdownComponents}>{text}</Markdown>
 }

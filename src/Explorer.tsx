@@ -81,7 +81,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   doc: Document; model: Model; layers: Layer[]; active: number; name: string; card?: Card
   query: string; filter: Filter; restoreSearch: (q:string, f:Filter) => void
   results: Set<string>; filtering: boolean; bookmarks: string[]; bookmark: (index: number) => void
-  editBody: () => void
+  editBody: (offset?: number) => void
   reveal: (id:string) => void; jump: (id: string, layer?: number) => void; children: (id?: string) => ReactNode
 }) {
   const files = useContext(Files)
@@ -129,6 +129,25 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
   const [back, setBack] = useState<Place[]>([])
   const [forward, setForward] = useState<Place[]>([])
   const reading = useRef<HTMLDivElement>(null)
+  function editReadingPosition(n: Card) {
+    const pane = reading.current!
+    const tools = pane.querySelector('.reading-tools')!
+    const top = tools.getBoundingClientRect().bottom
+    const bottom = pane.getBoundingClientRect().bottom
+    let offset = 0
+    if (pane.scrollTop > 0) {
+      // Markdown offsets are relative to the displayed body, which can omit its heading.
+      for (const p of pane.querySelectorAll<HTMLElement>('.reader p[data-source-start]')) {
+        const rect = p.getBoundingClientRect()
+        if (rect.top >= bottom) break
+        if (rect.bottom <= top) continue
+        offset = Number(p.closest('article')?.dataset.sourceBase ?? 0) + Number(p.dataset.sourceStart)
+        break
+      }
+    }
+    visit(n.id)
+    editBody(offset)
+  }
   const restore = useRef<Place | null>(null)
   const destination = useRef<string | null>(null)
   useEffect(() => {
@@ -377,6 +396,7 @@ export function Explorer({ doc, model, layers, active, name, card, results, filt
       <button ref={nextButton} disabled={!forward.length} onClick={() => travel(false)}>進む</button>
       {current && (!tree || !rows.slice(offset,offset+limit).some(row => row.n.id === current.id)) &&
         <button onClick={() => revealCurrent(current)}>{filtering ? '絞り込みを解除して階層で表示' : '階層で表示'}</button>}
+      {!all && current && <button onClick={() => editReadingPosition(current)}>編集</button>}
       <button aria-pressed={all} onClick={() => readAll(!all)}>連続表示</button>
       {current && <button ref={detailToggle} aria-expanded={info} onClick={toggleDetails}>詳細</button>}
       </div>

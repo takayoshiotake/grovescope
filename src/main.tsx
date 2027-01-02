@@ -112,7 +112,7 @@ function App() {
   const board = useRef<HTMLElement>(null)
   const searchBox = useRef<HTMLInputElement>(null)
   const [clipboard, setClipboard] = useState<Document>({})
-  const [editorSearch, setEditorSearch] = useState('')
+  const [editorStart, setEditorStart] = useState<string | number>('')
   const [editorOrigin, setEditorOrigin] = useState<HTMLTextAreaElement | null>(null)
   const [editor, setEditor] = useState<'json' | 'markdown' | 'text'>()
   const range = useRef(false)
@@ -1158,7 +1158,7 @@ function App() {
                 if (editableHit && e.key === 'F2') {
                   e.preventDefault()
                   select([editableHit.id])
-                  setEditorSearch(query.trim())
+                  setEditorStart(query.trim())
                   setEditor('markdown')
                 } else if (graph && singleHit && e.key === 'Enter') {
                   e.preventDefault()
@@ -1714,7 +1714,7 @@ function App() {
             {!graph && (
               <div className="workspace">
                 {view === '文書' ? (
-                  <Explorer doc={doc} editBody={() => setEditor('markdown')} model={model} layers={layers} active={active}
+                  <Explorer doc={doc} editBody={offset => { setEditorStart(offset ?? 0); setEditor('markdown') }} model={model} layers={layers} active={active}
                     name={name} card={card} results={resultIds} filtering={filtering}
                     query={query} filter={filter} restoreSearch={(q,f) => { setQuery(q); setFilter(f) }}
                     bookmarks={views.map(v => v.name)} bookmark={i => openBookmark(views[i])}
@@ -1780,10 +1780,10 @@ function App() {
                   : String(card?.grovescope?.body ?? card?.text ?? '')
             }
             origin={editorOrigin}
-            search={editorSearch}
+            start={editorStart}
             close={() => {
               setEditorOrigin(null)
-              setEditorSearch('')
+              setEditorStart('')
               setEditor(undefined)
               // Editing away a search match can unmount the dialog's opener.
               if (view === '文書' && editor === 'markdown' && filtering) {
