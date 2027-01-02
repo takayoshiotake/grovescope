@@ -1598,7 +1598,11 @@ dialog.md-reader {
   background:var(--surface); border:1px solid var(--line);
   border-radius:16px; padding:18px 12px;
 }
-.canvas > .welcome p { margin-bottom:10px }
+.canvas > .welcome textarea {
+  display:block; width:100%; min-height:64px; padding:10px 12px;
+  font-size:16px; line-height:1.5; box-sizing:border-box;
+}
+.canvas > .welcome p { margin:6px 0 0; font-size:13px }
 .welcome .sample-options { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
 .welcome .sample-options small { display:block; margin-bottom:4px }
 .canvas > .welcome .sample-options button { font-size:12px; padding-inline:6px; margin:2px }
